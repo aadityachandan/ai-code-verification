@@ -21,6 +21,15 @@ inputs:
   python-version:
     description: "Python version used to run the scanner"
     default: "3.12"
+  new-only:
+    description: "In pull requests, report only findings that are not on the base branch (needs fetch-depth: 0)"
+    default: "true"
+  comment:
+    description: "Post (or update) a PR comment with the findings. Needs `pull-requests: write`"
+    default: "false"
+  github-token:
+    description: "Token used for the PR comment"
+    default: ${{ github.token }}
 
 outputs:
   sarif-file:
@@ -49,9 +58,33 @@ runs:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_SARIF: ${{ inputs.sarif-file }}
         INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_NEW_ONLY: ${{ inputs.new-only }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
         set -f  # no glob expansion of user-supplied patterns
         args=()
         for p in $INPUT_EXCLUDE; do args+=(--exclude "$p"); done
+        if [ "$INPUT_NEW_ONLY" = "true" ] && [ -n "$BASE_SHA" ]; then
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            args+=(--baseline "$BASE_SHA")
+          else
+            echo "::warning::Base commit not available (use actions/checkout with fetch-depth: 0); reporting all findings"
+          fi
+        fi
         echo "sarif-file=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
-        aiverify $INPUT_PATH --scan-only -q --sarif "$INPUT_SARIF" --fail-on "$INPUT_FAIL_ON" "${args[@]}"
+        status=0
+        aiverify $INPUT_PATH --scan-only -q --triage --sarif "$INPUT_SARIF" \
+          --markdown aiverify-summary.md --fail-on "$INPUT_FAIL_ON" "${args[@]}" || status=$?
+        cat aiverify-summary.md >> "$GITHUB_STEP_SUMMARY"
+        exit $status
+
+    - name: Comment on pull request
+      if: always() && inputs.comment == 'true' && github.event.pull_request.number != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        [ -f aiverify-summary.md ] || exit 0
+        gh pr comment "$PR" --edit-last --body-file aiverify-summary.md 2>/dev/null \
+          || gh pr comment "$PR" --body-file aiverify-summary.md

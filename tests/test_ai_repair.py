@@ -1,6 +1,6 @@
 import json
 
-from repair.ai_repair import AIRepair, build_prompt, parse_patch
+from aiverify.repair.ai_repair import AIRepair, build_prompt, parse_patch
 
 GOOD = {"fixed_code": "x = 1\n", "explanation": "fixed", "confidence": 120,
         "addressed_issues": ["EvalUsage"]}
@@ -30,7 +30,7 @@ def test_prompt_contains_issues_and_feedback():
 
 def test_unavailable_without_key(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setattr("repair.ai_repair._get_api_key", lambda: None)
+    monkeypatch.setattr("aiverify.repair.ai_repair._get_api_key", lambda: None)
     ai = AIRepair()
     assert not ai.available
     assert ai.generate_patch("x", []) is None
@@ -47,7 +47,7 @@ def test_backend_exception_is_captured():
 
 
 def test_invalid_key_is_fatal_and_stops_loop():
-    from repair.repair_loop import RepairAgent
+    from aiverify.repair.repair_loop import RepairAgent
 
     class BadKey:
         calls = 0

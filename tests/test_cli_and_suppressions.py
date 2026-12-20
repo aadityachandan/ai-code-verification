@@ -1,7 +1,9 @@
 import textwrap
 
-from analyzer.engine import detect_issues
-from app import iter_python_files, main
+import pytest
+
+from aiverify.analyzer.engine import detect_issues
+from aiverify.cli import iter_python_files, main
 
 
 def types(code):
@@ -50,14 +52,51 @@ def test_cli_multiple_paths_and_missing(tmp_path, capsys):
     assert main([str(tmp_path / "missing.py"), "--scan-only"]) == 2
 
 
-def test_dockerfile_copies_every_package():
-    """The image installs from an explicit COPY list; a package missing there breaks `pip install`."""
+def test_dockerfile_copies_the_package():
+    """The image installs from an explicit COPY list; the package must be in it, and every
+    subpackage must be importable from the installed tree (has an __init__.py)."""
     import os
     import re
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "pyproject.toml"), encoding="utf-8") as f:
-        packages = re.search(r"^packages = \[(.*?)\]", f.read(), re.M).group(1)
-    top_level = {p.strip().strip('"').split(".")[0] for p in packages.split(",")}
     with open(os.path.join(root, "Dockerfile"), encoding="utf-8") as f:
         copied = set(re.findall(r"^COPY (\S+) \./", f.read(), re.M))
-    assert top_level <= copied, f"missing from Dockerfile: {sorted(top_level - copied)}"
+    assert "aiverify" in copied
+    for dirpath, dirs, files in os.walk(os.path.join(root, "aiverify")):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        if any(f.endswith(".py") for f in files):
+            assert "__init__.py" in files, f"{dirpath} is not a package"
+
+
+# ---- PR mode: new findings only ----------------------------------------------
+
+import subprocess as _sp  # noqa: E402
+
+from aiverify.utils.baseline import fingerprints, keep_new, markdown_summary  # noqa: E402
+
+
+def test_fingerprints_survive_line_shifts():
+    a = [{"type": "OSCommand", "line": 2}]
+    b = [{"type": "OSCommand", "line": 4}]
+    assert fingerprints(a, "import os\nos.system(x)\n") == \
+        fingerprints(b, "import os\n\n\nos.system(x)\n")
+
+
+def test_keep_new_against_git_baseline(tmp_path, monkeypatch):
+    if _sp.run(["git", "--version"], capture_output=True).returncode != 0:
+        pytest.skip("git not available")
+    monkeypatch.chdir(tmp_path)
+    git = lambda *a: _sp.run(["git", *a], check=True, capture_output=True)
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    f = tmp_path / "m.py"
+    f.write_text("import os\nos.system(input())\n")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    f.write_text("import os\n\nos.system(input())\neval(input())\n")
+    from aiverify.cli import analyze_code
+    results = [(str(f), analyze_code(f.read_text(), repair=False))]
+    assert keep_new(results, "HEAD") == 1
+    assert [r["issue"]["type"] for r in results[0][1]["issues"]] == ["EvalTainted"]
+    md = markdown_summary(results, str(tmp_path))
+    assert "1 new finding" in md and "`m.py:4`" in md

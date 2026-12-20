@@ -1,0 +1,20 @@
+# One-click public demo on Render (https://render.com/deploy):
+#   New + > Blueprint > pick this repo. The free plan sleeps when idle.
+# The demo is scan-only: code execution (behaviour checks, exploit replay) stays off,
+# because anyone on the internet can submit code. Set AIVERIFY_API_KEY to require a key.
+services:
+  - type: web
+    name: aiverify-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: AIVERIFY_ALLOW_EXECUTION
+        value: "0"
+      - key: AIVERIFY_ALLOW_AI
+        value: "0"
+      - key: AIVERIFY_MAX_CODE_BYTES
+        value: "100000"
+      - key: AIVERIFY_API_KEY
+        sync: false

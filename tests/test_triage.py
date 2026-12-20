@@ -4,12 +4,12 @@ import textwrap
 
 import pytest
 
-from analyzer.engine import detect_issues
-from app import analyze_code, main
-from triage import triage_issues
-from triage.exploitability import LIKELY, REVIEW, UNLIKELY, CodeContext, attack_path, score_issue
-from triage.explain import citations_valid, explain, extractive
-from triage.retriever import KB_PATH, default_index, query_for, retrieve
+from aiverify.analyzer.engine import detect_issues
+from aiverify.cli import analyze_code, main
+from aiverify.triage import triage_issues
+from aiverify.triage.exploitability import LIKELY, REVIEW, UNLIKELY, CodeContext, attack_path, score_issue
+from aiverify.triage.explain import citations_valid, explain, extractive
+from aiverify.triage.retriever import KB_PATH, default_index, query_for, retrieve
 
 WEB = textwrap.dedent('''
     from flask import Flask, request
@@ -89,7 +89,7 @@ def test_attack_path_shortest_and_missing():
 # ------------------------------------------------------------- retrieval --
 
 def test_knowledge_base_json_matches_source():
-    from triage.kb import build_kb
+    from aiverify.triage.kb import build_kb
     with open(KB_PATH, encoding="utf-8") as f:
         assert json.load(f) == build_kb.E, "run: python -m triage.kb.build_kb"
     for d in build_kb.E:

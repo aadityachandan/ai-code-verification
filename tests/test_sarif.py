@@ -1,7 +1,7 @@
 import json
 
-from app import analyze_code, main
-from utils.sarif import to_sarif
+from aiverify.cli import analyze_code, main
+from aiverify.utils.sarif import to_sarif
 
 
 def test_sarif_structure():

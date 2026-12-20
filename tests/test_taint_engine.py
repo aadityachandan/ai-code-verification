@@ -3,7 +3,7 @@ import textwrap
 
 import pytest
 
-from analyzer.engine import detect_issues
+from aiverify.analyzer.engine import detect_issues
 
 
 def types(code):

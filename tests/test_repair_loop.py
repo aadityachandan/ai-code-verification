@@ -1,7 +1,7 @@
-from analyzer.engine import detect_issues
-from repair.ai_repair import AIRepair
-from repair.repair_loop import RepairAgent
-from verifier.patch_verifier import REJECTED, VERIFIED, PatchVerifier
+from aiverify.analyzer.engine import detect_issues
+from aiverify.repair.ai_repair import AIRepair
+from aiverify.repair.repair_loop import RepairAgent
+from aiverify.verifier.patch_verifier import REJECTED, VERIFIED, PatchVerifier
 
 ORIGINAL = """import os
 

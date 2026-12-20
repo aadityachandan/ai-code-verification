@@ -3,7 +3,7 @@ import pytest
 try:
     from fastapi.testclient import TestClient
 
-    from api.server import Settings, create_app
+    from aiverify.api.server import Settings, create_app
 except Exception as exc:  # missing or broken fastapi/starlette install
     pytest.skip(f"FastAPI unavailable: {exc}", allow_module_level=True)
 
@@ -98,7 +98,20 @@ def test_scan_is_triaged_by_default(tmp_path):
 
 
 def test_ai_explanations_not_used_when_ai_disabled(tmp_path, monkeypatch):
-    import repair.ai_repair as ai
+    import aiverify.repair.ai_repair as ai
     monkeypatch.setattr(ai, "gemini_text_llm", lambda: (_ for _ in ()).throw(AssertionError))
     r = client(tmp_path).post("/v1/scan", json={"code": VULN, "explain_with_ai": True})
     assert r.status_code == 200 and r.json()["issues"][0]["explanation"]["mode"] == "extractive"
+
+
+def test_exploit_confirmation_gated_by_execution_setting(tmp_path):
+    payload = {"code": VULN, "confirm_exploits": True}
+    assert client(tmp_path).post("/v1/scan", json=payload).status_code == 403
+    r = client(tmp_path, allow_execution=True).post("/v1/scan", json=payload)
+    assert r.status_code == 200
+    assert r.json()["issues"][0]["exploit"]["status"] == "CONFIRMED"
+
+
+def test_root_redirects_to_docs(tmp_path):
+    r = client(tmp_path).get("/", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/docs"

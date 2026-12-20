@@ -22,10 +22,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from analyzer.engine import detect_issues  # noqa: E402
+from aiverify.analyzer.engine import detect_issues  # noqa: E402
 from benchmark.run import OURS_MAP, load_cases, split_cases  # noqa: E402
-from triage.exploitability import CodeContext, score_issue  # noqa: E402
-from triage.retriever import default_index, query_for  # noqa: E402
+from aiverify.triage.exploitability import CodeContext, score_issue  # noqa: E402
+from aiverify.triage.retriever import default_index, query_for  # noqa: E402
 
 SEV = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
 

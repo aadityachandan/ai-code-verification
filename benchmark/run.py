@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from analyzer.engine import detect_issues  # noqa: E402
+from aiverify.analyzer.engine import detect_issues  # noqa: E402
 
 CATEGORIES = {
     "code_injection": "CWE-95",
@@ -40,6 +40,11 @@ CATEGORIES = {
     "path_traversal": "CWE-22",
     "deserialization": "CWE-502",
     "hardcoded_secret": "CWE-798",
+    "ssrf": "CWE-918",
+    "template_injection": "CWE-1336",
+    "xss": "CWE-79",
+    "open_redirect": "CWE-601",
+    "xxe": "CWE-611",
 }
 
 OURS_MAP = {
@@ -48,8 +53,14 @@ OURS_MAP = {
     "CommandInjection": "command_injection", "OSCommand": "command_injection",
     "SQLInjection": "sql_injection", "SQLInjectionRisk": "sql_injection",
     "PathTraversal": "path_traversal", "PathTraversalRisk": "path_traversal",
+    "TarSlip": "path_traversal",
     "UnsafeDeserialization": "deserialization", "UnsafeDeserializationRisk": "deserialization",
     "HardcodedSecret": "hardcoded_secret", "MongoURI": "hardcoded_secret",
+    "SSRF": "ssrf",
+    "TemplateInjection": "template_injection", "TemplateInjectionRisk": "template_injection",
+    "XSS": "xss", "XSSRisk": "xss",
+    "OpenRedirect": "open_redirect",
+    "XXE": "xxe", "XXERisk": "xxe",
 }
 
 BANDIT_MAP = {
@@ -62,6 +73,11 @@ BANDIT_MAP = {
     "B301": "deserialization", "B302": "deserialization", "B403": "deserialization",
     "B506": "deserialization",
     "B105": "hardcoded_secret", "B106": "hardcoded_secret", "B107": "hardcoded_secret",
+    "B310": "ssrf",
+    "B701": "xss", "B703": "xss", "B308": "xss", "B704": "xss",
+    "B702": "template_injection",
+    "B320": "xxe", "B313": "xxe", "B314": "xxe", "B315": "xxe", "B316": "xxe", "B317": "xxe",
+    "B318": "xxe", "B319": "xxe", "B410": "xxe",
 }
 
 _LEVEL = {"UNDEFINED": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3}
