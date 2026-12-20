@@ -89,6 +89,6 @@ def test_script_level_code_is_behaviour_tested():
 
 def test_script_level_equivalent_patch_passes():
     original = "import os\ncmd = input()\nos.system(cmd)\nn = len(cmd)\n"
-    patched = "import subprocess\ncmd = input()\nsubprocess.run([cmd])\nn = len(cmd)\n"
+    patched = "import subprocess\ncmd = input()\nsubprocess.run([\"echo\", cmd])\nn = len(cmd)\n"
     r = V.verify(original, patched, issues(original))
     assert r.status == VERIFIED, r.feedback()

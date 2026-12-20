@@ -6,6 +6,7 @@ import sys
 from analyzer.engine import detect_issues
 from repair.repair_generator import RepairGenerator
 from repair.repair_loop import RepairAgent
+from utils.sarif import to_sarif
 from utils.scorer import calculate_score
 
 
@@ -23,7 +24,8 @@ def _scored(issues, repair):
 
 
 # 🔷 Analyze single code block
-def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, agent=None):
+def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, agent=None,
+                 repair=True):
     """Detect issues, then run the verified repair loop.
 
     Returns the same keys as before (issues, fixed_code, scores, ...) plus
@@ -38,18 +40,22 @@ def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, age
     rules = RepairGenerator()
     results = _scored(issues, rules)
 
+    if not repair:
+        return {"issues": results, "original_score": calculate_score(results),
+                "flow_edges": analysis["flow_edges"]}
+
     agent = agent or RepairAgent(use_ai=use_ai, max_ai_attempts=max_ai_attempts,
                                  check_behaviour=check_behaviour)
-    repair = agent.run(code, issues)
+    repair_result = agent.run(code, issues)
 
     # Re-analyse the final code for the "after" score
-    fixed_analysis = detect_issues(repair.fixed_code) or {"issues": []}
+    fixed_analysis = detect_issues(repair_result.fixed_code) or {"issues": []}
     fixed_results = _scored(fixed_analysis["issues"], rules)
 
-    best_report = repair.best.report if repair.best else None
+    best_report = repair_result.best.report if repair_result.best else None
     if best_report:
         syntax_msg = best_report.stage("syntax").message
-        validation_msg = f"{repair.status}: " + best_report.stage("security").message
+        validation_msg = f"{repair_result.status}: " + best_report.stage("security").message
     elif not issues:
         syntax_msg, validation_msg = "Syntax is valid", "No issues found - nothing to repair"
     else:
@@ -58,13 +64,13 @@ def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, age
 
     return {
         "issues": results,
-        "fixed_code": repair.fixed_code,
+        "fixed_code": repair_result.fixed_code,
         "syntax_check": syntax_msg,
         "validation": validation_msg,
         "original_score": calculate_score(results),
         "fixed_score": calculate_score(fixed_results),
         "flow_edges": analysis["flow_edges"],
-        "repair": repair.to_dict(),
+        "repair": repair_result.to_dict(),
     }
 
 
@@ -94,11 +100,15 @@ def print_report(path, data):
     print("🚨 Issues Detected:\n")
     for r in data["issues"]:
         i = r["issue"]
-        print(f"  [{r['severity']}] {i['type']} (line {i.get('line', '?')}): {i['message']}")
+        cwe = f" {i['cwe']}" if i.get("cwe") else ""
+        print(f"  [{r['severity']}] {i['type']}{cwe} (line {i.get('line', '?')}): {i['message']}")
         print(f"      Fix: {r['fix']}  |  Confidence: {r['confidence']}%")
     if not data["issues"]:
         print("  None")
 
+    if "repair" not in data:
+        print(f"\n📊 Score: {data['original_score']} /100")
+        return
     rep = data["repair"]
     print("\n🛠️  Repair attempts:")
     for a in rep["attempts"]:
@@ -126,12 +136,18 @@ def main(argv=None):
     parser.add_argument("--no-behaviour", action="store_true",
                         help="Skip differential behaviour testing")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    parser.add_argument("--scan-only", action="store_true",
+                        help="Only detect issues; skip the repair loop")
+    parser.add_argument("--sarif", metavar="FILE",
+                        help="Also write findings as SARIF 2.1.0 (for GitHub code scanning)")
+    parser.add_argument("--fail-on", choices=["critical", "high", "medium", "never"],
+                        default="never", help="Exit 1 if a finding at or above this severity exists")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # emoji-safe on Windows consoles
 
     kwargs = dict(use_ai=not args.no_ai, max_ai_attempts=args.attempts,
-                  check_behaviour=not args.no_behaviour)
+                  check_behaviour=not args.no_behaviour, repair=not args.scan_only)
 
     if os.path.isfile(args.path):
         results = [(args.path, analyze_code(read_file(args.path), **kwargs))]
@@ -141,11 +157,23 @@ def main(argv=None):
         print("Invalid path")
         return 1
 
+    if args.sarif:
+        # URIs relative to the working directory (the repo root in CI), as GitHub expects
+        with open(args.sarif, "w", encoding="utf-8") as f:
+            json.dump(to_sarif(results, os.getcwd()), f, indent=2)
+
     if args.json:
         print(json.dumps({p: d for p, d in results}, indent=2, default=str))
     else:
         for p, d in results:
             print_report(p, d)
+
+    order = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    if args.fail_on != "never":
+        threshold = order.index(args.fail_on.upper())
+        if any(order.index(r["severity"]) >= threshold
+               for _, d in results for r in d.get("issues", []) if r["severity"] in order):
+            return 1
     return 0
 
 

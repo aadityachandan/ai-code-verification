@@ -228,6 +228,57 @@ Command line:
 
 Set `GEMINI_API_KEY` in `.env` to enable AI repair. The model can be changed with `GEMINI_MODEL` (default `gemini-2.5-flash`).
 
+## 📈 Benchmark vs Bandit
+
+The tool is measured on a labelled corpus of 116 cases across 6 CWE classes. 34 of the cases are
+a **held-out set** written after the detector and never used to tune it. Details are in
+[benchmark/README.md](benchmark/README.md).
+
+Held-out results:
+
+| Tool | Precision | Recall | F1 | FP rate |
+|---|---|---|---|---|
+| Phase 1 detector | 100.0% | 45.5% | 62.5% | 0.0% |
+| **Phase 2 taint engine** | **90.0%** | **81.8%** | **85.7%** | **16.7%** |
+| Bandit 1.9.4 | 81.0% | 77.3% | 79.1% | 33.3% |
+
+    python -m benchmark.run
+
+---
+
+## 🔬 Taint Analysis Engine (Phase 2)
+
+`detectors/security_detector.py` is a flow-sensitive, interprocedural taint engine:
+
+- **Three-point lattice:** CLEAN (constant or sanitised) < UNKNOWN (e.g. a parameter of
+  unknown origin) < TAINTED (attacker-controlled). A TAINTED value reaching a sink is a confirmed
+  **CRITICAL** finding. An UNKNOWN value gives a lower-confidence *risk* finding.
+- **Sources:** `input()`, `sys.argv`, `sys.stdin`, Flask/Django `request.*`, `socket.recv`.
+- **Sinks:**
+  - code execution: `eval`, `exec`
+  - shell commands: `os.system`, `os.popen`, `subprocess(shell=True)`
+  - SQL: `execute`, `raw`, `text`
+  - file paths: `open`, `pathlib`, `send_file`
+  - deserialization: `pickle`, `marshal`, `yaml.load`, `jsonpickle`
+- **Sanitisers and guards:** `int()`, `shlex.quote`, `os.path.basename`, and allowlist or
+  `startswith` checks that raise or return.
+- **Flow-sensitive:** if/else branches are joined, loops are iterated, and `with`/`try` blocks are
+  modelled. Calls into functions in the same file are analysed with the real argument taint
+  (positional, keyword and return values).
+- **Hardcoded secrets** are found by variable name and by known token formats (GitHub, Stripe,
+  AWS, Slack, PEM, Bearer).
+- Every finding carries a **CWE** ID.
+
+**SARIF / CI integration:**
+
+    python app.py src/ --scan-only --sarif results.sarif --fail-on high
+
+This writes SARIF 2.1.0, which GitHub code scanning displays as alerts (upload it with
+`github/codeql-action/upload-sarif`). The command exits 1 if there are findings at or above the
+`--fail-on` severity.
+
+---
+
 ## 🧪 Tests
 
     pip install -r requirements-dev.txt
