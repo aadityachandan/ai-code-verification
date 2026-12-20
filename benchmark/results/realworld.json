@@ -1,0 +1,8502 @@
+{
+ "summary": {
+  "all": {
+   "advisories": 266,
+   "This project (all)": {
+    "detected": 85,
+    "localized": 65,
+    "fix_sensitive": 33
+   },
+   "This project (confirmed taint)": {
+    "detected": 13,
+    "localized": 9,
+    "fix_sensitive": 6
+   },
+   "Bandit": {
+    "detected": 107,
+    "localized": 70,
+    "fix_sensitive": 30
+   }
+  },
+  "code_injection": {
+   "advisories": 60,
+   "This project (all)": {
+    "detected": 19,
+    "localized": 15,
+    "fix_sensitive": 13
+   },
+   "This project (confirmed taint)": {
+    "detected": 2,
+    "localized": 1,
+    "fix_sensitive": 1
+   },
+   "Bandit": {
+    "detected": 19,
+    "localized": 15,
+    "fix_sensitive": 13
+   }
+  },
+  "command_injection": {
+   "advisories": 78,
+   "This project (all)": {
+    "detected": 10,
+    "localized": 5,
+    "fix_sensitive": 4
+   },
+   "This project (confirmed taint)": {
+    "detected": 0,
+    "localized": 0,
+    "fix_sensitive": 0
+   },
+   "Bandit": {
+    "detected": 34,
+    "localized": 19,
+    "fix_sensitive": 2
+   }
+  },
+  "deserialization": {
+   "advisories": 40,
+   "This project (all)": {
+    "detected": 12,
+    "localized": 11,
+    "fix_sensitive": 4
+   },
+   "This project (confirmed taint)": {
+    "detected": 2,
+    "localized": 1,
+    "fix_sensitive": 1
+   },
+   "Bandit": {
+    "detected": 19,
+    "localized": 13,
+    "fix_sensitive": 5
+   }
+  },
+  "hardcoded_secret": {
+   "advisories": 8,
+   "This project (all)": {
+    "detected": 6,
+    "localized": 6,
+    "fix_sensitive": 4
+   },
+   "This project (confirmed taint)": {
+    "detected": 6,
+    "localized": 6,
+    "fix_sensitive": 4
+   },
+   "Bandit": {
+    "detected": 6,
+    "localized": 6,
+    "fix_sensitive": 1
+   }
+  },
+  "path_traversal": {
+   "advisories": 40,
+   "This project (all)": {
+    "detected": 25,
+    "localized": 20,
+    "fix_sensitive": 3
+   },
+   "This project (confirmed taint)": {
+    "detected": 3,
+    "localized": 1,
+    "fix_sensitive": 0
+   },
+   "Bandit": {
+    "detected": 1,
+    "localized": 1,
+    "fix_sensitive": 1
+   }
+  },
+  "sql_injection": {
+   "advisories": 40,
+   "This project (all)": {
+    "detected": 13,
+    "localized": 8,
+    "fix_sensitive": 5
+   },
+   "This project (confirmed taint)": {
+    "detected": 0,
+    "localized": 0,
+    "fix_sensitive": 0
+   },
+   "Bandit": {
+    "detected": 28,
+    "localized": 16,
+    "fix_sensitive": 8
+   }
+  }
+ },
+ "advisories": [
+  {
+   "ghsa": "GHSA-239g-whfq-7xj9",
+   "cve": "CVE-2026-87817",
+   "repo": "gitpython-developers/GitPython",
+   "category": "code_injection",
+   "package": "gitpython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-26p8-2jq9-3vq9",
+   "cve": "CVE-2026-116692",
+   "repo": "mlflow/mlflow",
+   "category": "code_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-27vj-qcqg-25rc",
+   "cve": "CVE-2026-104851",
+   "repo": "fsspec/filesystem_spec",
+   "category": "code_injection",
+   "package": "fsspec",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-27vj-qcqg-25rc",
+   "cve": "CVE-2026-104851",
+   "repo": "fsspec/filesystem_spec",
+   "category": "code_injection",
+   "package": "fsspec",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2cp2-2r3c-7p7r",
+   "cve": "CVE-2026-68508",
+   "repo": "hydra-ecosystem/hydra",
+   "category": "code_injection",
+   "package": "hydra-core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3496-9g83-7v6x",
+   "cve": "CVE-2026-59894",
+   "repo": "andialbrecht/sqlparse",
+   "category": "code_injection",
+   "package": "sqlparse",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-365w-hqf6-vxfg",
+   "cve": "CVE-2026-56266",
+   "repo": "unclecode/crawl4ai",
+   "category": "code_injection",
+   "package": "crawl4ai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-386q-5hp3-95m9",
+   "cve": "CVE-2026-54653",
+   "repo": "koxudaxi/datamodel-code-generator",
+   "category": "code_injection",
+   "package": "datamodel-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-394h-qwmc-48pf",
+   "cve": "CVE-2026-113718",
+   "repo": "pypa/virtualenv",
+   "category": "code_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3f63-hfp8-52jq",
+   "cve": "CVE-2023-50447",
+   "repo": "python-pillow/Pillow",
+   "category": "code_injection",
+   "package": "Pillow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-5578-w22f-pfx9",
+   "cve": "CVE-2026-55415",
+   "repo": "koxudaxi/datamodel-code-generator",
+   "category": "code_injection",
+   "package": "datamodel-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-64vx-6h2c-rjh7",
+   "cve": "CVE-2026-61536",
+   "repo": "masci/banks",
+   "category": "code_injection",
+   "package": "banks",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-72m8-9m7m-h278",
+   "cve": "CVE-2026-59821",
+   "repo": "BerriAI/litellm",
+   "category": "code_injection",
+   "package": "litellm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-74h3-cxq7-vc5q",
+   "cve": "CVE-2026-59216",
+   "repo": "open-webui/open-webui",
+   "category": "code_injection",
+   "package": "open-webui",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-756x-9hf6-q4h4",
+   "cve": "CVE-2026-62675",
+   "repo": "omnigent-ai/omnigent",
+   "category": "code_injection",
+   "package": "omnigent",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-7pm4-56h2-5rxr",
+   "cve": "CVE-2026-5366",
+   "repo": "PrefectHQ/prefect",
+   "category": "code_injection",
+   "package": "prefect",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-848c-c2cx-j7qx",
+   "cve": "CVE-2025-71408",
+   "repo": "nltk/nltk",
+   "category": "code_injection",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-89g2-xw5c-v95p",
+   "cve": "CVE-2026-42079",
+   "repo": "icip-cas/PPTAgent",
+   "category": "code_injection",
+   "package": "pptagent",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8m8r-38jm-f355",
+   "cve": "CVE-2026-54656",
+   "repo": "koxudaxi/datamodel-code-generator",
+   "category": "code_injection",
+   "package": "datamodel-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8qpj-27x8-pwpq",
+   "cve": "CVE-2026-10561",
+   "repo": "langflow-ai/langflow",
+   "category": "code_injection",
+   "package": "langflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8r4j-24qv-fmq9",
+   "cve": "CVE-2025-71361",
+   "repo": "mmaitre314/picklescan",
+   "category": "code_injection",
+   "package": "picklescan",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8xwf-cr4r-856r",
+   "cve": "CVE-2026-28370",
+   "repo": "openstack/vitrage",
+   "category": "code_injection",
+   "package": "vitrage",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9jpv-c7p4-997x",
+   "cve": "CVE-2026-45579",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "code_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9jpv-c7p4-997x",
+   "cve": "CVE-2026-45579",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "code_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9jpv-c7p4-997x",
+   "cve": "CVE-2026-45579",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "code_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9r6g-266r-89x4",
+   "cve": "CVE-2026-12252",
+   "repo": "nltk/nltk",
+   "category": "code_injection",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9r6g-266r-89x4",
+   "cve": "CVE-2026-12252",
+   "repo": "nltk/nltk",
+   "category": "code_injection",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9rj7-rf2p-w77r",
+   "cve": "CVE-2026-76218",
+   "repo": "gitpython-developers/GitPython",
+   "category": "code_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c3wx-c55w-pxjq",
+   "cve": "CVE-2026-106441",
+   "repo": "hydra-ecosystem/hydra",
+   "category": "code_injection",
+   "package": "hydra-core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-cm35-v4vp-5xvx",
+   "cve": "CVE-2025-64496",
+   "repo": "open-webui/open-webui",
+   "category": "code_injection",
+   "package": "open-webui",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-f623-hjm8-5wg5",
+   "cve": null,
+   "repo": "vllm-project/vllm",
+   "category": "code_injection",
+   "package": "vllm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fv38-chg5-6pg2",
+   "cve": "CVE-2026-141547",
+   "repo": "pdm-project/pdm",
+   "category": "code_injection",
+   "package": "pdm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-ghq9-vc6f-8qjf",
+   "cve": "CVE-2024-49048",
+   "repo": "torchgeo/torchgeo",
+   "category": "code_injection",
+   "package": "torchgeo",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h3rc-6mm3-gc2m",
+   "cve": "CVE-2026-114053",
+   "repo": "vllm-project/vllm",
+   "category": "code_injection",
+   "package": "vllm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jhr6-gm9c-rqjv",
+   "cve": "CVE-2026-68770",
+   "repo": "huggingface/sentence-transformers",
+   "category": "code_injection",
+   "package": "sentence-transformers",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jhr6-gm9c-rqjv",
+   "cve": "CVE-2026-68770",
+   "repo": "huggingface/sentence-transformers",
+   "category": "code_injection",
+   "package": "sentence-transformers",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jrrm-9hc7-2v3h",
+   "cve": "CVE-2026-62674",
+   "repo": "omnigent-ai/omnigent",
+   "category": "code_injection",
+   "package": "omnigent",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jrw6-7x4q-w25j",
+   "cve": "CVE-2026-54569",
+   "repo": "senaite/senaite.core",
+   "category": "code_injection",
+   "package": "senaite.core",
+   "parsed": false,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jrw6-7x4q-w25j",
+   "cve": "CVE-2026-54569",
+   "repo": "senaite/senaite.core",
+   "category": "code_injection",
+   "package": "senaite.core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m34r-v34r-rf9q",
+   "cve": "CVE-2026-54655",
+   "repo": "koxudaxi/datamodel-code-generator",
+   "category": "code_injection",
+   "package": "datamodel-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m3v4-v5gx-7wf5",
+   "cve": "CVE-2026-47117",
+   "repo": "maziyarpanahi/openmed",
+   "category": "code_injection",
+   "package": "openmed",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4w4-3r8h-jw98",
+   "cve": "CVE-2026-35002",
+   "repo": "agno-agi/agno",
+   "category": "code_injection",
+   "package": "agno",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mr95-65j8-9mxp",
+   "cve": "CVE-2026-57170",
+   "repo": "oscal-compass/compliance-trestle",
+   "category": "code_injection",
+   "package": "compliance-trestle",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mw6r-2hvm-4rp2",
+   "cve": "CVE-2026-55546",
+   "repo": "QWED-AI/qwed-mcp",
+   "category": "code_injection",
+   "package": "qwed-mcp",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-p2mm-64f6-gmpp",
+   "cve": "CVE-2026-63471",
+   "repo": "koxudaxi/fastapi-code-generator",
+   "category": "code_injection",
+   "package": "fastapi-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-p2mm-64f6-gmpp",
+   "cve": "CVE-2026-63471",
+   "repo": "koxudaxi/fastapi-code-generator",
+   "category": "code_injection",
+   "package": "fastapi-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q27q-98j4-9pfv",
+   "cve": "CVE-2026-55585",
+   "repo": "QWED-AI/qwed-verification",
+   "category": "code_injection",
+   "package": "qwed",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q27q-98j4-9pfv",
+   "cve": "CVE-2026-55585",
+   "repo": "QWED-AI/qwed-verification",
+   "category": "code_injection",
+   "package": "qwed",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q8gq-377p-jq3r",
+   "cve": "CVE-2026-41523",
+   "repo": "vllm-project/vllm",
+   "category": "code_injection",
+   "package": "vllm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r3hx-x5rh-p9vv",
+   "cve": null,
+   "repo": "django-haystack/django-haystack",
+   "category": "code_injection",
+   "package": "django-haystack",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rr49-f9g6-c9r5",
+   "cve": "CVE-2026-57149",
+   "repo": "plone/plone.app.portlets",
+   "category": "code_injection",
+   "package": "plone.app.portlets",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rr49-f9g6-c9r5",
+   "cve": "CVE-2026-57149",
+   "repo": "plone/plone.app.portlets",
+   "category": "code_injection",
+   "package": "plone.app.portlets",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rr49-f9g6-c9r5",
+   "cve": "CVE-2026-57149",
+   "repo": "plone/plone.app.portlets",
+   "category": "code_injection",
+   "package": "plone.app.portlets",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vwf3-4xxj-qg6h",
+   "cve": null,
+   "repo": "IBM/mcp-context-forge",
+   "category": "code_injection",
+   "package": "mcp-contextforge-gateway",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vwmf-pq79-vjvx",
+   "cve": "CVE-2026-33017",
+   "repo": "langflow-ai/langflow",
+   "category": "code_injection",
+   "package": "langflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w392-75q8-vr67",
+   "cve": "CVE-2024-45858",
+   "repo": "guardrails-ai/guardrails",
+   "category": "code_injection",
+   "package": "guardrails-ai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w584-2h2r-2hvf",
+   "cve": "CVE-2026-51886",
+   "repo": "langflow-ai/langflow",
+   "category": "code_injection",
+   "package": "langflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 6,
+     "fixed_n": 5,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 6,
+     "fixed_n": 5,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wf9g-c67g-h4ch",
+   "cve": "CVE-2024-45851",
+   "repo": "mindsdb/mindsdb",
+   "category": "code_injection",
+   "package": "mindsdb",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 6,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 7,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wjv6-jcfj-mf9r",
+   "cve": "CVE-2026-54654",
+   "repo": "koxudaxi/datamodel-code-generator",
+   "category": "code_injection",
+   "package": "datamodel-code-generator",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x2rj-828p-hx9m",
+   "cve": "CVE-2026-61539",
+   "repo": "xorbitsai/inference",
+   "category": "code_injection",
+   "package": "xinference",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-xm98-3vcf-fph7",
+   "cve": "CVE-2026-53710",
+   "repo": "IBM/mcp-context-forge",
+   "category": "code_injection",
+   "package": "mcp-contextforge-gateway",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 2,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 2,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-27jx-ffw8-xrqv",
+   "cve": "CVE-2024-3116",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "command_injection",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2f96-g7mh-g2hx",
+   "cve": "CVE-2026-67325",
+   "repo": "gitpython-developers/GitPython",
+   "category": "command_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 6,
+     "fixed_n": 6,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2ggp-cmvm-f62f",
+   "cve": "CVE-2023-39523",
+   "repo": "nexB/scancode.io",
+   "category": "command_injection",
+   "package": "scancodeio",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 1,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2h4w-29cv-2cmv",
+   "cve": "CVE-2026-113663",
+   "repo": "ag2ai/ag2",
+   "category": "command_injection",
+   "package": "ag2",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2hmp-5wqg-f24h",
+   "cve": "CVE-2025-1497",
+   "repo": "mljar/plotai",
+   "category": "command_injection",
+   "package": "plotai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2pfh-q76x-gwvm",
+   "cve": "CVE-2021-3583",
+   "repo": "ansible/ansible",
+   "category": "command_injection",
+   "package": "ansible",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2pfh-q76x-gwvm",
+   "cve": "CVE-2021-3583",
+   "repo": "ansible/ansible",
+   "category": "command_injection",
+   "package": "ansible",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3783-62vc-jr7x",
+   "cve": "CVE-2024-5023",
+   "repo": "Netflix/consoleme",
+   "category": "command_injection",
+   "package": "consoleme",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-37g4-qqqv-7m99",
+   "cve": "CVE-2026-33310",
+   "repo": "intake/intake",
+   "category": "command_injection",
+   "package": "intake",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3qr5-h7w4-3gx3",
+   "cve": "CVE-2019-7537",
+   "repo": "pytroll/donfig",
+   "category": "command_injection",
+   "package": "donfig",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-47fc-vmwq-366v",
+   "cve": "CVE-2022-45907",
+   "repo": "pytorch/pytorch",
+   "category": "command_injection",
+   "package": "torch",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4c65-9gqf-4w8h",
+   "cve": "CVE-2025-67511",
+   "repo": "aliasrobotics/cai",
+   "category": "command_injection",
+   "package": "cai-framework",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4p62-hqp5-g644",
+   "cve": "CVE-2026-47708",
+   "repo": "SepineTam/mcp-for-stata",
+   "category": "command_injection",
+   "package": "stata-mcp",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 5,
+     "fixed_n": 5,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4v3r-hqr9-69jf",
+   "cve": "CVE-2022-2054",
+   "repo": "nuitka/nuitka",
+   "category": "command_injection",
+   "package": "Nuitka",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4v3r-hqr9-69jf",
+   "cve": "CVE-2022-2054",
+   "repo": "Nuitka/Nuitka",
+   "category": "command_injection",
+   "package": "Nuitka",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4x4j-2g7c-83w6",
+   "cve": "CVE-2026-55798",
+   "repo": "python-pillow/Pillow",
+   "category": "command_injection",
+   "package": "Pillow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 12,
+     "fixed_n": 13,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4x4j-2g7c-83w6",
+   "cve": "CVE-2026-55798",
+   "repo": "python-pillow/Pillow",
+   "category": "command_injection",
+   "package": "Pillow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 13,
+     "fixed_n": 13,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4x4j-2g7c-83w6",
+   "cve": "CVE-2026-55798",
+   "repo": "python-pillow/Pillow",
+   "category": "command_injection",
+   "package": "Pillow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 13,
+     "fixed_n": 13,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-53gh-p8jc-7rg8",
+   "cve": "CVE-2024-6825",
+   "repo": "berriai/litellm",
+   "category": "command_injection",
+   "package": "litellm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-59fj-m2j6-hcxh",
+   "cve": "CVE-2026-68519",
+   "repo": "nicolargo/glances",
+   "category": "command_injection",
+   "package": "glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-5w5m-pfw9-c8fp",
+   "cve": "CVE-2023-34233",
+   "repo": "snowflakedb/snowflake-connector-python",
+   "category": "command_injection",
+   "package": "snowflake-connector-python",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-69qj-pvh9-c5wg",
+   "cve": null,
+   "repo": "yt-dlp/yt-dlp",
+   "category": "command_injection",
+   "package": "yt-dlp",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 7,
+     "fixed_n": 7,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6p8h-3wgx-97gf",
+   "cve": null,
+   "repo": "gitpython-developers/GitPython",
+   "category": "command_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-73wf-9vmv-5pv9",
+   "cve": "CVE-2026-62982",
+   "repo": "nicolargo/glances",
+   "category": "command_injection",
+   "package": "glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8hwc-9vw4-p6q9",
+   "cve": "CVE-2026-144411",
+   "repo": "NousResearch/hermes-agent",
+   "category": "command_injection",
+   "package": "hermes-agent",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 5,
+     "fixed_n": 5,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8mjr-6c96-39w8",
+   "cve": "CVE-2023-26145",
+   "repo": "dgilland/pydash",
+   "category": "command_injection",
+   "package": "pydash",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8p42-7597-p2f6",
+   "cve": "CVE-2023-1000",
+   "repo": "cyanomiko/dcnnt-py",
+   "category": "command_injection",
+   "package": "dcnnt",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8rjx-v5ww-45pp",
+   "cve": "CVE-2026-113776",
+   "repo": "pypa/virtualenv",
+   "category": "command_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9277-mp7x-85jf",
+   "cve": "CVE-2026-42563",
+   "repo": "jelmer/dulwich",
+   "category": "command_injection",
+   "package": "dulwich",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-956x-8gvw-wg5v",
+   "cve": "CVE-2026-67323",
+   "repo": "gitpython-developers/GitPython",
+   "category": "command_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 7,
+     "fixed_n": 7,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9fpx-fr6j-2vh6",
+   "cve": "CVE-2026-33050",
+   "repo": "GeoNode/geonode",
+   "category": "command_injection",
+   "package": "GeoNode",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 5,
+     "fixed_n": 7,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9qhq-v63v-fv3j",
+   "cve": "CVE-2026-41497",
+   "repo": "MervinPraison/PraisonAI",
+   "category": "command_injection",
+   "package": "praisonai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c947-3pg5-gm8q",
+   "cve": "CVE-2026-113732",
+   "repo": "pypa/virtualenv",
+   "category": "command_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c978-59m8-c77v",
+   "cve": "CVE-2026-113722",
+   "repo": "pypa/virtualenv",
+   "category": "command_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-cx6f-vjhg-g3cc",
+   "cve": "CVE-2026-115586",
+   "repo": "pypa/virtualenv",
+   "category": "command_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 6,
+     "fixed_n": 7,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-f9j4-qggq-h239",
+   "cve": null,
+   "repo": "gitpython-developers/GitPython",
+   "category": "command_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fcr4-h6c4-rvvp",
+   "cve": "CVE-2025-22237",
+   "repo": "saltstack/salt",
+   "category": "command_injection",
+   "package": "salt",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fh54-3vhg-mpc2",
+   "cve": "CVE-2024-0817",
+   "repo": "PaddlePaddle/Paddle",
+   "category": "command_injection",
+   "package": "paddlepaddle",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fxmw-jcgr-w44v",
+   "cve": "CVE-2025-13780",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "command_injection",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fxmw-jcgr-w44v",
+   "cve": "CVE-2025-13780",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "command_injection",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-g34c-mg6m-xvxj",
+   "cve": "CVE-2012-2395",
+   "repo": "cobbler/cobbler",
+   "category": "command_injection",
+   "package": "cobbler",
+   "parsed": false,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gjxm-x497-4h6h",
+   "cve": "CVE-2025-0655",
+   "repo": "man-group/dtale",
+   "category": "command_injection",
+   "package": "dtale",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h2g5-2rhx-ffgj",
+   "cve": "CVE-2022-24727",
+   "repo": "WeblateOrg/weblate",
+   "category": "command_injection",
+   "package": "Weblate",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h2g5-2rhx-ffgj",
+   "cve": "CVE-2022-24727",
+   "repo": "WeblateOrg/weblate",
+   "category": "command_injection",
+   "package": "Weblate",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h2x6-5jx5-46hf",
+   "cve": "CVE-2023-41334",
+   "repo": "astropy/astropy",
+   "category": "command_injection",
+   "package": "astropy",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h4mw-j7qp-8mwm",
+   "cve": "CVE-2026-96620",
+   "repo": "anthropics/claude-agent-sdk-python",
+   "category": "command_injection",
+   "package": "claude-agent-sdk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h9f9-h6gm-wc85",
+   "cve": "CVE-2026-55786",
+   "repo": "flytohub/flyto-core",
+   "category": "command_injection",
+   "package": "flyto-core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hvc6-42vf-jhf8",
+   "cve": "CVE-2023-6940",
+   "repo": "mlflow/mlflow",
+   "category": "command_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hvc6-42vf-jhf8",
+   "cve": "CVE-2023-6940",
+   "repo": "mlflow/mlflow",
+   "category": "command_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-j74f-g7vx-fh4x",
+   "cve": "CVE-2026-7816",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "command_injection",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m9jj-5qvj-5fhx",
+   "cve": "CVE-2014-6633",
+   "repo": "tryton/trytond",
+   "category": "command_injection",
+   "package": "tryton",
+   "parsed": false,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m9jj-5qvj-5fhx",
+   "cve": "CVE-2014-6633",
+   "repo": "tryton/trytond",
+   "category": "command_injection",
+   "package": "tryton",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mq26-g339-26xf",
+   "cve": "CVE-2023-5752",
+   "repo": "pypa/pip",
+   "category": "command_injection",
+   "package": "pip",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-pxrr-hq57-q35p",
+   "cve": "CVE-2026-33154",
+   "repo": "dynaconf/dynaconf",
+   "category": "command_injection",
+   "package": "dynaconf",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q4xr-rc97-m4xx",
+   "cve": "CVE-2021-23727",
+   "repo": "celery/celery",
+   "category": "command_injection",
+   "package": "celery",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-qc9x-gjcv-465w",
+   "cve": "CVE-2022-21668",
+   "repo": "pypa/pipenv",
+   "category": "command_injection",
+   "package": "pipenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 9,
+     "fixed_n": 9,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-qcpp-8x79-hhp3",
+   "cve": "CVE-2026-68518",
+   "repo": "nicolargo/glances",
+   "category": "command_injection",
+   "package": "glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-qhj7-v7h7-q4c7",
+   "cve": "CVE-2026-33641",
+   "repo": "nicolargo/glances",
+   "category": "command_injection",
+   "package": "Glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r23q-823p-vmf7",
+   "cve": "CVE-2025-15379",
+   "repo": "mlflow/mlflow",
+   "category": "command_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 16,
+     "fixed_n": 15,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r23q-823p-vmf7",
+   "cve": "CVE-2025-15379",
+   "repo": "mlflow/mlflow",
+   "category": "command_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 16,
+     "fixed_n": 15,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r6gp-rff2-p3hf",
+   "cve": "CVE-2024-3271",
+   "repo": "run-llama/llama_index",
+   "category": "command_injection",
+   "package": "llama-index-core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r6gp-rff2-p3hf",
+   "cve": "CVE-2024-3271",
+   "repo": "run-llama/llama_index",
+   "category": "command_injection",
+   "package": "llama-index-core",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r9mr-m37c-5fr3",
+   "cve": null,
+   "repo": "gitpython-developers/GitPython",
+   "category": "command_injection",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 6,
+     "fixed_n": 6,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rm2q-f7jv-3cfp",
+   "cve": "CVE-2026-33046",
+   "repo": "indico/indico",
+   "category": "command_injection",
+   "package": "indico",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rm2q-f7jv-3cfp",
+   "cve": "CVE-2026-33046",
+   "repo": "indico/indico",
+   "category": "command_injection",
+   "package": "indico",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rm2q-f7jv-3cfp",
+   "cve": "CVE-2026-33046",
+   "repo": "indico/indico",
+   "category": "command_injection",
+   "package": "indico",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rm2q-f7jv-3cfp",
+   "cve": "CVE-2026-33046",
+   "repo": "indico/indico",
+   "category": "command_injection",
+   "package": "indico",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rvhj-8chj-8v3c",
+   "cve": "CVE-2026-0596",
+   "repo": "mlflow/mlflow",
+   "category": "command_injection",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vcv2-q258-wrg7",
+   "cve": "CVE-2026-32608",
+   "repo": "nicolargo/glances",
+   "category": "command_injection",
+   "package": "Glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vgv8-5cpj-qj2f",
+   "cve": "CVE-2024-23346",
+   "repo": "materialsproject/pymatgen",
+   "category": "command_injection",
+   "package": "pymatgen",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vw27-fwjf-5qxm",
+   "cve": "CVE-2021-41146",
+   "repo": "qutebrowser/qutebrowser",
+   "category": "command_injection",
+   "package": "qutebrowser",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w3fx-mc44-mf6j",
+   "cve": "CVE-2026-45018",
+   "repo": "Chainlit/chainlit",
+   "category": "command_injection",
+   "package": "chainlit",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w48f-wwwf-f5fr",
+   "cve": "CVE-2026-35463",
+   "repo": "pyload/pyload",
+   "category": "command_injection",
+   "package": "pyload-ng",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w67g-6gjv-c599",
+   "cve": "CVE-2022-42906",
+   "repo": "jaspernbrouwer/powerline-gitstatus",
+   "category": "command_injection",
+   "package": "powerline-gitstatus",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w794-rj3p-xv45",
+   "cve": "CVE-2026-105697",
+   "repo": "langflow-ai/langflow",
+   "category": "command_injection",
+   "package": "langflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w794-rj3p-xv45",
+   "cve": "CVE-2026-105697",
+   "repo": "langflow-ai/langflow",
+   "category": "command_injection",
+   "package": "langflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-w889-685w-c8fh",
+   "cve": "CVE-2026-112900",
+   "repo": "python-pillow/Pillow",
+   "category": "command_injection",
+   "package": "Pillow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wp29-qmvj-frvp",
+   "cve": "CVE-2026-5972",
+   "repo": "paipeline/MetaGPT",
+   "category": "command_injection",
+   "package": "metagpt",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x78j-v8h9-3j2q",
+   "cve": "CVE-2026-102937",
+   "repo": "pypa/virtualenv",
+   "category": "command_injection",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x8q7-6c7m-52gw",
+   "cve": "CVE-2026-128138",
+   "repo": "nltk/nltk",
+   "category": "command_injection",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-22qq-2fwx-7p67",
+   "cve": "CVE-2026-114608",
+   "repo": "pylint-dev/pylint",
+   "category": "deserialization",
+   "package": "pylint",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-22qq-2fwx-7p67",
+   "cve": "CVE-2026-114608",
+   "repo": "pylint-dev/pylint",
+   "category": "deserialization",
+   "package": "pylint",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2943-9672-r45w",
+   "cve": "CVE-2026-33264",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2943-9672-r45w",
+   "cve": "CVE-2026-33264",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-29pf-2h5f-8g72",
+   "cve": "CVE-2026-4372",
+   "repo": "huggingface/transformers",
+   "category": "deserialization",
+   "package": "transformers",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2qjv-p2gc-mjg2",
+   "cve": "CVE-2026-67587",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2qjv-p2gc-mjg2",
+   "cve": "CVE-2026-67587",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-2vh9-42vm-xmv2",
+   "cve": "CVE-2025-66455",
+   "repo": "InternLM/lmdeploy",
+   "category": "deserialization",
+   "package": "lmdeploy",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-339m-4qw5-j2g3",
+   "cve": "CVE-2026-23946",
+   "repo": "tendenci/tendenci",
+   "category": "deserialization",
+   "package": "tendenci",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-339m-4qw5-j2g3",
+   "cve": "CVE-2026-23946",
+   "repo": "tendenci/tendenci",
+   "category": "deserialization",
+   "package": "tendenci",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3pfc-79r8-p8r7",
+   "cve": "CVE-2026-126195",
+   "repo": "ray-project/ray",
+   "category": "deserialization",
+   "package": "ray",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3r7g-mq96-7hhc",
+   "cve": "CVE-2026-134019",
+   "repo": "PyTables/PyTables",
+   "category": "deserialization",
+   "package": "tables",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4f3f-g24h-fr8m",
+   "cve": "CVE-2026-1462",
+   "repo": "keras-team/keras",
+   "category": "deserialization",
+   "package": "keras",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4rhg-h8f2-v4jm",
+   "cve": "CVE-2026-7818",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "deserialization",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-5h8j-6crg-7rmw",
+   "cve": "CVE-2025-59953",
+   "repo": "InternLM/lmdeploy",
+   "category": "deserialization",
+   "package": "lmdeploy",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 5,
+     "fixed_n": 5,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6757-hggm-hp2w",
+   "cve": "CVE-2026-115912",
+   "repo": "vllm-project/vllm",
+   "category": "deserialization",
+   "package": "vllm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-69w3-r845-3855",
+   "cve": "CVE-2026-1839",
+   "repo": "huggingface/transformers",
+   "category": "deserialization",
+   "package": "transformers",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 10,
+     "fixed_n": 10,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-74vm-8frp-7w68",
+   "cve": "CVE-2026-25632",
+   "repo": "WaterFutures/EPyT-Flow",
+   "category": "deserialization",
+   "package": "epyt-flow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-89gg-p5r5-q6r4",
+   "cve": null,
+   "repo": "Project-MONAI/MONAI",
+   "category": "deserialization",
+   "package": "monai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8prw-8m6x-8w6f",
+   "cve": "CVE-2026-58076",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8prw-8m6x-8w6f",
+   "cve": "CVE-2026-58076",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-997v-r4v7-9f3g",
+   "cve": "CVE-2026-15529",
+   "repo": "yzhao062/pyod",
+   "category": "deserialization",
+   "package": "pyod",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9m3x-qqw2-h32h",
+   "cve": "CVE-2026-53874",
+   "repo": "mmaitre314/picklescan",
+   "category": "deserialization",
+   "package": "picklescan",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c59x-vh6j-3w8v",
+   "cve": "CVE-2026-128136",
+   "repo": "nltk/nltk",
+   "category": "deserialization",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fcmm-42r9-mmmm",
+   "cve": "CVE-2026-59242",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fcmm-42r9-mmmm",
+   "cve": "CVE-2026-59242",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gg2p-37pv-v7fq",
+   "cve": "CVE-2026-18948",
+   "repo": "feast-dev/feast",
+   "category": "deserialization",
+   "package": "feast",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gh9r-c94j-cmp5",
+   "cve": "CVE-2026-115878",
+   "repo": "stanfordnlp/stanza",
+   "category": "deserialization",
+   "package": "stanza",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gqvg-gmmx-x4hm",
+   "cve": null,
+   "repo": "mlflow/mlflow",
+   "category": "deserialization",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hhrp-gw25-jr43",
+   "cve": "CVE-2026-57516",
+   "repo": "ray-project/ray",
+   "category": "deserialization",
+   "package": "ray",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jg22-mg44-37j8",
+   "cve": "CVE-2026-34993",
+   "repo": "aio-libs/aiohttp",
+   "category": "deserialization",
+   "package": "aiohttp",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 1,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m7j5-r2p5-c39r",
+   "cve": null,
+   "repo": "mmaitre314/picklescan",
+   "category": "deserialization",
+   "package": "picklescan",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mhr3-j7m5-c7c9",
+   "cve": "CVE-2026-27794",
+   "repo": "langchain-ai/langgraph",
+   "category": "deserialization",
+   "package": "langgraph-checkpoint",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mw35-8rx3-xf9r",
+   "cve": "CVE-2026-41486",
+   "repo": "ray-project/ray",
+   "category": "deserialization",
+   "package": "ray",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q4c3-7575-55j2",
+   "cve": "CVE-2026-67260",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q4c3-7575-55j2",
+   "cve": "CVE-2026-67260",
+   "repo": "apache/airflow",
+   "category": "deserialization",
+   "package": "apache-airflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q63x-9pfm-mjx4",
+   "cve": "CVE-2026-56121",
+   "repo": "feast-dev/feast",
+   "category": "deserialization",
+   "package": "feast",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rhp5-r9x4-f5g2",
+   "cve": "CVE-2026-78683",
+   "repo": "nltk/nltk",
+   "category": "deserialization",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-v2w2-w228-c444",
+   "cve": "CVE-2026-12484",
+   "repo": "keras-team/keras",
+   "category": "deserialization",
+   "package": "keras",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x99w-6fgc-pmfw",
+   "cve": "CVE-2026-79657",
+   "repo": "nltk/nltk",
+   "category": "deserialization",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-4m32-cjv7-f425",
+   "cve": "CVE-2025-55449",
+   "repo": "AstrBotDevs/AstrBot",
+   "category": "hardcoded_secret",
+   "package": "astrbot",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 17,
+     "fixed_n": 18,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-f4vv-55c2-5789",
+   "cve": "CVE-2026-61740",
+   "repo": "HKUDS/LightRAG",
+   "category": "hardcoded_secret",
+   "package": "lightrag-hku",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h3h8-3v2v-rg7m",
+   "cve": "CVE-2026-27167",
+   "repo": "gradio-app/gradio",
+   "category": "hardcoded_secret",
+   "package": "gradio",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mv8g-fhh6-6267",
+   "cve": "CVE-2016-9013",
+   "repo": "django/django",
+   "category": "hardcoded_secret",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mv8g-fhh6-6267",
+   "cve": "CVE-2016-9013",
+   "repo": "django/django",
+   "category": "hardcoded_secret",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mv8g-fhh6-6267",
+   "cve": "CVE-2016-9013",
+   "repo": "django/django",
+   "category": "hardcoded_secret",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-p4xh-4869-8vrg",
+   "cve": "CVE-2021-40494",
+   "repo": "AdaptiveScale/lxdui",
+   "category": "hardcoded_secret",
+   "package": "lxdui",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-q2rq-qgcf-m22w",
+   "cve": "CVE-2016-3953",
+   "repo": "web2py/web2py",
+   "category": "hardcoded_secret",
+   "package": "web2py",
+   "parsed": false,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-v9q6-fm48-rx74",
+   "cve": "CVE-2024-3408",
+   "repo": "man-group/dtale",
+   "category": "hardcoded_secret",
+   "package": "dtale",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-259w-wmqg-fp76",
+   "cve": "CVE-2026-86046",
+   "repo": "djunekz/termux-sync",
+   "category": "path_traversal",
+   "package": "termux-sync",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 32,
+     "fixed_n": 22,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-3fx2-cqw9-xr3c",
+   "cve": "CVE-2026-118667",
+   "repo": "langchain-ai/langgraph",
+   "category": "path_traversal",
+   "package": "langgraph-sdk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-59f9-gqg8-mqpj",
+   "cve": "CVE-2026-126296",
+   "repo": "nltk/nltk",
+   "category": "path_traversal",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6wcv-rj3c-mhv3",
+   "cve": "CVE-2026-123368",
+   "repo": "tmatens/compose-lint",
+   "category": "path_traversal",
+   "package": "compose-lint",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-85gg-2gfq-q95m",
+   "cve": "CVE-2026-87008",
+   "repo": "vitali87/code-graph-rag",
+   "category": "path_traversal",
+   "package": "code-graph-rag",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-86mf-q4h5-69gp",
+   "cve": "CVE-2026-59988",
+   "repo": "tony/django-docutils",
+   "category": "path_traversal",
+   "package": "django-docutils",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c57w-9q2x-54pc",
+   "cve": "CVE-2026-77284",
+   "repo": "python-morgan/morgan",
+   "category": "path_traversal",
+   "package": "morgan",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fg9w-wfp5-j933",
+   "cve": "CVE-2026-126295",
+   "repo": "nltk/nltk",
+   "category": "path_traversal",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fr3h-cpq2-9496",
+   "cve": "CVE-2026-129296",
+   "repo": "SpamScope/mail-parser",
+   "category": "path_traversal",
+   "package": "mail-parser",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-fr3h-cpq2-9496",
+   "cve": "CVE-2026-129296",
+   "repo": "SpamScope/mail-parser",
+   "category": "path_traversal",
+   "package": "mail-parser",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-g5ff-637f-6q2m",
+   "cve": null,
+   "repo": "BerriAI/litellm",
+   "category": "path_traversal",
+   "package": "litellm",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gq48-pqfc-9p58",
+   "cve": null,
+   "repo": "gitpython-developers/GitPython",
+   "category": "path_traversal",
+   "package": "GitPython",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h359-45mw-f872",
+   "cve": "CVE-2026-14967",
+   "repo": "blacklanternsecurity/bbot",
+   "category": "path_traversal",
+   "package": "bbot",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h359-45mw-f872",
+   "cve": "CVE-2026-14967",
+   "repo": "blacklanternsecurity/bbot",
+   "category": "path_traversal",
+   "package": "bbot",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-h7ww-273w-6cm8",
+   "cve": "CVE-2026-115355",
+   "repo": "lepture/mistune",
+   "category": "path_traversal",
+   "package": "mistune",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hhxq-47xx-j5xx",
+   "cve": "CVE-2026-113719",
+   "repo": "pypa/virtualenv",
+   "category": "path_traversal",
+   "package": "virtualenv",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-j456-xh4h-cpf2",
+   "cve": null,
+   "repo": "nltk/nltk",
+   "category": "path_traversal",
+   "package": "nltk",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jrjx-9jjw-747m",
+   "cve": "CVE-2026-77309",
+   "repo": "NASA-AMMOS/AIT-GUI",
+   "category": "path_traversal",
+   "package": "ait-gui",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-jv6m-48w5-5rpr",
+   "cve": "CVE-2026-128079",
+   "repo": "tensorchord/envd",
+   "category": "path_traversal",
+   "package": "envd",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m65p-9j7q-6w33",
+   "cve": "CVE-2026-116690",
+   "repo": "mlflow/mlflow",
+   "category": "path_traversal",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 7,
+     "fixed_n": 7,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-pcc4-rvhr-2pr8",
+   "cve": null,
+   "repo": "Graphify-Labs/graphify",
+   "category": "path_traversal",
+   "package": "graphifyy",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-phv8-wgjp-g4p9",
+   "cve": "CVE-2026-104102",
+   "repo": "9001/copyparty",
+   "category": "path_traversal",
+   "package": "copyparty",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-pjvx-prjx-h659",
+   "cve": "CVE-2026-114140",
+   "repo": "jupyter/nbconvert",
+   "category": "path_traversal",
+   "package": "nbconvert",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-qc22-rmgc-vg94",
+   "cve": "CVE-2026-133968",
+   "repo": "Project-MONAI/MONAILabel",
+   "category": "path_traversal",
+   "package": "monailabel",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 4,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-qr6x-7v33-6qmg",
+   "cve": "CVE-2026-115924",
+   "repo": "danielgatis/rembg",
+   "category": "path_traversal",
+   "package": "rembg",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r57g-mc79-8hj2",
+   "cve": "CVE-2026-113731",
+   "repo": "djust-org/djust",
+   "category": "path_traversal",
+   "package": "djust",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r57g-mc79-8hj2",
+   "cve": "CVE-2026-113731",
+   "repo": "djust-org/djust",
+   "category": "path_traversal",
+   "package": "djust",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r57g-mc79-8hj2",
+   "cve": "CVE-2026-113731",
+   "repo": "djust-org/djust",
+   "category": "path_traversal",
+   "package": "djust",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-r57g-mc79-8hj2",
+   "cve": "CVE-2026-113731",
+   "repo": "djust-org/djust",
+   "category": "path_traversal",
+   "package": "djust",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vgf9-9mxx-hq54",
+   "cve": "CVE-2026-68549",
+   "repo": "QueueForge/ClickMigrate",
+   "category": "path_traversal",
+   "package": "ClickMigrate",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-vvr2-h2jp-838m",
+   "cve": "CVE-2026-77604",
+   "repo": "vitali87/code-graph-rag",
+   "category": "path_traversal",
+   "package": "code-graph-rag",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wfmg-598x-58c5",
+   "cve": "CVE-2026-141546",
+   "repo": "oaslananka/kicad-mcp-pro",
+   "category": "path_traversal",
+   "package": "kicad-mcp-pro",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wqmh-qccw-pqwf",
+   "cve": "CVE-2026-53995",
+   "repo": "mlflow/mlflow",
+   "category": "path_traversal",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 11,
+     "fixed_n": 11,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wqmh-qccw-pqwf",
+   "cve": "CVE-2026-53995",
+   "repo": "mlflow/mlflow",
+   "category": "path_traversal",
+   "package": "mlflow",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 11,
+     "fixed_n": 11,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-wwxm-35r5-c6vw",
+   "cve": "CVE-2026-81513",
+   "repo": "Someniak/holocron",
+   "category": "path_traversal",
+   "package": "holocron-sync",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x9x8-xcv7-5x5g",
+   "cve": "CVE-2026-141553",
+   "repo": "djunekz/termux-sync",
+   "category": "path_traversal",
+   "package": "termux-sync",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 22,
+     "fixed_n": 22,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x9x8-xcv7-5x5g",
+   "cve": "CVE-2026-141553",
+   "repo": "djunekz/termux-sync",
+   "category": "path_traversal",
+   "package": "termux-sync",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 22,
+     "fixed_n": 22,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-xmj3-9gf7-h52w",
+   "cve": null,
+   "repo": "pypa/setuptools",
+   "category": "path_traversal",
+   "package": "setuptools",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-xpf3-p7gm-7756",
+   "cve": "CVE-2026-14966",
+   "repo": "blacklanternsecurity/bbot",
+   "category": "path_traversal",
+   "package": "bbot",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 4,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-xpf3-p7gm-7756",
+   "cve": "CVE-2026-14966",
+   "repo": "blacklanternsecurity/bbot",
+   "category": "path_traversal",
+   "package": "bbot",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-49g7-2ww7-3vf5",
+   "cve": "CVE-2026-32611",
+   "repo": "nicolargo/glances",
+   "category": "sql_injection",
+   "package": "Glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6426-9fv3-65x8",
+   "cve": "CVE-2026-1312",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6426-9fv3-65x8",
+   "cve": "CVE-2026-1312",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 10,
+     "fixed_n": 10,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6497-prx7-gpmq",
+   "cve": "CVE-2025-69662",
+   "repo": "geopandas/geopandas",
+   "category": "sql_injection",
+   "package": "geopandas",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 1,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6x95-wq6m-qwpf",
+   "cve": "CVE-2026-77576",
+   "repo": "geopython/pygeoapi",
+   "category": "sql_injection",
+   "package": "pygeoapi",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-6x95-wq6m-qwpf",
+   "cve": "CVE-2026-77576",
+   "repo": "geopython/pygeoapi",
+   "category": "sql_injection",
+   "package": "pygeoapi",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-7587-9684-52r6",
+   "cve": "CVE-2026-115324",
+   "repo": "mem0ai/mem0",
+   "category": "sql_injection",
+   "package": "mem0ai",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 3,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-7xw9-549r-8jrc",
+   "cve": null,
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 17,
+     "fixed_n": 9,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8prr-286p-4w7j",
+   "cve": "CVE-2026-34400",
+   "repo": "alerta/alerta",
+   "category": "sql_injection",
+   "package": "alerta-server",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-8prr-286p-4w7j",
+   "cve": "CVE-2026-34400",
+   "repo": "alerta/alerta",
+   "category": "sql_injection",
+   "package": "alerta-server",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-96p7-33vc-xgf2",
+   "cve": "CVE-2026-142652",
+   "repo": "Agenta-AI/agenta",
+   "category": "sql_injection",
+   "package": "agenta",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 1,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-9rwj-6rc7-p77c",
+   "cve": "CVE-2025-67644",
+   "repo": "langchain-ai/langgraph",
+   "category": "sql_injection",
+   "package": "langgraph-checkpoint-sqlite",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 5,
+     "fixed_n": 5,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 11,
+     "fixed_n": 11,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c7wh-8726-4mmj",
+   "cve": "CVE-2026-132092",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c7wh-8726-4mmj",
+   "cve": "CVE-2026-132092",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c7wh-8726-4mmj",
+   "cve": "CVE-2026-132092",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-c7wh-8726-4mmj",
+   "cve": "CVE-2026-132092",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-f2mf-q878-gh58",
+   "cve": "CVE-2026-21892",
+   "repo": "Parsl/parsl",
+   "category": "sql_injection",
+   "package": "parsl",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-grp3-h8m8-45p7",
+   "cve": "CVE-2026-35588",
+   "repo": "nicolargo/glances",
+   "category": "sql_injection",
+   "package": "glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-grp3-h8m8-45p7",
+   "cve": "CVE-2026-35588",
+   "repo": "nicolargo/glances",
+   "category": "sql_injection",
+   "package": "glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-gvg8-93h5-g6qq",
+   "cve": "CVE-2026-1287",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hp84-p2gq-6fvr",
+   "cve": "CVE-2026-7815",
+   "repo": "pgadmin-org/pgadmin4",
+   "category": "sql_injection",
+   "package": "pgadmin4",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-hqjr-43r5-9q58",
+   "cve": "CVE-2026-33545",
+   "repo": "MobSF/Mobile-Security-Framework-MobSF",
+   "category": "sql_injection",
+   "package": "mobsf",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 2,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 9,
+     "fixed_n": 9,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 14,
+     "fixed_n": 9,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 14,
+     "fixed_n": 9,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 9,
+     "fixed_n": 9,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 9,
+     "fixed_n": 9,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-m4m7-4cw8-62j6",
+   "cve": "CVE-2026-61667",
+   "repo": "DIRACGrid/DIRAC",
+   "category": "sql_injection",
+   "package": "DIRAC",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 14,
+     "fixed_n": 9,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-mwm9-4648-f68q",
+   "cve": "CVE-2026-1207",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-p6gw-4frg-j7jw",
+   "cve": "CVE-2026-55509",
+   "repo": "mar10/wsgidav",
+   "category": "sql_injection",
+   "package": "WsgiDAV",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 12,
+     "fixed_n": 9,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 8,
+     "fixed_n": 5,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-pmch-g965-grmr",
+   "cve": "CVE-2026-50180",
+   "repo": "langroid/langroid",
+   "category": "sql_injection",
+   "package": "langroid",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rh5m-2482-966c",
+   "cve": "CVE-2026-32714",
+   "repo": "scitokens/scitokens",
+   "category": "sql_injection",
+   "package": "scitokens",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 5,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rqw2-ghq9-44m7",
+   "cve": "CVE-2025-13372",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rqw2-ghq9-44m7",
+   "cve": "CVE-2025-13372",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rqw2-ghq9-44m7",
+   "cve": "CVE-2025-13372",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rqw2-ghq9-44m7",
+   "cve": "CVE-2025-13372",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-rqw2-ghq9-44m7",
+   "cve": "CVE-2025-13372",
+   "repo": "django/django",
+   "category": "sql_injection",
+   "package": "Django",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x46r-mf5g-xpr6",
+   "cve": "CVE-2026-30930",
+   "repo": "nicolargo/glances",
+   "category": "sql_injection",
+   "package": "Glances",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 3,
+     "fixed_n": 2,
+     "fix_sensitive": true
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": true,
+     "vuln_n": 2,
+     "fixed_n": 0,
+     "fix_sensitive": true
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-x783-xp3g-mqhp",
+   "cve": "CVE-2026-40315",
+   "repo": "MervinPraison/PraisonAI",
+   "category": "sql_injection",
+   "package": "PraisonAI",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 10,
+     "fixed_n": 10,
+     "fix_sensitive": false
+    }
+   }
+  },
+  {
+   "ghsa": "GHSA-xxh2-68g9-8jqr",
+   "cve": "CVE-2026-26198",
+   "repo": "collerek/ormar",
+   "category": "sql_injection",
+   "package": "ormar",
+   "parsed": true,
+   "tools": {
+    "This project (all)": {
+     "detected": true,
+     "localized": false,
+     "vuln_n": 1,
+     "fixed_n": 1,
+     "fix_sensitive": false
+    },
+    "This project (confirmed taint)": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    },
+    "Bandit": {
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 0,
+     "fix_sensitive": false
+    }
+   }
+  }
+ ]
+}

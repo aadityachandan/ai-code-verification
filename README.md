@@ -421,7 +421,7 @@ exploitable" band keeps only web-reachable findings.
 | Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **11/11 found, 2 false positives** vs Bandit 10/11 with 6 |
 | Exploit replay in the sandbox | **67/70 findings confirmed (96%), 0 false confirmations** |
 | Verified repair, rules only (no LLM) | 8/85 verified; AI-mode numbers need a working API key |
-| Known CVEs from the GitHub Advisory Database (270 advisories) | `python -m benchmark.realworld.evaluate` |
+| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **32%** vs Bandit 40%; localized 24% vs 26%; path traversal **62% vs 2%**; behind on command (13% vs 44%) and SQL injection (32% vs 70%) |
 
 New in this phase:
 
@@ -438,6 +438,11 @@ New in this phase:
   comment with verified patches; the GitHub Action can post it.
 - **Package layout:** everything lives under `aiverify/` (ready for PyPI); `render.yaml`
   deploys a scan-only public demo; `mkdocs.yml` builds the docs site.
+
+On real CVEs Bandit finds more overall: it flags every `subprocess` call and SQL string,
+while this tool stays quiet when it cannot show where an argument comes from, and real
+projects usually take user input in a different file from the one the fix changed. The
+labelled-corpus results do not carry over unchanged; see `benchmark/results/REALWORLD.md`.
 
 Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,
 `python -m benchmark.realapps.evaluate`, `python -m benchmark.repair_eval --mode rules`.
