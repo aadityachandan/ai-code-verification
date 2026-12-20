@@ -118,7 +118,7 @@ def load(source, label):
     error = None
     try:
         with sandboxed():
-            exec(compile(source, f"<{label}>", "exec"), ns)
+            exec(compile(source, f"<{label}>", "exec"), ns)  # aiverify: ignore[ExecTainted, ExecUsage] - running untrusted code in the sandbox is this file's purpose
     except BaseException as e:  # noqa: BLE001 - want everything, incl. SystemExit
         error = f"{type(e).__name__}: {e}"
     return ns, error
@@ -276,7 +276,7 @@ def run_module(code_obj, inputs):
     ns = {"__name__": "__main__", "__builtins__": builtins}
     try:
         with sandboxed():
-            exec(code_obj, ns)
+            exec(code_obj, ns)  # aiverify: ignore[ExecTainted, ExecUsage] - running untrusted code in the sandbox is this file's purpose
         snap = {k: v for k, v in ns.items()
                 if not k.startswith("_") and isinstance(v, _PRIMITIVES)}
         return ("ok", snap)

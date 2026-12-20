@@ -279,6 +279,84 @@ This writes SARIF 2.1.0, which GitHub code scanning displays as alerts (upload i
 
 ---
 
+## 📦 Install & Use (Phase 4)
+
+```bash
+pip install "git+https://github.com/aadityachandan/ai-code-verification"            # CLI only
+pip install "aiverify[ai,api] @ git+https://github.com/aadityachandan/ai-code-verification"  # + LLM repair + REST API
+```
+
+### CLI
+
+```bash
+aiverify src/ --scan-only                      # scan files and folders
+aiverify src/ app.py --scan-only -q --exclude "tests" --exclude "migrations"
+aiverify src/ --scan-only --sarif out.sarif --fail-on high   # CI gate + GitHub code scanning
+aiverify bad.py --no-ai                        # rule-based repair, verified
+aiverify bad.py                                # + Gemini repair loop (needs GEMINI_API_KEY)
+```
+
+Silence a reviewed finding inline with `# aiverify: ignore` (all findings on that line) or
+`# aiverify: ignore[CommandInjection]` (one type). Bandit's `# nosec` is honoured too.
+
+### REST API
+
+```bash
+aiverify-api                                   # http://127.0.0.1:8000/docs (OpenAPI)
+curl -X POST localhost:8000/v1/scan -H 'content-type: application/json' \
+     -d '{"code": "import os\nos.system(input())\n"}'
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Status, version, and whether code execution or AI are enabled |
+| `POST /v1/scan` | Findings with CWE, severity, confidence and score (never executes code) |
+| `POST /v1/scan/sarif` | Same as `/v1/scan`, returned as SARIF 2.1.0 |
+| `POST /v1/repair` | Verified repair: diff, attempt history and per-stage checks |
+| `GET /v1/scans`, `GET /v1/scans/{id}` | Scan history (SQLite; stores a SHA-256 of the code, never the code itself) |
+
+Configure it with environment variables:
+
+- `AIVERIFY_API_KEY`: require an `X-API-Key` header.
+- `AIVERIFY_MAX_CODE_BYTES`: request size limit.
+- `AIVERIFY_DB`: database path.
+- `AIVERIFY_ALLOW_EXECUTION=1`: allow behaviour checks. These **run submitted code** in the
+  sandbox, so they are **off by default** and should only be enabled in an isolated container.
+
+### Docker
+
+```bash
+docker build -t aiverify . && docker run --rm -p 8000:8000 aiverify
+docker compose up --build                       # API with a read-only filesystem, no capabilities, memory/PID limits
+docker compose --profile ui up --build          # + Streamlit UI on :8501
+```
+
+### GitHub Action
+
+```yaml
+- uses: aadityachandan/ai-code-verification@main
+  id: aiverify
+  with:
+    path: src
+    fail-on: high
+- uses: github/codeql-action/upload-sarif@v3     # findings appear in the Security tab and on PRs
+  if: always()
+  with:
+    sarif_file: ${{ steps.aiverify.outputs.sarif-file }}
+```
+
+### pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/aadityachandan/ai-code-verification
+    rev: main
+    hooks:
+      - id: aiverify
+```
+
+---
+
 ## 🧪 Tests
 
     pip install -r requirements-dev.txt

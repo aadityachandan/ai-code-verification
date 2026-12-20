@@ -5,3 +5,8 @@ __pycache__/
 .hypothesis/
 .coverage
 flow_graph.html
+data/
+*.sarif
+dist/
+build/
+*.egg-info/
