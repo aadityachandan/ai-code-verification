@@ -1,6 +1,7 @@
 import streamlit as st
 from app import analyze_code
-from repair.ai_repair import AIRepair
+from visualizer import generate_flow_graph
+import streamlit.components.v1 as components
 
 # PAGE CONFIG (FULL WIDTH)
 st.set_page_config(
@@ -188,6 +189,23 @@ error_placeholder = st.empty()
 
 run = st.button("Analyze Code")
 
+# REPAIR SETTINGS
+with st.sidebar:
+    st.header("Repair settings")
+    use_ai = st.toggle("Use AI repair (Gemini)", value=True,
+                       help="Rule-based fixes run first; AI is only called if they fail verification.")
+    max_attempts = st.slider("Max AI attempts", 1, 5, 3)
+    check_behaviour = st.toggle("Differential behaviour testing", value=True,
+                                help="Runs original and patched functions in a sandbox on "
+                                     "Hypothesis-generated inputs and compares results.")
+
+STATUS_STYLE = {
+    "VERIFIED": (st.success, "VERIFIED - patch passed syntax, security and behaviour checks"),
+    "PARTIAL": (st.warning, "PARTIAL - safer than the original, but not every check passed"),
+    "REJECTED": (st.error, "REJECTED - no candidate passed verification; original code kept"),
+}
+STAGE_ICON = {"pass": "✅", "fail": "❌", "skipped": "⏭️", "warn": "⚠️"}
+
 # ANALYSIS
 if run:
     if not code.strip():
@@ -200,8 +218,10 @@ if run:
         error_placeholder.error("Please paste some code before running the analysis.")
         st.stop()
 
-    with st.spinner("Analyzing code..."):
-        data = analyze_code(code)
+    with st.spinner("Analyzing, repairing and verifying..."):
+        data = analyze_code(code, use_ai=use_ai, max_ai_attempts=max_attempts,
+                            check_behaviour=check_behaviour)
+        flow_edges = data.get("flow_edges", [])
 
     if "error" in data:
         st.error(data["error"])
@@ -210,39 +230,58 @@ if run:
 
         # ISSUES
         st.subheader("Issues Detected")
+        if not data["issues"]:
+            st.success("No issues found")
 
         for issue in data["issues"]:
             sev = issue["severity"]
+            text = f"[{sev}] {issue['issue']['type']} (line {issue['issue'].get('line', '?')}) -> {issue['issue']['message']}"
 
-            if sev == "HIGH":
-                st.error(f"{issue['issue']['type']} -> {issue['issue']['message']}")
+            if sev in ("CRITICAL", "HIGH"):
+                st.error(text)
             elif sev == "MEDIUM":
-                st.warning(f"{issue['issue']['type']} -> {issue['issue']['message']}")
+                st.warning(text)
             else:
-                st.info(f"{issue['issue']['type']} -> {issue['issue']['message']}")
+                st.info(text)
 
-            st.write("Fix:", issue["fix"])
-            st.write("Confidence:", issue.get("confidence", "N/A"), "%")
+            st.write("Fix:", issue["fix"], " | Confidence:", issue.get("confidence", "N/A"), "%")
 
-            # OPTIONAL AI FIX
-            try:
-                ai = AIRepair()
-                ai_suggestion = ai.generate_fix(code, issue)
+        rep = data["repair"]
 
-                if ai_suggestion:
-                    st.success("AI Suggestion:")
-                    st.write(ai_suggestion)
-                else:
-                    st.info("AI suggestion not available")
+        # VERIFIED REPAIR
+        st.subheader("Verified Repair")
+        show, label = STATUS_STYLE[rep["status"]]
+        show(label)
+        if rep.get("ai_error") and use_ai:
+            st.caption(f"AI repair: {rep['ai_error']}")
 
-            except:
-                st.info("AI suggestion not available")
+        if rep["diff"]:
+            tab_diff, tab_code = st.tabs(["Diff", "Fixed code"])
+            tab_diff.code(rep["diff"], language="diff")
+            tab_code.code(data["fixed_code"], language="python")
 
-            st.write("---")
-
-        # FIXED CODE
-        st.subheader("Fixed Code")
-        st.code(data["fixed_code"], language="python")
+        # ATTEMPT TIMELINE
+        if rep["attempts"]:
+            st.subheader("Repair Attempts")
+        for a in rep["attempts"]:
+            report = a["report"]
+            title = f"Attempt #{a['number']} · {a['source'].upper()}"
+            title += f" · {report['status']}" if report else " · no patch"
+            if a["number"] == rep["best_attempt"]:
+                title += " · ⭐ selected"
+            with st.expander(title, expanded=a["number"] == rep["best_attempt"]):
+                if a["error"]:
+                    st.write(a["error"])
+                if a["explanation"]:
+                    st.write(f"**Explanation:** {a['explanation']}")
+                if report:
+                    for s in report["stages"]:
+                        st.write(f"{STAGE_ICON.get(s['status'], '')} **{s['name'].title()}** - {s['message']}")
+                        for f in s.get("details", {}).get("diverged", []):
+                            cx = f.get("counterexample")
+                            if cx:
+                                st.code(f"{f['function']}{cx['args']}\n  original: {cx['original']}\n  patched:  {cx['patched']}")
+                    st.caption(f"{a['seconds']}s")
 
         # SCORE
         st.subheader("Score Dashboard")
@@ -251,9 +290,22 @@ if run:
 
         col1.metric("Original Score", data["original_score"])
         col2.metric("Fixed Score", data["fixed_score"])
-        col3.metric("Improvement", data["fixed_score"] - data["original_score"])
+        col3.metric("Improvement", round(data["fixed_score"] - data["original_score"], 2))
 
-        # VALIDATION
-        st.subheader("Verification")
-        st.success(data["syntax_check"])
-        st.info(data["validation"])
+        # # FLOW GRAPH
+        # flow_edges = data.get("flow_edges", [])
+
+        # if flow_edges:
+
+        #     generate_flow_graph(flow_edges)
+
+        #     st.subheader("Taint Flow Graph")
+
+        #     with open("flow_graph.html", "r", encoding="utf-8") as f:
+
+        #         html = f.read()
+
+        #     components.html(
+        #         html,
+        #         height=700
+        #     )

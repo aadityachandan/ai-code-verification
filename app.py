@@ -1,221 +1,153 @@
-import sys
+import argparse
+import json
 import os
+import sys
 
-from analyzer.parser import parse_code
-from detectors.bug_detector import BugDetector
-from detectors.security_detector import SecurityDetector
+from analyzer.engine import detect_issues
 from repair.repair_generator import RepairGenerator
-from verifier.patch_verifier import PatchVerifier
-from repair.ai_repair import AIRepair
+from repair.repair_loop import RepairAgent
 from utils.scorer import calculate_score
 
 
+def _scored(issues, repair):
+    out = []
+    for issue in issues:
+        fix_data = repair.generate_fix(issue)
+        out.append({
+            "issue": issue,
+            "fix": fix_data["fix"],
+            "severity": issue.get("severity", fix_data["severity"]),
+            "confidence": issue.get("confidence", 50),
+        })
+    return out
 
 
 # 🔷 Analyze single code block
-def analyze_code(code):
-    # Step 1: Parse code
-    tree = parse_code(code)
+def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, agent=None):
+    """Detect issues, then run the verified repair loop.
 
-    if tree is None:
+    Returns the same keys as before (issues, fixed_code, scores, ...) plus
+    "repair": the full repair report (status, diff, every attempt and its
+    verification stages).
+    """
+    analysis = detect_issues(code)
+    if analysis is None:
         return {"error": "Syntax Error in code"}
 
-    # Step 2: Bug detection
-    bug_detector = BugDetector()
-    bug_detector.visit(tree)
+    issues = analysis["issues"]
+    rules = RepairGenerator()
+    results = _scored(issues, rules)
 
-    # Step 3: Security detection
-    security_detector = SecurityDetector()
-    security_detector.visit(tree)
+    agent = agent or RepairAgent(use_ai=use_ai, max_ai_attempts=max_ai_attempts,
+                                 check_behaviour=check_behaviour)
+    repair = agent.run(code, issues)
 
-    # Combine issues
-    all_issues = bug_detector.bugs + security_detector.issues
+    # Re-analyse the final code for the "after" score
+    fixed_analysis = detect_issues(repair.fixed_code) or {"issues": []}
+    fixed_results = _scored(fixed_analysis["issues"], rules)
 
-    # Step 4: Repair generator
-    repair = RepairGenerator()
+    best_report = repair.best.report if repair.best else None
+    if best_report:
+        syntax_msg = best_report.stage("syntax").message
+        validation_msg = f"{repair.status}: " + best_report.stage("security").message
+    elif not issues:
+        syntax_msg, validation_msg = "Syntax is valid", "No issues found - nothing to repair"
+    else:
+        syntax_msg = "Original code kept"
+        validation_msg = "REJECTED: no candidate patch passed verification"
 
-    # Step 5: Verifier
-    verifier = PatchVerifier()
-    #step 6: ai responserrrr
-    ai_repair = AIRepair()
-
-    results = []
-    original_results = []
-    fixed_code = code
-
-    # 🔴 Process issues
-    for issue in all_issues:
-        fix_data = repair.generate_fix(issue)
-        ai_suggestion = ai_repair.generate_fix(code, issue)
-
-        # Store original issues (for score BEFORE fix)
-        original_results.append({
-            "issue": issue,
-            "severity": fix_data["severity"],
-            "confidence": issue.get("confidence", 50)
-        })
-
-        # Store issue + fix (for display)
-        results.append({
-        "issue": issue,
-        "fix": fix_data["fix"],
-        "severity": fix_data["severity"],
-        "confidence": issue.get("confidence", 50),
-        "ai_suggestion": ai_suggestion
-          
-})
-
-        # Apply fix cumulatively
-        fixed_code = repair.apply_fix(fixed_code, issue)
-
-    # 🔴 Verify AFTER all fixes
-    syntax_ok, syntax_msg = verifier.verify_syntax(fixed_code)
-    validation_ok, validation_msg = verifier.basic_validation(fixed_code)
-
-    # 🔴 IMPORTANT: Re-analyze FIXED CODE (THIS FIXES YOUR BUG)
-    fixed_tree = parse_code(fixed_code)
-
-    fixed_results = []
-
-    if fixed_tree:
-        bug_detector_fixed = BugDetector()
-        bug_detector_fixed.visit(fixed_tree)
-
-        security_detector_fixed = SecurityDetector()
-        security_detector_fixed.visit(fixed_tree)
-
-        fixed_issues = bug_detector_fixed.bugs + security_detector_fixed.issues
-
-        for issue in fixed_issues:
-            fix_data = repair.generate_fix(issue)
-            fixed_results.append({
-                "issue": issue,
-                "severity": fix_data["severity"],
-                "confidence": issue.get("confidence", 50)
-                
-            })
-
-    # 🔴 Calculate scores
-    original_score = calculate_score(original_results) 
-    fixed_score = calculate_score(fixed_results) 
-
-    # 🔴 Final return
     return {
         "issues": results,
-        "fixed_code": fixed_code,
+        "fixed_code": repair.fixed_code,
         "syntax_check": syntax_msg,
         "validation": validation_msg,
-        "original_score": original_score,
-        "fixed_score": fixed_score
+        "original_score": calculate_score(results),
+        "fixed_score": calculate_score(fixed_results),
+        "flow_edges": analysis["flow_edges"],
+        "repair": repair.to_dict(),
     }
 
 
 # 🔷 Scan entire folder
-def scan_folder(folder_path):
+def scan_folder(folder_path, **kwargs):
     results = []
-
     for root, dirs, files in os.walk(folder_path):
         for file in files:
             if file.endswith(".py"):
                 file_path = os.path.join(root, file)
-
-                with open(file_path, "r") as f:
-                    code = f.read()
-
-                file_results = analyze_code(code)
-
-                results.append((file_path, file_results))
-
+                results.append((file_path, analyze_code(read_file(file_path), **kwargs)))
     return results
 
 
 # 🔷 Read file
 def read_file(file_path):
-    with open(file_path, "r") as file:
+    with open(file_path, "r", encoding="utf-8") as file:
         return file.read()
 
 
+def print_report(path, data):
+    print(f"\n🔍 File: {path}\n")
+    if "error" in data:
+        print("Error:", data["error"])
+        return
+
+    print("🚨 Issues Detected:\n")
+    for r in data["issues"]:
+        i = r["issue"]
+        print(f"  [{r['severity']}] {i['type']} (line {i.get('line', '?')}): {i['message']}")
+        print(f"      Fix: {r['fix']}  |  Confidence: {r['confidence']}%")
+    if not data["issues"]:
+        print("  None")
+
+    rep = data["repair"]
+    print("\n🛠️  Repair attempts:")
+    for a in rep["attempts"]:
+        if a["report"] is None:
+            print(f"  #{a['number']} [{a['source']}] no patch ({a['error']})")
+            continue
+        stages = ", ".join(f"{s['name']}={s['status']}" for s in a["report"]["stages"])
+        print(f"  #{a['number']} [{a['source']}] {a['report']['status']}  ({stages})")
+    if rep["ai_error"]:
+        print(f"  AI: {rep['ai_error']}")
+
+    print(f"\n✅ Result: {rep['status']}")
+    if rep["diff"]:
+        print("\n" + rep["diff"])
+
+    print(f"📊 Score: {data['original_score']} -> {data['fixed_score']} /100")
 
 
 # 🔷 MAIN ENTRY
-if __name__ == "__main__":
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Detect, repair and verify Python code.")
+    parser.add_argument("path", help="Python file or folder")
+    parser.add_argument("--no-ai", action="store_true", help="Only use rule-based repairs")
+    parser.add_argument("--attempts", type=int, default=3, help="Max AI repair attempts")
+    parser.add_argument("--no-behaviour", action="store_true",
+                        help="Skip differential behaviour testing")
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # emoji-safe on Windows consoles
 
-    if len(sys.argv) < 2:
-        print("Usage: python app.py <file.py or folder>")
-        exit()
+    kwargs = dict(use_ai=not args.no_ai, max_ai_attempts=args.attempts,
+                  check_behaviour=not args.no_behaviour)
 
-    path = sys.argv[1]
-
-    # 🔥 FILE MODE
-    if os.path.isfile(path):
-        code = read_file(path)
-        data = analyze_code(code)
-
-        if "error" in data:
-            print("Error:", data["error"])
-            exit()
-
-        print(f"\n🔍 Scanning File: {path}\n")
-
-        # 🔴 Issues
-        print("🚨 Issues Detected:\n")
-        for r in data["issues"]:
-            print("Issue:", r["issue"])
-            print("Severity:", r["severity"])
-            print("Fix:", r["fix"])
-            print("Confidence:", str(r["confidence"]) + "%")   # 🔥 ADD THIS
-            print("AI Suggestion:", r["ai_suggestion"])
-            print("-" * 50)
-
-        # 🔧 Fixed Code
-        print("\n🔧 Final Fixed Code Preview:")
-        print(data["fixed_code"][:200])
-        print("-" * 50)
-
-        # ✅ Verification
-        print("Syntax Check:", data["syntax_check"])
-        print("Validation:", data["validation"])
-
-        # 📊 Scores
-        print("\n📊 Score Comparison:")
-        print(f"Original Score: {data['original_score']}/10")
-        print(f"Fixed Score: {data['fixed_score']}/10")
-        print(f"Improvement: +{data['fixed_score'] - data['original_score']} 🔥\n")
-
-    # 🔥 FOLDER MODE
-    elif os.path.isdir(path):
-        print(f"\n📂 Scanning Folder: {path}\n")
-
-        folder_results = scan_folder(path)
-
-        for file_path, data in folder_results:
-            print(f"\n📄 File: {file_path}\n")
-
-            if "error" in data:
-                print("Error:", data["error"])
-                continue
-
-            # 🔴 Issues
-            for r in data["issues"]:
-                print("Issue:", r["issue"])
-                print("Severity:", r["severity"])
-                print("Fix:", r["fix"])
-                print("Confidence:", str(r["confidence"]) + "%")   # 🔥 ADD THIS
-                print("AI Suggestion:", r["ai_suggestion"])
-                print("-" * 50)
-
-            # 🔧 Fixed Code
-            print("\n🔧 Fixed Code Preview:")
-            print(data["fixed_code"][:200])
-
-            # ✅ Verification
-            print("Syntax Check:", data["syntax_check"])
-            print("Validation:", data["validation"])
-
-            # 📊 Scores
-            print(f"\nOriginal Score: {data['original_score']}/10")
-            print(f"Fixed Score: {data['fixed_score']}/10")
-            print(f"Improvement: +{data['fixed_score'] - data['original_score']} 🔥\n")
-
+    if os.path.isfile(args.path):
+        results = [(args.path, analyze_code(read_file(args.path), **kwargs))]
+    elif os.path.isdir(args.path):
+        results = scan_folder(args.path, **kwargs)
     else:
-        print("Invalid path!")
+        print("Invalid path")
+        return 1
+
+    if args.json:
+        print(json.dumps({p: d for p, d in results}, indent=2, default=str))
+    else:
+        for p, d in results:
+            print_report(p, d)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

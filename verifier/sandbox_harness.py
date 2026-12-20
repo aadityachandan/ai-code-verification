@@ -1,0 +1,372 @@
+"""Differential-testing harness. Runs in a SEPARATE Python process.
+
+Reads JSON {"original": str, "patched": str, "max_examples": int} on stdin,
+loads both programs into isolated namespaces with dangerous side effects
+stubbed out, then uses Hypothesis to generate inputs for every top-level
+function that exists in both versions with the same signature and checks
+that both versions return the same value (or raise the same exception type).
+
+Writes a JSON report to stdout. Best-effort isolation only: the parent also
+runs this with a timeout, a temp working dir and a stripped environment.
+For hard isolation run it inside a container.
+"""
+
+import ast
+import builtins
+import contextlib
+import copy
+import inspect
+import io
+import json
+import sys
+
+# ---------------------------------------------------------------- stubs ----
+
+SINK_CALLS = []
+INPUT_QUEUE = []  # values the stubbed input() returns, in order ("" when empty)
+
+
+def _stub(name, result=None):
+    def fn(*args, **kwargs):
+        SINK_CALLS.append(name)
+        return result
+
+    return fn
+
+
+class _FakeCompleted:
+    returncode = 0
+    stdout = b""
+    stderr = b""
+
+
+class _BlockedSocket:
+    def __init__(self, *a, **k):
+        raise PermissionError("network disabled in sandbox")
+
+
+_PATCHES = []  # (owner, attribute, original, stub); applied only inside sandboxed()
+
+
+def _patch(owner, name, stub):
+    if hasattr(owner, name):
+        _PATCHES.append((owner, name, getattr(owner, name), stub))
+
+
+def install_stubs():
+    """Prepare the stubs. They are only switched on by sandboxed(), so Hypothesis
+    itself (which may use subprocess, os.makedirs, open(..., "w") internally)
+    always runs against the real functions."""
+    import os
+    import shutil
+    import socket
+    import subprocess
+
+    _PATCHES.clear()
+    _patch(os, "system", _stub("os.system", 0))
+    _patch(os, "popen", _stub("os.popen", io.StringIO("")))
+    for name in ("remove", "unlink", "rmdir", "removedirs", "rename", "replace",
+                 "kill", "chmod", "chown", "mkdir", "makedirs",
+                 "execv", "execve", "execl", "execlp", "execvp", "spawnl", "spawnv", "startfile"):
+        _patch(os, name, _stub(f"os.{name}"))
+    _patch(shutil, "rmtree", _stub("shutil.rmtree"))
+    _patch(shutil, "move", _stub("shutil.move"))
+    _patch(subprocess, "run", _stub("subprocess.run", _FakeCompleted()))
+    _patch(subprocess, "call", _stub("subprocess.call", 0))
+    _patch(subprocess, "check_call", _stub("subprocess.check_call", 0))
+    _patch(subprocess, "check_output", _stub("subprocess.check_output", b""))
+    _patch(subprocess, "getoutput", _stub("subprocess.getoutput", ""))
+    _patch(subprocess, "Popen", _stub("subprocess.Popen"))
+    _patch(socket, "socket", _BlockedSocket)
+    _patch(socket, "create_connection", _stub("socket.create_connection"))
+
+    real_open = builtins.open
+
+    def safe_open(file, mode="r", *args, **kwargs):
+        if any(c in mode for c in "wax+"):
+            SINK_CALLS.append("open:write")
+            return io.StringIO() if "b" not in mode else io.BytesIO()
+        return real_open(file, mode, *args, **kwargs)
+
+    _patch(builtins, "open", safe_open)
+    _patch(builtins, "input", lambda *a, **k: INPUT_QUEUE.pop(0) if INPUT_QUEUE else "")
+    _patch(builtins, "exit", _stub("exit"))
+    _patch(builtins, "quit", _stub("exit"))
+    _patch(sys, "exit", _stub("sys.exit"))
+
+
+@contextlib.contextmanager
+def sandboxed():
+    """Switch the stubs on (and swallow stdout) only while code under test runs."""
+    for owner, name, _, stub in _PATCHES:
+        setattr(owner, name, stub)
+    sys.stdout = io.StringIO()
+    try:
+        yield
+    finally:
+        sys.stdout = sys.__stdout__
+        for owner, name, original, _ in _PATCHES:
+            setattr(owner, name, original)
+
+
+# -------------------------------------------------------------- loading ----
+
+
+def load(source, label):
+    """Exec a module in a fresh namespace. Top-level errors are recorded, not fatal."""
+    ns = {"__name__": f"sandbox_{label}", "__builtins__": builtins}
+    error = None
+    try:
+        with sandboxed():
+            exec(compile(source, f"<{label}>", "exec"), ns)
+    except BaseException as e:  # noqa: BLE001 - want everything, incl. SystemExit
+        error = f"{type(e).__name__}: {e}"
+    return ns, error
+
+
+def has_module_code(source):
+    """True if the file does real work at import time (a script, not just definitions)."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return False
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
+                             ast.Import, ast.ImportFrom)):
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            continue  # docstring
+        return True
+    return False
+
+
+def top_level_functions(source):
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return set()
+    return {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+
+
+# ----------------------------------------------------------- strategies ----
+
+
+def strategy_for(annotation, st):
+    import typing
+
+    if annotation is inspect.Parameter.empty:
+        return st.one_of(st.integers(-1000, 1000), st.text(max_size=12))
+    if isinstance(annotation, str):
+        annotation = {"int": int, "float": float, "str": str, "bool": bool,
+                      "list": list, "dict": dict}.get(annotation, inspect.Parameter.empty)
+        if annotation is inspect.Parameter.empty:
+            return strategy_for(annotation, st)
+    origin = typing.get_origin(annotation)
+    args = typing.get_args(annotation)
+    if annotation is bool:
+        return st.booleans()
+    if annotation is int:
+        return st.integers(-1000, 1000)
+    if annotation is float:
+        return st.floats(-1e6, 1e6, allow_nan=False, allow_infinity=False)
+    if annotation is str:
+        return st.text(max_size=20)
+    if annotation is bytes:
+        return st.binary(max_size=20)
+    if annotation is list or origin is list:
+        inner = strategy_for(args[0], st) if args else st.integers(-100, 100)
+        return st.lists(inner, max_size=6)
+    if annotation is dict or origin is dict:
+        return st.dictionaries(st.text(max_size=5), st.integers(-100, 100), max_size=4)
+    if origin is typing.Union:
+        return st.one_of(*[strategy_for(a, st) for a in args])
+    if annotation is type(None):
+        return st.none()
+    return st.one_of(st.integers(-1000, 1000), st.text(max_size=12))
+
+
+# ---------------------------------------------------------- comparison ----
+
+
+def outcome(fn, args):
+    """Run fn and normalise the result to something comparable."""
+    args = copy.deepcopy(args)
+    try:
+        with sandboxed():
+            value = fn(*args)
+        return ("ok", value)
+    except BaseException as e:  # noqa: BLE001
+        return ("raise", type(e).__name__)
+
+
+STRICT_EXCEPTIONS = False
+
+
+def same(a, b):
+    if a[0] != b[0]:
+        return False
+    if a[0] == "raise" and not STRICT_EXCEPTIONS:
+        return True  # both reject the input; exception type may legitimately change
+    try:
+        return bool(a[1] == b[1])
+    except Exception:
+        return repr(a[1]) == repr(b[1])
+
+
+def describe(o):
+    return f"returned {o[1]!r}"[:200] if o[0] == "ok" else f"raised {o[1]}"
+
+
+def compare_function(name, f_orig, f_patch, max_examples):
+    from hypothesis import HealthCheck, given, settings
+    from hypothesis import strategies as st
+
+    try:
+        sig_o = inspect.signature(f_orig)
+        sig_p = inspect.signature(f_patch)
+    except (TypeError, ValueError):
+        return {"function": name, "status": "skipped", "reason": "no signature"}
+
+    required = [p for p in sig_o.parameters.values()
+                if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+    if any(p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) for p in sig_o.parameters.values()):
+        return {"function": name, "status": "skipped", "reason": "uses *args/**kwargs"}
+    if [p.name for p in required] != [
+        p.name for p in sig_p.parameters.values()
+        if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+    ]:
+        return {"function": name, "status": "diverged",
+                "reason": "signature changed", "counterexample": None}
+
+    strategies = [strategy_for(p.annotation, st) for p in required]
+    state = {"examples": 0, "failure": None}
+
+    @settings(max_examples=max_examples, deadline=None, derandomize=True, database=None,
+              suppress_health_check=list(HealthCheck))
+    @given(st.tuples(*strategies))
+    def check(args):
+        state["examples"] += 1
+        a = outcome(f_orig, args)
+        b = outcome(f_patch, args)
+        if not same(a, b):
+            # Hypothesis replays the shrunk example last, so this ends minimal.
+            state["failure"] = {"args": repr(args)[:300], "original": describe(a),
+                                "patched": describe(b)}
+            raise AssertionError("diverged")
+
+    try:
+        check()
+    except AssertionError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        return {"function": name, "status": "error", "reason": f"{type(e).__name__}: {e}"}
+
+    if state["failure"]:
+        return {"function": name, "status": "diverged", "counterexample": state["failure"],
+                "examples": state["examples"]}
+    return {"function": name, "status": "equivalent", "examples": state["examples"]}
+
+
+_PRIMITIVES = (int, float, complex, str, bytes, bool, type(None), list, tuple, dict, set)
+
+
+def run_module(code_obj, inputs):
+    """Execute a whole script with scripted input() values; snapshot simple globals."""
+    INPUT_QUEUE[:] = list(inputs)
+    ns = {"__name__": "__main__", "__builtins__": builtins}
+    try:
+        with sandboxed():
+            exec(code_obj, ns)
+        snap = {k: v for k, v in ns.items()
+                if not k.startswith("_") and isinstance(v, _PRIMITIVES)}
+        return ("ok", snap)
+    except BaseException as e:  # noqa: BLE001
+        return ("raise", type(e).__name__)
+    finally:
+        INPUT_QUEUE.clear()
+
+
+def same_module(a, b):
+    if a[0] != b[0]:
+        return False
+    if a[0] == "raise":
+        return STRICT_EXCEPTIONS is False or a[1] == b[1]
+    common = a[1].keys() & b[1].keys()
+    return all(same(("ok", a[1][k]), ("ok", b[1][k])) for k in common)
+
+
+def describe_module(o):
+    if o[0] == "raise":
+        return f"raised {o[1]}"
+    return ("completed with " + ", ".join(f"{k}={v!r}" for k, v in list(o[1].items())[:5]))[:200]
+
+
+def compare_module(original, patched, max_examples):
+    """Differential test of top-level script code, driving input() with generated values."""
+    from hypothesis import HealthCheck, given, settings
+    from hypothesis import strategies as st
+
+    code_o = compile(original, "<original>", "exec")
+    code_p = compile(patched, "<patched>", "exec")
+    value = st.one_of(st.text(max_size=12), st.from_regex(r"-?[0-9]{1,4}", fullmatch=True))
+    state = {"examples": 0, "failure": None}
+
+    @settings(max_examples=max_examples, deadline=None, derandomize=True, database=None,
+              suppress_health_check=list(HealthCheck))
+    @given(st.lists(value, max_size=4))
+    def check(inputs):
+        state["examples"] += 1
+        a = run_module(code_o, inputs)
+        b = run_module(code_p, inputs)
+        if not same_module(a, b):
+            state["failure"] = {"args": f"(input() -> {inputs!r})"[:300],
+                                "original": describe_module(a), "patched": describe_module(b)}
+            raise AssertionError("diverged")
+
+    try:
+        check()
+    except AssertionError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        return {"function": "<module>", "status": "error", "reason": f"{type(e).__name__}: {e}"}
+    if state["failure"]:
+        return {"function": "<module>", "status": "diverged", "counterexample": state["failure"],
+                "examples": state["examples"]}
+    return {"function": "<module>", "status": "equivalent", "examples": state["examples"]}
+
+
+def main():
+    req = json.loads(sys.stdin.read())
+    install_stubs()
+    max_examples = int(req.get("max_examples", 50))
+    global STRICT_EXCEPTIONS
+    STRICT_EXCEPTIONS = bool(req.get("strict_exceptions", False))
+
+    common = sorted(top_level_functions(req["original"]) & top_level_functions(req["patched"]))
+    removed = sorted(top_level_functions(req["original"]) - top_level_functions(req["patched"]))
+
+    ns_o, err_o = load(req["original"], "original")
+    ns_p, err_p = load(req["patched"], "patched")
+
+    results = []
+    if has_module_code(req["original"]) or has_module_code(req["patched"]):
+        results.append(compare_module(req["original"], req["patched"], max_examples))
+    for name in common:
+        f_o, f_p = ns_o.get(name), ns_p.get(name)
+        if not callable(f_o) or not callable(f_p):
+            results.append({"function": name, "status": "skipped", "reason": "not defined at runtime"})
+            continue
+        results.append(compare_function(name, f_o, f_p, max_examples))
+    for name in removed:
+        results.append({"function": name, "status": "diverged", "reason": "function removed",
+                        "counterexample": None})
+
+    sys.stdout.write(json.dumps({
+        "functions": results,
+        "load_errors": {"original": err_o, "patched": err_p},
+        "sink_calls": sorted(set(SINK_CALLS)),
+    }))
+
+
+if __name__ == "__main__":
+    main()

@@ -7,8 +7,11 @@ class SecurityDetector(ast.NodeVisitor):
         self.issues = []
         self.tainted_vars = set()
         self.functions = {}
+        self.function_return_deps = {}
         # Track functions that return tainted data
         self.function_returns_tainted = {}
+        self.flow_edges = []
+        
         #WHICH FUNCTIONS ARE RETURNING TRAINT VALUES
 
         self.safe_functions = {
@@ -42,7 +45,15 @@ class SecurityDetector(ast.NodeVisitor):
         # -------------------------
         # 🔥 FUNCTION TRACKING
         # -------------------------
+    def add_flow_edge(self, source, target, edge_type="flow"):
+
+        self.flow_edges.append({
+            "from": source,
+            "to": target,
+            "type": edge_type
+        })
     def visit_FunctionDef(self, node):
+        
 
         # Store function
         self.functions[node.name] = node
@@ -52,6 +63,8 @@ class SecurityDetector(ast.NodeVisitor):
         # ---------------------------------
 
         old_taint = self.tainted_vars.copy()
+        local_taint = set()
+        local_dependencies = {}
 
         # Conservatively assume parameters
         # may be tainted
@@ -59,23 +72,121 @@ class SecurityDetector(ast.NodeVisitor):
 
         # Analyze function body
         for stmt in node.body:
+
+    # ---------------------------------
+    # LOCAL TAINT TRACKING
+    # ---------------------------------
+
+            if isinstance(stmt, ast.Assign):
+
+                # x = input()
+                if isinstance(stmt.value, ast.Call):
+
+                    if isinstance(stmt.value.func, ast.Name):
+
+                        if stmt.value.func.id == "input":
+
+                            for target in stmt.targets:
+
+                                if isinstance(target, ast.Name):
+                                    local_taint.add(target.id)
+
+                # y = x
+                elif isinstance(stmt.value, ast.Name):
+
+                    source_var = stmt.value.id
+
+                    for target in stmt.targets:
+
+                        if isinstance(target, ast.Name):
+
+                            target_var = target.id
+                            self.add_flow_edge(
+    source_var,
+    target_var,
+    "assignment"
+)
+
+                            # ---------------------------------
+                            # Dependency propagation
+                            # ---------------------------------
+
+                            deps = set()
+
+                            # Direct dependency
+                            deps.add(source_var)
+
+                            # Indirect dependency
+                            if source_var in local_dependencies:
+                                deps.update(local_dependencies[source_var])
+
+                            local_dependencies[target_var] = deps
+
+                            # ---------------------------------
+                            # Local taint propagation
+                            # ---------------------------------
+
+                            if source_var in local_taint:
+                                local_taint.add(target_var)
+
+            # Continue normal visiting
             self.visit(stmt)
-
+        
         # ---------------------------------
-        # CHECK IF FUNCTION RETURNS TAINTED DATA
+        # TRACK WHICH PARAMETERS
+        # AFFECT RETURN VALUE
         # ---------------------------------
+        
 
-        returns_tainted = False
+        dependent_params = set()
 
         for stmt in ast.walk(node):
 
             if isinstance(stmt, ast.Return):
 
-                if stmt.value and self.is_expr_tainted(stmt.value):
-                    returns_tainted = True
+                if isinstance(stmt.value, ast.Name):
 
-        # Store function summary
-        self.function_returns_tainted[node.name] = returns_tainted
+                    return_var = stmt.value.id
+
+                    # ---------------------------------
+                    # RETURNING LOCAL TAINT
+                    # ---------------------------------
+
+                    if return_var in local_taint:
+
+                        self.function_returns_tainted[node.name] = True
+
+                    # ---------------------------------
+                    # DIRECT PARAMETER RETURN
+                    # Example:
+                    # return x
+                    # ---------------------------------
+
+                    for arg in node.args.args:
+
+                        if return_var == arg.arg:
+                            dependent_params.add(arg.arg)
+
+                    # ---------------------------------
+                    # INDIRECT PARAMETER DEPENDENCY
+                    # Example:
+                    # y = x
+                    # return y
+                    # ---------------------------------
+
+                    if return_var in local_dependencies:
+
+                        deps = local_dependencies[return_var]
+
+                        for arg in node.args.args:
+
+                            if arg.arg in deps:
+                                dependent_params.add(arg.arg)
+
+
+
+        # Store dependency summary
+        self.function_return_deps[node.name] = dependent_params
         # Restore taint state
         self.tainted_vars = old_taint
     # -------------------------
@@ -119,6 +230,7 @@ class SecurityDetector(ast.NodeVisitor):
             # ---------------------------------
             # input() is direct taint source
             # ---------------------------------
+            
 
             if isinstance(node.func, ast.Name):
                 if node.func.id == "input":
@@ -135,6 +247,8 @@ class SecurityDetector(ast.NodeVisitor):
 
             elif isinstance(node.func, ast.Attribute):
                 func_name = f"{ast.unparse(node.func.value)}.{node.func.attr}"
+            if self.function_returns_tainted.get(func_name, False):
+                return True
 
             # ---------------------------------
             # Sanitizers
@@ -147,8 +261,33 @@ class SecurityDetector(ast.NodeVisitor):
             # ONLY taint if function RETURNS tainted data
             # ---------------------------------
 
-            if func_name in self.function_returns_tainted:
-                return self.function_returns_tainted[func_name]
+            # ---------------------------------
+    # Context-sensitive return taint
+    # ---------------------------------
+
+            if func_name in self.function_return_deps:
+
+                dependent_params = self.function_return_deps[func_name]
+
+                for i, arg in enumerate(node.args):
+
+                    if i < len(node.args):
+
+                        # Get parameter name
+                        if isinstance(node.func, ast.Name):
+
+                            func_def = self.functions.get(func_name)
+
+                            if func_def and i < len(func_def.args.args):
+
+                                param_name = func_def.args.args[i].arg
+
+                                # Return depends on this parameter
+                                if param_name in dependent_params:
+
+                                    # Actual argument tainted?
+                                    if self.is_expr_tainted(arg):
+                                        return True
 
             return False
         if isinstance(node, ast.JoinedStr):
@@ -171,6 +310,13 @@ class SecurityDetector(ast.NodeVisitor):
         if isinstance(node.func, ast.Name) and node.func.id == "eval":
             if node.args:
                 arg = node.args[0]
+                if isinstance(arg, ast.Name):
+
+                    self.add_flow_edge(
+        arg.id,
+        "eval()",
+        "sink"
+    )
 
                 if self.is_expr_tainted(arg):
                     depth = self.get_expr_depth(arg)
@@ -366,30 +512,14 @@ class SecurityDetector(ast.NodeVisitor):
                     for target in node.targets:
                         if isinstance(target, ast.Name):
                             self.tainted_vars.add(target.id)
+                            self.add_flow_edge("input()", target.id, "source")
 
         if self.is_expr_tainted(node.value):
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     self.tainted_vars.add(target.id)
 
-        # ---------------------------------
-        # FUNCTION RETURN TAINT PROPAGATION
-        # ---------------------------------
-
-        if isinstance(node.value, ast.Call):
-
-            if isinstance(node.value.func, ast.Name):
-
-                func_name = node.value.func.id
-
-                # Function returns tainted data
-                if self.function_returns_tainted.get(func_name):
-
-                    for target in node.targets:
-
-                        if isinstance(target, ast.Name):
-
-                            self.tainted_vars.add(target.id)
+       
 
         # 🔐 Hardcoded secrets
         if isinstance(node.value, ast.Constant):
