@@ -13,6 +13,7 @@ For hard isolation run it inside a container.
 
 import ast
 import builtins
+import contextlib
 import copy
 import inspect
 import io
@@ -44,31 +45,40 @@ class _BlockedSocket:
         raise PermissionError("network disabled in sandbox")
 
 
+_PATCHES = []  # (owner, attribute, original, stub); applied only inside sandboxed()
+
+
+def _patch(owner, name, stub):
+    if hasattr(owner, name):
+        _PATCHES.append((owner, name, getattr(owner, name), stub))
+
+
 def install_stubs():
+    """Prepare the stubs. They are only switched on by sandboxed(), so Hypothesis
+    itself (which may use subprocess, os.makedirs, open(..., "w") internally)
+    always runs against the real functions."""
     import os
     import shutil
     import socket
     import subprocess
 
-    os.system = _stub("os.system", 0)
-    os.popen = _stub("os.popen", io.StringIO(""))
+    _PATCHES.clear()
+    _patch(os, "system", _stub("os.system", 0))
+    _patch(os, "popen", _stub("os.popen", io.StringIO("")))
     for name in ("remove", "unlink", "rmdir", "removedirs", "rename", "replace",
-                 "kill", "chmod", "chown", "mkdir", "makedirs"):
-        if hasattr(os, name):
-            setattr(os, name, _stub(f"os.{name}"))
-    for name in ("execv", "execve", "execl", "execlp", "execvp", "spawnl", "spawnv", "startfile"):
-        if hasattr(os, name):
-            setattr(os, name, _stub(f"os.{name}"))
-    shutil.rmtree = _stub("shutil.rmtree")
-    shutil.move = _stub("shutil.move")
-    subprocess.run = _stub("subprocess.run", _FakeCompleted())
-    subprocess.call = _stub("subprocess.call", 0)
-    subprocess.check_call = _stub("subprocess.check_call", 0)
-    subprocess.check_output = _stub("subprocess.check_output", b"")
-    subprocess.getoutput = _stub("subprocess.getoutput", "")
-    subprocess.Popen = _stub("subprocess.Popen")
-    socket.socket = _BlockedSocket
-    socket.create_connection = _stub("socket.create_connection")
+                 "kill", "chmod", "chown", "mkdir", "makedirs",
+                 "execv", "execve", "execl", "execlp", "execvp", "spawnl", "spawnv", "startfile"):
+        _patch(os, name, _stub(f"os.{name}"))
+    _patch(shutil, "rmtree", _stub("shutil.rmtree"))
+    _patch(shutil, "move", _stub("shutil.move"))
+    _patch(subprocess, "run", _stub("subprocess.run", _FakeCompleted()))
+    _patch(subprocess, "call", _stub("subprocess.call", 0))
+    _patch(subprocess, "check_call", _stub("subprocess.check_call", 0))
+    _patch(subprocess, "check_output", _stub("subprocess.check_output", b""))
+    _patch(subprocess, "getoutput", _stub("subprocess.getoutput", ""))
+    _patch(subprocess, "Popen", _stub("subprocess.Popen"))
+    _patch(socket, "socket", _BlockedSocket)
+    _patch(socket, "create_connection", _stub("socket.create_connection"))
 
     real_open = builtins.open
 
@@ -78,10 +88,25 @@ def install_stubs():
             return io.StringIO() if "b" not in mode else io.BytesIO()
         return real_open(file, mode, *args, **kwargs)
 
-    builtins.open = safe_open
-    builtins.input = lambda *a, **k: INPUT_QUEUE.pop(0) if INPUT_QUEUE else ""
-    builtins.exit = builtins.quit = _stub("exit")
-    sys.exit = _stub("sys.exit")
+    _patch(builtins, "open", safe_open)
+    _patch(builtins, "input", lambda *a, **k: INPUT_QUEUE.pop(0) if INPUT_QUEUE else "")
+    _patch(builtins, "exit", _stub("exit"))
+    _patch(builtins, "quit", _stub("exit"))
+    _patch(sys, "exit", _stub("sys.exit"))
+
+
+@contextlib.contextmanager
+def sandboxed():
+    """Switch the stubs on (and swallow stdout) only while code under test runs."""
+    for owner, name, _, stub in _PATCHES:
+        setattr(owner, name, stub)
+    sys.stdout = io.StringIO()
+    try:
+        yield
+    finally:
+        sys.stdout = sys.__stdout__
+        for owner, name, original, _ in _PATCHES:
+            setattr(owner, name, original)
 
 
 # -------------------------------------------------------------- loading ----
@@ -91,13 +116,11 @@ def load(source, label):
     """Exec a module in a fresh namespace. Top-level errors are recorded, not fatal."""
     ns = {"__name__": f"sandbox_{label}", "__builtins__": builtins}
     error = None
-    sys.stdout = io.StringIO()  # swallow prints from the program under test
     try:
-        exec(compile(source, f"<{label}>", "exec"), ns)
+        with sandboxed():
+            exec(compile(source, f"<{label}>", "exec"), ns)
     except BaseException as e:  # noqa: BLE001 - want everything, incl. SystemExit
         error = f"{type(e).__name__}: {e}"
-    finally:
-        sys.stdout = sys.__stdout__
     return ns, error
 
 
@@ -167,14 +190,13 @@ def strategy_for(annotation, st):
 
 def outcome(fn, args):
     """Run fn and normalise the result to something comparable."""
-    sys.stdout = io.StringIO()
+    args = copy.deepcopy(args)
     try:
-        value = fn(*copy.deepcopy(args))
+        with sandboxed():
+            value = fn(*args)
         return ("ok", value)
     except BaseException as e:  # noqa: BLE001
         return ("raise", type(e).__name__)
-    finally:
-        sys.stdout = sys.__stdout__
 
 
 STRICT_EXCEPTIONS = False
@@ -252,16 +274,15 @@ def run_module(code_obj, inputs):
     """Execute a whole script with scripted input() values; snapshot simple globals."""
     INPUT_QUEUE[:] = list(inputs)
     ns = {"__name__": "__main__", "__builtins__": builtins}
-    sys.stdout = io.StringIO()
     try:
-        exec(code_obj, ns)
+        with sandboxed():
+            exec(code_obj, ns)
         snap = {k: v for k, v in ns.items()
                 if not k.startswith("_") and isinstance(v, _PRIMITIVES)}
         return ("ok", snap)
     except BaseException as e:  # noqa: BLE001
         return ("raise", type(e).__name__)
     finally:
-        sys.stdout = sys.__stdout__
         INPUT_QUEUE.clear()
 
 
@@ -316,8 +337,6 @@ def compare_module(original, patched, max_examples):
 
 def main():
     req = json.loads(sys.stdin.read())
-    import hypothesis  # noqa: F401 - import before stubbing os/open so it initialises normally
-
     install_stubs()
     max_examples = int(req.get("max_examples", 50))
     global STRICT_EXCEPTIONS
