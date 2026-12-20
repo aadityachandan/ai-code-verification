@@ -92,3 +92,27 @@ def test_script_level_equivalent_patch_passes():
     patched = "import subprocess\ncmd = input()\nsubprocess.run([\"echo\", cmd])\nn = len(cmd)\n"
     r = V.verify(original, patched, issues(original))
     assert r.status == VERIFIED, r.feedback()
+
+
+def test_harness_error_is_reported_not_skipped(monkeypatch):
+    import json
+    import subprocess
+
+    import verifier.patch_verifier as pv
+
+    fake = json.dumps({"functions": [{"function": "f", "status": "error",
+                                      "reason": "FlakyStrategyDefinition: boom"}],
+                       "load_errors": {}, "sink_calls": []})
+    monkeypatch.setattr(pv.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, fake, ""))
+    stage = V.check_behaviour("def f(a: int):\n    return a\n", "def f(a: int):\n    return a\n")
+    assert stage.status == "warn" and "FlakyStrategyDefinition" in stage.message
+
+
+def test_stubs_are_inactive_outside_code_under_test():
+    # Hypothesis internals must see the real subprocess/os functions, otherwise newer
+    # versions fail with FlakyStrategyDefinition and the behaviour stage is skipped.
+    code = "def area(w: int, h: int):\n    return w * h\n"
+    r = V.verify(code, code.replace("w * h", "w + h"), [])
+    assert r.stage("behaviour").status == "fail"
+    assert "subprocess.run" not in r.stage("behaviour").details["sink_calls"]

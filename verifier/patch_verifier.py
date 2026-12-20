@@ -166,6 +166,13 @@ class PatchVerifier:
         if diverged:
             names = ", ".join(f["function"] for f in diverged)
             return StageResult("behaviour", FAIL, f"Behaviour changed in: {names}", details)
+        errors = [f for f in funcs if f["status"] == "error"]
+        if errors:
+            first = errors[0]
+            reason = (first.get("reason") or "unknown error").splitlines()[0][:200]
+            return StageResult("behaviour", WARN,
+                               f"Inconclusive: test harness error in {first['function']} ({reason})",
+                               details)
         if not equivalent:
             return StageResult("behaviour", SKIP,
                                "No testable top-level functions; behaviour not compared", details)
