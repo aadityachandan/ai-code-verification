@@ -189,5 +189,5 @@ Corpus: **116 labelled cases** (70 vulnerable, 46 safe look-alikes) across 6 CWE
 
 ## Run info
 
-- This project: 0.08s
-- Bandit 1.9.4: 1.78s
+- This project: 0.05s
+- Bandit 1.9.4: 1.03s

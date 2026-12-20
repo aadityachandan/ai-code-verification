@@ -1,0 +1,113 @@
+{
+  "ranking": {
+    "holdout": {
+      "findings": 22,
+      "true_vulns": 18,
+      "rankers": {
+        "severity + confidence (baseline)": {
+          "roc_auc": 0.6458333333333334,
+          "average_precision": 0.9080765143200645,
+          "precision_at_R": 0.7777777777777778
+        },
+        "exploitability (Phase 5)": {
+          "roc_auc": 0.7916666666666666,
+          "average_precision": 0.9398916750890434,
+          "precision_at_R": 0.8333333333333334
+        }
+      },
+      "thresholds": [
+        {
+          "threshold": 4.0,
+          "recall_kept": 0.8888888888888888,
+          "noise_removed": 0.0,
+          "precision": 0.8,
+          "shown": 20
+        },
+        {
+          "threshold": 7.0,
+          "recall_kept": 0.2777777777777778,
+          "noise_removed": 1.0,
+          "precision": 1.0,
+          "shown": 5
+        }
+      ]
+    },
+    "dev": {
+      "findings": 52,
+      "true_vulns": 48,
+      "rankers": {
+        "severity + confidence (baseline)": {
+          "roc_auc": 0.9375,
+          "average_precision": 0.9918665184877106,
+          "precision_at_R": 0.9791666666666666
+        },
+        "exploitability (Phase 5)": {
+          "roc_auc": 0.9661458333333334,
+          "average_precision": 0.9968236972566439,
+          "precision_at_R": 0.9791666666666666
+        }
+      },
+      "thresholds": [
+        {
+          "threshold": 4.0,
+          "recall_kept": 1.0,
+          "noise_removed": 0.75,
+          "precision": 0.9795918367346939,
+          "shown": 49
+        },
+        {
+          "threshold": 7.0,
+          "recall_kept": 0.08333333333333333,
+          "noise_removed": 1.0,
+          "precision": 1.0,
+          "shown": 4
+        }
+      ]
+    },
+    "all": {
+      "findings": 74,
+      "true_vulns": 66,
+      "rankers": {
+        "severity + confidence (baseline)": {
+          "roc_auc": 0.8352272727272727,
+          "average_precision": 0.9709598213667687,
+          "precision_at_R": 0.9242424242424242
+        },
+        "exploitability (Phase 5)": {
+          "roc_auc": 0.8683712121212122,
+          "average_precision": 0.9761544508306313,
+          "precision_at_R": 0.9242424242424242
+        }
+      },
+      "thresholds": [
+        {
+          "threshold": 4.0,
+          "recall_kept": 0.9696969696969697,
+          "noise_removed": 0.375,
+          "precision": 0.927536231884058,
+          "shown": 69
+        },
+        {
+          "threshold": 7.0,
+          "recall_kept": 0.13636363636363635,
+          "noise_removed": 1.0,
+          "precision": 1.0,
+          "shown": 9
+        }
+      ]
+    }
+  },
+  "retrieval": {
+    "unique_queries": 24,
+    "BM25 + query expansion": {
+      "accuracy_at_1": 1.0,
+      "mrr": 1.0,
+      "misses": []
+    },
+    "BM25 only": {
+      "accuracy_at_1": 1.0,
+      "mrr": 1.0,
+      "misses": []
+    }
+  }
+}

@@ -43,16 +43,29 @@ def to_sarif(results: list[tuple[str, dict]], base_dir: str = ".") -> dict:
                     "properties": {"tags": tags,
                                    "security-severity": _SECURITY_SEVERITY.get(severity, "5.0")},
                 }
+            text = f"{issue.get('message', kind)} ({cwe})" if cwe else issue.get("message", kind)
+            props = {"confidence": entry.get("confidence")}
+            ex = entry.get("exploitability")
+            extra = {}
+            if ex:
+                text += f". Exploitability {ex['score']}/10 ({ex['label']})"
+                if ex.get("attack_path"):
+                    text += ": " + " -> ".join(ex["attack_path"])
+                props.update({"exploitability": ex["score"], "exploitabilityLabel": ex["label"],
+                              "rationale": ex["rationale"]})
+                extra["rank"] = round(ex["score"] * 10, 1)  # SARIF rank is 0-100
+            if entry.get("explanation"):
+                props["references"] = [r["url"] for r in entry["explanation"]["references"]]
             sarif_results.append({
                 "ruleId": kind,
                 "level": _LEVEL.get(severity, "warning"),
-                "message": {"text": f"{issue.get('message', kind)} ({cwe})" if cwe
-                            else issue.get("message", kind)},
+                "message": {"text": text},
+                **extra,
                 "locations": [{"physicalLocation": {
                     "artifactLocation": {"uri": _uri(path, base_dir)},
                     "region": {"startLine": max(1, int(issue.get("line") or 1))},
                 }}],
-                "properties": {"confidence": entry.get("confidence")},
+                "properties": props,
             })
 
     return {

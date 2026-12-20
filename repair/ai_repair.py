@@ -85,6 +85,27 @@ class GeminiBackend:
             return response.parsed.model_dump()
         return response.text
 
+    def text(self, prompt: str) -> str:
+        """Plain-text completion (used for grounded explanations)."""
+        from google.genai import types
+
+        response = self.client.models.generate_content(
+            model=self.model, contents=prompt,
+            config=types.GenerateContentConfig(temperature=0.1),
+        )
+        return response.text or ""
+
+
+def gemini_text_llm() -> Optional[callable]:
+    """A prompt -> text callable backed by Gemini, or None if no key/SDK is configured."""
+    key = _get_api_key()
+    if not key:
+        return None
+    try:
+        return GeminiBackend(key).text
+    except Exception:
+        return None
+
 
 SYSTEM_PROMPT = """You are a secure Python code repair assistant.
 

@@ -49,6 +49,10 @@ class Settings:
 class ScanRequest(BaseModel):
     code: str = Field(description="Python source code to analyse")
     filename: str = Field("snippet.py", max_length=255)
+    triage: bool = Field(True, description="Rank findings by exploitability and attach "
+                                           "cited explanations")
+    explain_with_ai: bool = Field(False, description="Word explanations with the LLM "
+                                                     "(citations are validated)")
 
 
 class RepairRequest(ScanRequest):
@@ -92,9 +96,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def sha(code: str) -> str:
         return hashlib.sha256(code.encode("utf-8")).hexdigest()
 
+    def explainer(req: ScanRequest):
+        if not (req.triage and req.explain_with_ai and settings.allow_ai):
+            return None
+        from repair.ai_repair import gemini_text_llm
+        return gemini_text_llm()
+
     def scan(req: ScanRequest) -> dict:
         check_size(req.code)
-        data = analyze_code(req.code, repair=False)
+        data = analyze_code(req.code, repair=False, triage=req.triage,
+                            explain_llm=explainer(req))
         if "error" in data:
             raise HTTPException(status_code=422, detail=data["error"])
         return data
@@ -134,7 +145,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                        "server (set AIVERIFY_ALLOW_EXECUTION=1 in an isolated deployment).")
         data = analyze_code(req.code, use_ai=req.use_ai and settings.allow_ai,
                             max_ai_attempts=req.max_ai_attempts,
-                            check_behaviour=req.check_behaviour)
+                            check_behaviour=req.check_behaviour,
+                            triage=req.triage, explain_llm=explainer(req))
         if "error" in data:
             raise HTTPException(status_code=422, detail=data["error"])
         row = store.add("repair", req.filename, sha(req.code), data["issues"],
