@@ -86,3 +86,19 @@ def test_unknown_scan_404(tmp_path):
 def test_attempts_validated(tmp_path):
     r = client(tmp_path).post("/v1/repair", json={"code": "x = 1\n", "max_ai_attempts": 99})
     assert r.status_code == 422
+
+
+def test_scan_is_triaged_by_default(tmp_path):
+    body = client(tmp_path).post("/v1/scan", json={"code": VULN}).json()
+    issue = body["issues"][0]
+    assert issue["exploitability"]["attack_path"][0] == "input()"
+    assert issue["explanation"]["mode"] == "extractive"
+    plain = client(tmp_path).post("/v1/scan", json={"code": VULN, "triage": False}).json()
+    assert "exploitability" not in plain["issues"][0]
+
+
+def test_ai_explanations_not_used_when_ai_disabled(tmp_path, monkeypatch):
+    import repair.ai_repair as ai
+    monkeypatch.setattr(ai, "gemini_text_llm", lambda: (_ for _ in ()).throw(AssertionError))
+    r = client(tmp_path).post("/v1/scan", json={"code": VULN, "explain_with_ai": True})
+    assert r.status_code == 200 and r.json()["issues"][0]["explanation"]["mode"] == "extractive"

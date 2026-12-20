@@ -80,7 +80,8 @@ DESERIALIZERS = {
 }
 SAFE_YAML_LOADERS = {"SafeLoader", "CSafeLoader", "BaseLoader"}
 PATH_SINKS = {"open", "io.open", "codecs.open", "send_file", "flask.send_file", "os.remove",
-              "os.unlink", "shutil.rmtree", "send_from_directory"}
+              "os.unlink", "shutil.rmtree", "send_from_directory",
+              "flask.send_from_directory"}
 
 SECRET_NAME_RE = re.compile(
     r"(passw(or)?d|passwd|passphrase|(^|_)pwd($|_)|(^|_)pass($|_)|secret|(^|_)tokens?($|_)"
@@ -142,6 +143,12 @@ class SecurityDetector:
         self._summaries: dict[tuple, int] = {}
         self._in_progress: set = set()
         self._return_stack: list[list[int]] = []
+        # provenance: which source labels (e.g. "request.args", "input()") reach a name
+        self._prov: dict[str, set] = {}
+        self._ret_prov: dict[str, set] = {}
+        self._fn_stack: list[str] = []
+        self._from_imports: dict[str, str] = {}  # local name -> "module.attr"
+        self._module_aliases: dict[str, str] = {}  # "sp" -> "subprocess"
 
     # ------------------------------------------------------------ entry --
     def visit(self, tree):
@@ -163,7 +170,7 @@ class SecurityDetector:
         self.issues.sort(key=lambda i: (i["line"], i["type"]))
 
     # ------------------------------------------------------------ issues --
-    def _add_issue(self, kind, node, message, severity, value_depth=1):
+    def _add_issue(self, kind, node, message, severity, value_depth=1, **extra):
         key = (kind, node.lineno)
         if key in self._seen_issues:
             return
@@ -175,17 +182,22 @@ class SecurityDetector:
             "severity": severity,
             "confidence": compute_confidence(kind, value_depth),
             "cwe": CWE.get(kind),
+            **extra,
         })
 
     def _sink(self, node, value, confirmed, risk, what, always_risky=False, label=None):
         """Report a sink according to the lattice value of its dangerous argument."""
+        sink = f"{label or what} (line {node.lineno})"
         if value == TAINTED:
-            self._add_issue(confirmed, node, f"Attacker-controlled input reaches {what}", "CRITICAL", 2)
+            self._add_issue(confirmed, node, f"Attacker-controlled input reaches {what}", "CRITICAL", 2,
+                            taint="tainted", sources=sorted(self._expr_sources(node)), sink=sink)
             self._edge_to_sink(node, label or what)
         elif value == UNKNOWN:
-            self._add_issue(risk, node, f"{what} with input of unverified origin", "HIGH")
+            self._add_issue(risk, node, f"{what} with input of unverified origin", "HIGH",
+                            taint="unknown", sources=[], sink=sink)
         elif always_risky:
-            self._add_issue(risk, node, f"Use of {what} is dangerous; prefer a safer API", "HIGH")
+            self._add_issue(risk, node, f"Use of {what} is dangerous; prefer a safer API", "HIGH",
+                            taint="clean", sources=[], sink=sink)
 
     def _drop_shadowed_risks(self):
         confirmed = {(CWE[i["type"]], i["line"]) for i in self.issues
@@ -201,9 +213,30 @@ class SecurityDetector:
             self.flow_edges.append({"from": src, "to": dst, "type": kind})
 
     def _edge_to_sink(self, node, what):
+        target = f"{what} (line {node.lineno})"
         for n in ast.walk(node):
             if isinstance(n, ast.Name) and self._current_env.get(n.id) == TAINTED:
-                self._edge(n.id, f"{what} (line {node.lineno})", "sink")
+                self._edge(n.id, target, "sink")
+            src = self._source_label(n) if n is not node else None
+            if src:
+                self._edge(src, target, "sink")  # source used directly at the sink
+            if n is not node and isinstance(n, ast.Call) and isinstance(n.func, ast.Name) \
+                    and self._ret_prov.get(n.func.id):
+                self._edge(f"{n.func.id}()", target, "sink")  # tainted return value
+
+    def _expr_sources(self, node) -> set:
+        """Source labels that can reach the value of `node`."""
+        out = set()
+        env = getattr(self, "_current_env", {}) or {}
+        for n in ast.walk(node):
+            label = self._source_label(n)
+            if label:
+                out.add(label)
+            if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                out |= self._prov.get(n.id, set())
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
+                out |= self._ret_prov.get(n.func.id, set())
+        return out
 
     # ---------------------------------------------------------- blocks --
     def _block(self, stmts, env):
@@ -226,6 +259,10 @@ class SecurityDetector:
         if isinstance(s, (ast.Import, ast.ImportFrom)):
             for a in s.names:
                 env[(a.asname or a.name).split(".")[0]] = CLEAN
+                if isinstance(s, ast.ImportFrom) and s.module:
+                    self._from_imports[a.asname or a.name] = f"{s.module}.{a.name}"
+                elif isinstance(s, ast.Import) and a.asname:
+                    self._module_aliases[a.asname] = a.name  # import subprocess as sp
             return
 
         if isinstance(s, ast.Assign):
@@ -319,6 +356,16 @@ class SecurityDetector:
             v = self._eval(s.value, env) if s.value is not None else CLEAN
             if self._return_stack:
                 self._return_stack[-1].append(v)
+            if v == TAINTED and self._fn_stack and s.value is not None:
+                self._current_env = env
+                fn_name = self._fn_stack[-1]
+                self._ret_prov.setdefault(fn_name, set()).update(self._expr_sources(s.value))
+                for n in ast.walk(s.value):
+                    if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                        self._edge(n.id, f"{fn_name}()", "return")
+                    label = self._source_label(n)
+                    if label:
+                        self._edge(label, f"{fn_name}()", "return")
             return
 
         if isinstance(s, ast.Match):
@@ -350,6 +397,7 @@ class SecurityDetector:
         if isinstance(target, ast.Name):
             env[target.id] = value
             if rhs is not None and value == TAINTED:
+                self._prov.setdefault(target.id, set()).update(self._expr_sources(rhs))
                 for n in ast.walk(rhs):
                     if isinstance(n, ast.Name) and env.get(n.id) == TAINTED and n.id != target.id:
                         self._edge(n.id, target.id, "assignment")
@@ -495,8 +543,13 @@ class SecurityDetector:
     # ------------------------------------------------------------ calls --
     def _call(self, node: ast.Call, env) -> int:
         name = dotted(node.func) or ""
+        if isinstance(node.func, ast.Name) and name not in self.functions:
+            name = self._from_imports.get(name, name)  # `from subprocess import run` -> subprocess.run
+        head, _, rest = name.partition(".")
+        if rest and head in self._module_aliases:
+            name = f"{self._module_aliases[head]}.{rest}"  # sp.run -> subprocess.run
         # method name even when the receiver is computed, e.g. (BASE / x).read_text()
-        short = node.func.attr if isinstance(node.func, ast.Attribute) else name
+        short = node.func.attr if isinstance(node.func, ast.Attribute) else name.split(".")[-1]
         args = [self._eval(a, env) for a in node.args]
         kwargs = {k.arg: self._eval(k.value, env) for k in node.keywords}
         receiver = self._eval(node.func.value, env) if isinstance(node.func, ast.Attribute) else CLEAN
@@ -510,12 +563,24 @@ class SecurityDetector:
         if name in SANITIZERS or short in {"quote", "escape", "secure_filename", "literal_eval"}:
             return CLEAN
 
-        if isinstance(node.func, ast.Name) and name in self.functions:
-            fn = self.functions[name]
+        if isinstance(node.func, ast.Name) and node.func.id in self.functions:
+            fn = self.functions[node.func.id]
             arg_vals = list(args) + [CLEAN] * max(0, len(fn.params) - len(args))
             for k, v in kwargs.items():
                 if k in fn.params:
                     arg_vals[fn.params.index(k)] = v
+            # provenance + flow edges into parameters
+            pairs = list(zip(fn.params, node.args)) + \
+                [(k.arg, k.value) for k in node.keywords if k.arg in fn.params]
+            for param, arg_node in pairs:
+                if self._eval(arg_node, env) == TAINTED:
+                    self._prov.setdefault(param, set()).update(self._expr_sources(arg_node))
+                    for n in ast.walk(arg_node):
+                        if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                            self._edge(n.id, param, "argument")
+                        label = self._source_label(n)
+                        if label:
+                            self._edge(label, param, "source")
             return self._call_function(fn, arg_vals[:len(fn.params)], env)
 
         # Unknown callee: result is as tainted as anything that went in.
@@ -540,7 +605,9 @@ class SecurityDetector:
             f_env[fn.params[0]] = CLEAN
 
         self._return_stack.append([])
+        self._fn_stack.append(fn.node.name)
         self._block(fn.node.body, f_env)
+        self._fn_stack.pop()
         returns = self._return_stack.pop()
         result = max(returns or [CLEAN])
 
@@ -561,7 +628,7 @@ class SecurityDetector:
         elif name in SHELL_FUNCS:
             self._sink(node, first, "CommandInjection", "OSCommand", f"{name}()",
                        always_risky=name in ("os.system", "os.popen"))
-        elif (name.startswith("subprocess.") or name in SUBPROCESS_FUNCS) and short in SUBPROCESS_FUNCS:
+        elif name.startswith("subprocess.") and short in SUBPROCESS_FUNCS:
             shell = next((k for k in node.keywords if k.arg == "shell"), None)
             shell_on = shell is not None and not (
                 isinstance(shell.value, ast.Constant) and not shell.value.value)

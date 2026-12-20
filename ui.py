@@ -198,6 +198,13 @@ with st.sidebar:
     check_behaviour = st.toggle("Differential behaviour testing", value=True,
                                 help="Runs original and patched functions in a sandbox on "
                                      "Hypothesis-generated inputs and compares results.")
+    st.header("Triage")
+    triage_on = st.toggle("Rank by exploitability", value=True,
+                          help="Scores each finding 0-10 from impact, attacker reachability and "
+                               "the traced data flow, and explains it with cited CWE/OWASP sources.")
+    explain_ai = st.toggle("Word explanations with AI", value=False, disabled=not triage_on,
+                           help="Gemini rewrites the explanation using only the retrieved "
+                                "sources; answers without valid citations are discarded.")
 
 STATUS_STYLE = {
     "VERIFIED": (st.success, "VERIFIED - patch passed syntax, security and behaviour checks"),
@@ -219,8 +226,12 @@ if run:
         st.stop()
 
     with st.spinner("Analyzing, repairing and verifying..."):
+        llm = None
+        if triage_on and explain_ai:
+            from repair.ai_repair import gemini_text_llm
+            llm = gemini_text_llm()
         data = analyze_code(code, use_ai=use_ai, max_ai_attempts=max_attempts,
-                            check_behaviour=check_behaviour)
+                            check_behaviour=check_behaviour, triage=triage_on, explain_llm=llm)
         flow_edges = data.get("flow_edges", [])
 
     if "error" in data:
@@ -245,6 +256,19 @@ if run:
                 st.info(text)
 
             st.write("Fix:", issue["fix"], " | Confidence:", issue.get("confidence", "N/A"), "%")
+
+            ex = issue.get("exploitability")
+            if ex:
+                with st.expander(f"Exploitability {ex['score']}/10 - {ex['label']}"):
+                    st.progress(min(1.0, ex["score"] / 10))
+                    for why in ex["rationale"]:
+                        st.markdown(f"- {why}")
+                    if ex.get("attack_path"):
+                        st.code(" -> ".join(ex["attack_path"]), language="text")
+                    exp = issue["explanation"]
+                    st.markdown(f"**Why it matters** ({exp['mode']}): {exp['text']}")
+                    for ref in exp["references"]:
+                        st.markdown(f"[{ref['n']}] [{ref['source']}]({ref['url']})")
 
         rep = data["repair"]
 

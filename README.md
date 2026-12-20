@@ -357,6 +357,63 @@ repos:
 
 ---
 
+## 🎯 Exploitability Triage & Grounded Explanations (Phase 5)
+
+Not every finding is equally urgent. `--triage` ranks findings by how exploitable they
+are and explains each one with cited sources:
+
+```bash
+aiverify app/ --scan-only --triage                 # rank + explain
+aiverify app/ --scan-only --min-score 7 --fail-on high   # only gate on likely-exploitable findings
+aiverify app/ --scan-only --triage --explain-ai    # LLM wording, citations enforced
+```
+
+```
+[CRITICAL] CommandInjection CWE-78 (line 9): Attacker-controlled input reaches os.system()
+    Exploitability: 9.4/10 (likely exploitable)
+      - Reachability 1: request.args: HTTP request data: controllable by any remote client
+      - Data flow: request.args -> host -> cmd -> os.system() (line 9)
+      - Context: inside web request handler ping()
+    Why it matters: A program builds an operating-system command from external input ... [1]
+      [1] MITRE CWE-78 - https://cwe.mitre.org/data/definitions/78.html
+      [2] Python docs: subprocess security considerations - ...
+      [3] OWASP OS Command Injection Defense Cheat Sheet - ...
+[HIGH] OSCommand CWE-78 (line 12): Use of os.system() is dangerous; prefer a safer API
+    Exploitability: 1.0/10 (unlikely)
+      - Reachability 0.1: only constant or sanitised data reaches this API
+```
+
+- **Source provenance and attack paths.** The taint engine records *which* source reaches each sink
+  (through assignments, function parameters, return values and `from x import y as z` aliases),
+  and the shortest source-to-sink path through the flow graph is reported.
+- **Explainable scoring** (`triage/exploitability.py`): score = impact of the CWE × attacker
+  reachability of the source (HTTP request > socket > stdin > argv/`input()`; unverified values
+  weigh more inside web handlers; constant data almost nothing) × a small path-length factor. Every
+  factor appears in the rationale, so a ranking can be audited rather than trusted.
+- **Retrieval-grounded explanations** (`triage/retriever.py`, `triage/explain.py`): a dependency-free
+  BM25 index over a CWE/OWASP/Python-docs knowledge base (`triage/kb/`, written for this project, each
+  entry linking its source). Without an LLM the explanation is extractive and fully cited. With
+  `--explain-ai`, Gemini may only use the retrieved passages and must cite them; answers with
+  missing or out-of-range citations are discarded in favour of the extractive text.
+- Available in the CLI, the REST API (`triage` is on by default for `/v1/scan`; `explain_with_ai`
+  is honoured only when the server allows AI), SARIF (`rank`, exploitability and reference URLs, so
+  GitHub sorts alerts by it) and the Streamlit UI.
+
+**Evaluation** ([benchmark/results/TRIAGE.md](benchmark/results/TRIAGE.md), `python -m benchmark.triage_eval`):
+
+| Held-out split | ROC AUC | Average precision |
+|---|---|---|
+| Ranking by severity + confidence | 0.646 | 90.8% |
+| **Ranking by exploitability** | **0.792** | **94.0%** |
+
+BM25 retrieves a passage for the correct CWE first for 100% of the distinct finding texts, with the
+CWE id withheld from the query. Caveats: the corpus is small and the detector is already precise,
+so there is little noise to rank away (4 noise findings on the held-out split); and the model
+deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
+exploitable" band keeps only web-reachable findings.
+
+---
+
 ## 🧪 Tests
 
     pip install -r requirements-dev.txt

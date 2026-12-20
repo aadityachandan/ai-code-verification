@@ -48,3 +48,16 @@ def test_cli_multiple_paths_and_missing(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "2 file(s) scanned, 1 finding(s)" in out and "a.py" not in out.split("File:")[-1]
     assert main([str(tmp_path / "missing.py"), "--scan-only"]) == 2
+
+
+def test_dockerfile_copies_every_package():
+    """The image installs from an explicit COPY list; a package missing there breaks `pip install`."""
+    import os
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "pyproject.toml"), encoding="utf-8") as f:
+        packages = re.search(r"^packages = \[(.*?)\]", f.read(), re.M).group(1)
+    top_level = {p.strip().strip('"').split(".")[0] for p in packages.split(",")}
+    with open(os.path.join(root, "Dockerfile"), encoding="utf-8") as f:
+        copied = set(re.findall(r"^COPY (\S+) \./", f.read(), re.M))
+    assert top_level <= copied, f"missing from Dockerfile: {sorted(top_level - copied)}"

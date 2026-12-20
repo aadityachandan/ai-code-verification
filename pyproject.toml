@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aiverify"
-version = "0.4.0"
+version = "0.5.0"
 description = "Taint-analysis security scanner for Python with verified, AI-assisted repair"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -36,4 +36,7 @@ Homepage = "https://github.com/aadityachandan/ai-code-verification"
 
 [tool.setuptools]
 py-modules = ["app"]
-packages = ["analyzer", "detectors", "repair", "verifier", "utils", "api"]
+packages = ["analyzer", "detectors", "repair", "verifier", "utils", "api", "triage", "triage.kb"]
+
+[tool.setuptools.package-data]
+"triage.kb" = ["knowledge.json"]

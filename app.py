@@ -7,10 +7,12 @@ import sys
 from analyzer.engine import detect_issues
 from repair.repair_generator import RepairGenerator
 from repair.repair_loop import RepairAgent
+from triage.exploitability import CodeContext
+from triage.pipeline import triage_one
 from utils.sarif import to_sarif
 from utils.scorer import calculate_score
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 DEFAULT_EXCLUDES = [".git", ".venv", "venv", "env", "__pycache__", "node_modules", "build",
                     "dist", ".tox", ".mypy_cache", ".pytest_cache", "site-packages"]
@@ -30,13 +32,24 @@ def _scored(issues, repair):
 
 
 # 🔷 Analyze single code block
+def _triage(code, results, flow_edges, llm=None):
+    """Attach exploitability + grounded explanation to each result and rank them."""
+    ctx = CodeContext(code)
+    for r in results:
+        r.update(triage_one(code, r["issue"], ctx, flow_edges, llm))
+    results.sort(key=lambda r: (-r["exploitability"]["score"], r["issue"].get("line", 0)))
+    return results
+
+
 def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, agent=None,
-                 repair=True):
+                 repair=True, triage=False, explain_llm=None):
     """Detect issues, then run the verified repair loop.
 
     Returns the same keys as before (issues, fixed_code, scores, ...) plus
     "repair": the full repair report (status, diff, every attempt and its
-    verification stages).
+    verification stages). With triage=True every issue also gets an
+    "exploitability" score/rationale and a cited "explanation", and issues are
+    ranked by exploitability; explain_llm (prompt -> text) enables LLM wording.
     """
     analysis = detect_issues(code)
     if analysis is None:
@@ -45,6 +58,8 @@ def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, age
     issues = analysis["issues"]
     rules = RepairGenerator()
     results = _scored(issues, rules)
+    if triage:
+        _triage(code, results, analysis["flow_edges"], explain_llm)
 
     if not repair:
         return {"issues": results, "original_score": calculate_score(results),
@@ -133,6 +148,15 @@ def print_report(path, data):
         cwe = f" {i['cwe']}" if i.get("cwe") else ""
         print(f"  [{r['severity']}] {i['type']}{cwe} (line {i.get('line', '?')}): {i['message']}")
         print(f"      Fix: {r['fix']}  |  Confidence: {r['confidence']}%")
+        ex = r.get("exploitability")
+        if ex:
+            print(f"      Exploitability: {ex['score']}/10 ({ex['label']})")
+            for why in ex["rationale"][1:]:
+                print(f"        - {why}")
+            exp = r["explanation"]
+            print(f"      Why it matters: {exp['text']}")
+            for ref in exp["references"]:
+                print(f"        [{ref['n']}] {ref['source']} - {ref['url']}")
     if not data["issues"]:
         print("  None")
 
@@ -178,12 +202,27 @@ def main(argv=None):
                         help="Also write findings as SARIF 2.1.0 (for GitHub code scanning)")
     parser.add_argument("--fail-on", choices=["critical", "high", "medium", "never"],
                         default="never", help="Exit 1 if a finding at or above this severity exists")
+    parser.add_argument("--triage", action="store_true",
+                        help="Rank findings by exploitability and explain them with cited sources")
+    parser.add_argument("--explain-ai", action="store_true",
+                        help="With --triage: word explanations with Gemini (citations are checked)")
+    parser.add_argument("--min-score", type=float, default=None, metavar="N",
+                        help="Only report findings with exploitability >= N (0-10); implies --triage")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # emoji-safe on Windows consoles
 
+    triage = args.triage or args.explain_ai or args.min_score is not None
+    llm = None
+    if args.explain_ai:
+        from repair.ai_repair import gemini_text_llm
+        llm = gemini_text_llm()
+        if llm is None:
+            print("aiverify: --explain-ai needs GEMINI_API_KEY; using cited extractive "
+                  "explanations", file=sys.stderr)
     kwargs = dict(use_ai=not args.no_ai, max_ai_attempts=args.attempts,
-                  check_behaviour=not args.no_behaviour, repair=not args.scan_only)
+                  check_behaviour=not args.no_behaviour, repair=not args.scan_only,
+                  triage=triage, explain_llm=llm)
 
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:
@@ -196,6 +235,12 @@ def main(argv=None):
             results.append((path, analyze_code(read_file(path), **kwargs)))
         except UnicodeDecodeError:
             results.append((path, {"error": "File is not valid UTF-8"}))
+
+    if args.min_score is not None:
+        for _, d in results:
+            if "issues" in d:
+                d["issues"] = [r for r in d["issues"]
+                               if r["exploitability"]["score"] >= args.min_score]
 
     if args.sarif:
         # URIs relative to the working directory (the repo root in CI), as GitHub expects

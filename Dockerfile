@@ -24,6 +24,7 @@ COPY repair ./repair
 COPY verifier ./verifier
 COPY utils ./utils
 COPY api ./api
+COPY triage ./triage
 RUN pip install ".[ai,api]"
 
 # Run as an unprivileged user; scan history lives in a volume
