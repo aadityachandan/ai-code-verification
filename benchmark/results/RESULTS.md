@@ -8,12 +8,12 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| This project | all findings | 90.5% | 86.4% | **88.4%** | 16.7% | +0.697 | 19 | 2 | 3 | 10 | 2 |
-| This project | high confidence | 89.5% | 77.3% | **82.9%** | 16.7% | +0.606 | 17 | 2 | 5 | 10 | 2 |
+| This project | all findings | 90.9% | 90.9% | **90.9%** | 16.7% | +0.742 | 20 | 2 | 2 | 10 | 2 |
+| This project | high confidence | 90.0% | 81.8% | **85.7%** | 16.7% | +0.652 | 18 | 2 | 4 | 10 | 2 |
 | Bandit | all findings | 81.0% | 77.3% | **79.1%** | 33.3% | +0.439 | 17 | 4 | 5 | 8 | 0 |
 | Bandit | high confidence | 85.7% | 54.5% | **66.7%** | 16.7% | +0.379 | 12 | 2 | 10 | 10 | 0 |
 | Combined | all findings | 80.8% | 95.5% | **87.5%** | 41.7% | +0.538 | 21 | 5 | 1 | 7 | 2 |
-| Combined | high confidence | 82.6% | 86.4% | **84.4%** | 33.3% | +0.530 | 19 | 4 | 3 | 8 | 2 |
+| Combined | high confidence | 83.3% | 90.9% | **87.0%** | 33.3% | +0.576 | 20 | 4 | 2 | 8 | 2 |
 
 ## Development set (detector rules were designed with these cases visible)
 
@@ -34,12 +34,12 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| This project | all findings | 94.3% | 96.5% | **95.3%** | 8.8% | +0.877 | 82 | 5 | 3 | 52 | 4 |
-| This project | high confidence | 97.6% | 94.1% | **95.8%** | 3.5% | +0.906 | 80 | 2 | 5 | 55 | 4 |
+| This project | all findings | 94.3% | 97.6% | **96.0%** | 8.8% | +0.889 | 83 | 5 | 2 | 52 | 4 |
+| This project | high confidence | 97.6% | 95.3% | **96.4%** | 3.5% | +0.918 | 81 | 2 | 4 | 55 | 4 |
 | Bandit | all findings | 77.0% | 67.1% | **71.7%** | 29.8% | +0.372 | 57 | 17 | 28 | 40 | 1 |
 | Bandit | high confidence | 83.6% | 54.1% | **65.7%** | 15.8% | +0.383 | 46 | 9 | 39 | 48 | 1 |
 | Combined | all findings | 82.4% | 98.8% | **89.8%** | 31.6% | +0.672 | 84 | 18 | 1 | 39 | 5 |
-| Combined | high confidence | 88.2% | 96.5% | **92.1%** | 19.3% | +0.772 | 82 | 11 | 3 | 46 | 5 |
+| Combined | high confidence | 88.3% | 97.6% | **92.7%** | 19.3% | +0.783 | 83 | 11 | 2 | 46 | 5 |
 
 ## F1 by vulnerability class (full corpus, all findings)
 
@@ -47,7 +47,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 |---|---|---|---|---|
 | code_injection | CWE-95 | 92.3% (P 85.7% / R 100.0%) | 92.3% (P 85.7% / R 100.0%) | 92.3% (P 85.7% / R 100.0%) |
 | command_injection | CWE-78 | 96.0% (P 92.3% / R 100.0%) | 77.4% (P 63.2% / R 100.0%) | 77.4% (P 63.2% / R 100.0%) |
-| sql_injection | CWE-89 | 95.2% (P 100.0% / R 90.9%) | 84.6% (P 73.3% / R 100.0%) | 84.6% (P 73.3% / R 100.0%) |
+| sql_injection | CWE-89 | 100.0% (P 100.0% / R 100.0%) | 84.6% (P 73.3% / R 100.0%) | 84.6% (P 73.3% / R 100.0%) |
 | path_traversal | CWE-22 | 91.7% (P 91.7% / R 91.7%) | 15.4% (P 100.0% / R 8.3%) | 91.7% (P 91.7% / R 91.7%) |
 | deserialization | CWE-502 | 100.0% (P 100.0% / R 100.0%) | 91.7% (P 84.6% / R 100.0%) | 91.7% (P 84.6% / R 100.0%) |
 | hardcoded_secret | CWE-798 | 91.7% (P 91.7% / R 91.7%) | 66.7% (P 77.8% / R 58.3%) | 92.3% (P 85.7% / R 100.0%) |
@@ -64,7 +64,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | argv | 8/8 (100.0%) | 7/8 (87.5%) | 8/8 (100.0%) |
 | django | 8/8 (100.0%) | 5/8 (62.5%) | 8/8 (100.0%) |
 | flask | 15/15 (100.0%) | 5/15 (33.3%) | 15/15 (100.0%) |
-| input | 38/40 (95.0%) | 31/40 (77.5%) | 39/40 (97.5%) |
+| input | 39/40 (97.5%) | 31/40 (77.5%) | 39/40 (97.5%) |
 | none | 11/12 (91.7%) | 7/12 (58.3%) | 12/12 (100.0%) |
 | socket | 1/1 (100.0%) | 1/1 (100.0%) | 1/1 (100.0%) |
 | stdin | 1/1 (100.0%) | 1/1 (100.0%) | 1/1 (100.0%) |
@@ -180,7 +180,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | `sql_injection/holdout_safe_placeholders_list.py` | holdout | no | ✅ | ❌ | ❌ |
 | `sql_injection/holdout_vuln_django_raw.py` | holdout | yes | ✅ | ✅ | ✅ |
 | `sql_injection/holdout_vuln_helper_builds_query.py` | holdout | yes | ✅ | ✅ | ✅ |
-| `sql_injection/holdout_vuln_pandas_read_sql.py` | holdout | yes | ❌ | ✅ | ✅ |
+| `sql_injection/holdout_vuln_pandas_read_sql.py` | holdout | yes | ✅ | ✅ | ✅ |
 | `sql_injection/safe_constant_concat.py` | dev | no | ✅ | ❌ | ❌ |
 | `sql_injection/safe_constant_query.py` | dev | no | ✅ | ✅ | ✅ |
 | `sql_injection/safe_int_cast.py` | dev | no | ✅ | ❌ | ❌ |
@@ -220,5 +220,5 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 ## Run info
 
-- This project: 0.19s
-- Bandit 1.9.4: 2.25s
+- This project: 0.06s
+- Bandit 1.9.4: 0.73s
