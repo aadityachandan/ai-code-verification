@@ -32,3 +32,62 @@ jobs:
         with:
           name: benchmark-results
           path: benchmark-results/
+
+  package:
+    name: package + CLI smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel and install it in a clean venv
+        run: |
+          pip install build
+          python -m build
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install dist/*.whl
+      - name: CLI smoke test (from outside the repo)
+        working-directory: /tmp
+        run: |
+          /tmp/v/bin/aiverify --version
+          printf 'x = input()\neval(x)\n' > vuln.py
+          if /tmp/v/bin/aiverify vuln.py --scan-only --fail-on critical; then
+            echo "expected a failing exit code"; exit 1
+          fi
+
+  self-scan:
+    name: scan this repo with its own action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: aiverify
+        id: aiverify
+        uses: ./
+        with:
+          path: app.py analyzer detectors repair verifier utils api
+          fail-on: critical
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: self-scan-sarif
+          path: ${{ steps.aiverify.outputs.sarif-file }}
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t aiverify:ci .
+      - name: Run and hit the API
+        run: |
+          docker run -d --name api -p 8000:8000 aiverify:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -fs -X POST http://127.0.0.1:8000/v1/scan \
+            -H 'content-type: application/json' \
+            -d '{"code": "import os\nos.system(input())\n"}' | tee scan.json
+          grep -q CommandInjection scan.json
+      - name: Logs
+        if: always()
+        run: docker logs api || true

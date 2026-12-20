@@ -95,6 +95,7 @@ SECRET_VALUE_RES = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
 MONGO_URI_RE = re.compile(r"mongodb(\+srv)?://[^:/\s]+:[^@/\s]+@")
+LABEL_VALUE_RE = re.compile(r"[A-Z]+(?:[-_][A-Z0-9]+)*|[a-z]+(?:_[a-z]+)+")
 # Values that are clearly not secrets even when the name looks like one.
 NOT_SECRET_VALUES = {"", "password", "passwd", "secret", "token", "api_key", "apikey",
                      "changeme", "none", "null", "xxx", "***", "<password>", "your-password"}
@@ -618,6 +619,10 @@ class SecurityDetector:
             if len(text) < 4 or re.fullmatch(r"[a-z_]+", text) and low in name.lower():
                 return None
             if name.upper().endswith(("_FIELD", "_NAME", "_KEY_NAME", "_LABEL", "_PROMPT", "_URL")):
+                return None
+            # Label-like values ("HIGH", "CWE-798", "hardcoded_secret") are enum/config
+            # constants, not credentials.
+            if LABEL_VALUE_RE.fullmatch(text):
                 return None
             return "HardcodedSecret"
         return None

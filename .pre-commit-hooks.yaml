@@ -1,0 +1,6 @@
+- id: aiverify
+  name: aiverify security scan
+  description: Taint-analysis security scan for Python files
+  entry: aiverify --scan-only -q --fail-on high
+  language: python
+  types: [python]

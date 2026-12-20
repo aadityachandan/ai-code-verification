@@ -1,0 +1,57 @@
+name: "aiverify security scan"
+description: "Taint-analysis security scan for Python. Writes SARIF for GitHub code scanning and can fail the build."
+author: "aadityachandan"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  path:
+    description: "Space-separated files or folders to scan"
+    default: "."
+  fail-on:
+    description: "Fail if a finding at or above this severity exists: critical, high, medium or never"
+    default: "high"
+  sarif-file:
+    description: "Where to write the SARIF report"
+    default: "aiverify.sarif"
+  exclude:
+    description: "Space-separated globs to skip (e.g. 'tests examples')"
+    default: ""
+  python-version:
+    description: "Python version used to run the scanner"
+    default: "3.12"
+
+outputs:
+  sarif-file:
+    description: "Path to the SARIF report"
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install aiverify
+      shell: bash
+      run: pip install --quiet "$ACTION_PATH"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+
+    - name: Scan
+      id: scan
+      shell: bash
+      # Inputs go through env vars, never inline ${{ }} in the script (avoids shell injection).
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF: ${{ inputs.sarif-file }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        set -f  # no glob expansion of user-supplied patterns
+        args=()
+        for p in $INPUT_EXCLUDE; do args+=(--exclude "$p"); done
+        echo "sarif-file=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
+        aiverify $INPUT_PATH --scan-only -q --sarif "$INPUT_SARIF" --fail-on "$INPUT_FAIL_ON" "${args[@]}"
