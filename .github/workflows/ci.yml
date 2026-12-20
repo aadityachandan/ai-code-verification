@@ -23,3 +23,12 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Run tests
         run: pytest --cov=. --cov-report=term-missing
+      - name: Run detection benchmark
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: python -m benchmark.run --out benchmark-results
+      - name: Upload benchmark report
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmark-results/
