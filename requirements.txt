@@ -1,3 +1,5 @@
 streamlit
 google-genai
 python-dotenv
+pydantic>=2
+hypothesis>=6

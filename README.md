@@ -110,6 +110,32 @@ eval(c)
 ---
  
 
+### ✅ Verified Repair Loop (Agentic)
+
+Every fix, whether it comes from the rule engine or the LLM, has to **prove** it is correct before it is accepted:
+
+```
+issues ──► Attempt 0: rule-based AST rewrite ──► verify ──► VERIFIED? ── yes ──► done
+                                                    │ no
+                                                    ▼
+           Attempt 1..N: LLM structured JSON patch ◄── verifier feedback (why it failed)
+                                                    │
+                                                    ▼
+                                                 verify ──► best candidate wins
+```
+
+| Stage | What it checks |
+|-------|----------------|
+| 1. Syntax | The patched file parses |
+| 2. Security | Re-running the static analyser shows every targeted issue is gone and **no new issue types** were introduced |
+| 3. Behaviour | **Differential property-based testing**: Hypothesis generates inputs for every top-level function, runs the original and patched versions in a sandboxed subprocess (dangerous calls such as `os.system`, `subprocess`, file writes and sockets are stubbed out; timeout; empty env), and compares the results. Divergences are reported with a minimal counterexample |
+
+Each result is labelled **VERIFIED** (all stages pass), **PARTIAL** (safer, but not every check passed) or **REJECTED** (the original code is kept). When the LLM's patch is rejected, the verifier's report, including counterexamples, is sent back to it for the next attempt.
+
+> The sandbox is best-effort isolation, not a security boundary. Run untrusted code inside a container.
+
+---
+
 ### 📊 Risk Scoring System
  
 Each issue is evaluated based on:
@@ -160,13 +186,19 @@ Built using **Streamlit**
     ├── ui.py                  # Streamlit UI
     │
     ├── detectors/             # Security + bug detection
-    ├── repair/                # Fix generation
-    ├── verifier/              # Patch validation
+    ├── analyzer/engine.py     # Runs all detectors
+    ├── repair/
+    │   ├── ai_repair.py       # LLM structured-JSON patch generator
+    │   ├── repair_generator.py# Rule-based AST fixes
+    │   └── repair_loop.py     # Agentic generate → verify → feedback loop
+    ├── verifier/
+    │   ├── patch_verifier.py  # Syntax / security / behaviour stages
+    │   └── sandbox_harness.py # Sandboxed Hypothesis differential tester
     ├── utils/
     │   └── scorer.py          # Risk scoring system
     │
     ├── examples/              # Sample vulnerable code
-    ├── tests/                 # Testing scripts
+    ├── tests/                 # pytest suite (run in GitHub Actions CI)
     │
     ├── requirements.txt
     └── README.md
@@ -188,6 +220,18 @@ pip install -r requirements.txt
  
 
     streamlit run ui.py
+
+Command line:
+
+    python app.py examples/test_os_command.py            # rules + AI repair
+    python app.py examples/ --no-ai --json               # rules only, JSON output
+
+Set `GEMINI_API_KEY` in `.env` to enable AI repair. The model can be changed with `GEMINI_MODEL` (default `gemini-2.5-flash`).
+
+## 🧪 Tests
+
+    pip install -r requirements-dev.txt
+    pytest
 
 ---
  
