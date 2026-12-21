@@ -1,0 +1,30 @@
+{
+ "_about": "Hand labels for every injection-class site flagged by either tool in three intentionally vulnerable apps, at the pinned commits. 'vuln' = exploitable as written; 'safe' = flagged but not exploitable; 'debatable' = injectable pattern whose caller is not attacker-facing in this app. Secrets are excluded (these apps hardcode them on purpose). Labelled by reading the code; reasons included so they can be audited.",
+ "apps": {
+  "pygoat": {"repo": "adeyosemanputra/pygoat", "commit": "2aa4cc1", "sites": [
+   {"file": "dockerized_labs/a9_uckv_lab/app.py", "line": 62, "class": "deserialization", "label": "vuln", "why": "yaml.load(Loader=yaml.Loader) on an uploaded file"},
+   {"file": "dockerized_labs/command_injection_lab/app.py", "line": 29, "class": "command_injection", "label": "vuln", "why": "Popen(form input, shell=True)"},
+   {"file": "dockerized_labs/command_injection_lab/app.py", "line": 49, "class": "code_injection", "label": "vuln", "why": "eval of a form field"},
+   {"file": "dockerized_labs/insec_des_lab/main.py", "line": 40, "class": "deserialization", "label": "vuln", "why": "pickle.loads of a form field"},
+   {"file": "dockerized_labs/software_integrity_lab/app.py", "line": 44, "class": "deserialization", "label": "vuln", "why": "pickle.loads of a cookie"},
+   {"file": "dockerized_labs/sql_injection_lab/app.py", "line": 57, "class": "sql_injection", "label": "vuln", "why": "f-string SQL from login form"},
+   {"file": "dockerized_labs/ssrf_lab/app.py", "line": 22, "class": "path_traversal", "label": "vuln", "why": "os.path.join(app dir, form field) then open; comment says directory traversal"},
+   {"file": "challenge/views.py", "line": 296, "class": "path_traversal", "label": "safe", "why": "lock file in tempdir named from _sanitize_username()"},
+   {"file": "uninstaller.py", "line": 46, "class": "command_injection", "label": "safe", "why": "argument list of constants"},
+   {"file": "uninstaller.py", "line": 51, "class": "command_injection", "label": "safe", "why": "argument list of constants"},
+   {"file": "uninstaller.py", "line": 73, "class": "command_injection", "label": "safe", "why": "argument list of constants"}
+  ]},
+  "dvpwa": {"repo": "anxolerd/dvpwa", "commit": "4a8f4a4", "sites": [
+   {"file": "sqli/dao/student.py", "line": 45, "class": "sql_injection", "label": "vuln", "why": "student name %-formatted into INSERT"}
+  ]},
+  "vulpy": {"repo": "fportantier/vulpy", "commit": "5249cc8", "sites": [
+   {"file": "bad/libuser.py", "line": 12, "class": "sql_injection", "label": "vuln", "why": "login username/password .format()-ed into SELECT"},
+   {"file": "bad/libuser.py", "line": 25, "class": "sql_injection", "label": "vuln", "why": "signup values %-formatted into INSERT"},
+   {"file": "bad/libuser.py", "line": 53, "class": "sql_injection", "label": "vuln", "why": "password change .format()-ed into UPDATE"},
+   {"file": "good/libuser.py", "line": 61, "class": "sql_injection", "label": "debatable", "why": "username %-formatted into INSERT, but in the 'good' app only reached from an admin CLI"},
+   {"file": "bad/brute.py", "line": 21, "class": "command_injection", "label": "safe", "why": "a CLI brute-forcer that runs the program its own user names, by design"},
+   {"file": "bad/db.py", "line": 19, "class": "sql_injection", "label": "safe", "why": "values come from a hardcoded list"},
+   {"file": "bad/db_init.py", "line": 20, "class": "sql_injection", "label": "safe", "why": "values come from a hardcoded list"}
+  ]}
+ }
+}

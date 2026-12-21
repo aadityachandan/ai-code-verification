@@ -1,5 +1,5 @@
-from analyzer.engine import detect_issues
-from verifier.patch_verifier import PARTIAL, REJECTED, VERIFIED, PatchVerifier
+from aiverify.analyzer.engine import detect_issues
+from aiverify.verifier.patch_verifier import PARTIAL, REJECTED, VERIFIED, PatchVerifier
 
 V = PatchVerifier(max_examples=30)
 
@@ -98,8 +98,7 @@ def test_harness_error_is_reported_not_skipped(monkeypatch):
     import json
     import subprocess
 
-    import verifier.patch_verifier as pv
-
+    import aiverify.verifier.patch_verifier as pv
     fake = json.dumps({"functions": [{"function": "f", "status": "error",
                                       "reason": "FlakyStrategyDefinition: boom"}],
                        "load_errors": {}, "sink_calls": []})

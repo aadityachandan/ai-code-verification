@@ -1,6 +1,6 @@
 import streamlit as st
-from app import analyze_code
-from visualizer import generate_flow_graph
+from aiverify.cli import analyze_code
+from aiverify.visualizer import flow_graph_html
 import streamlit.components.v1 as components
 
 # PAGE CONFIG (FULL WIDTH)
@@ -202,6 +202,9 @@ with st.sidebar:
     triage_on = st.toggle("Rank by exploitability", value=True,
                           help="Scores each finding 0-10 from impact, attacker reachability and "
                                "the traced data flow, and explains it with cited CWE/OWASP sources.")
+    confirm_on = st.toggle("Confirm exploits in sandbox", value=False,
+                           help="Replays attack payloads against each finding. Runs your code "
+                                "with dangerous calls replaced by recorders.")
     explain_ai = st.toggle("Word explanations with AI", value=False, disabled=not triage_on,
                            help="Gemini rewrites the explanation using only the retrieved "
                                 "sources; answers without valid citations are discarded.")
@@ -228,10 +231,11 @@ if run:
     with st.spinner("Analyzing, repairing and verifying..."):
         llm = None
         if triage_on and explain_ai:
-            from repair.ai_repair import gemini_text_llm
+            from aiverify.repair.ai_repair import gemini_text_llm
             llm = gemini_text_llm()
         data = analyze_code(code, use_ai=use_ai, max_ai_attempts=max_attempts,
-                            check_behaviour=check_behaviour, triage=triage_on, explain_llm=llm)
+                            check_behaviour=check_behaviour, triage=triage_on, explain_llm=llm,
+                            confirm_exploits=confirm_on)
         flow_edges = data.get("flow_edges", [])
 
     if "error" in data:
@@ -257,6 +261,13 @@ if run:
 
             st.write("Fix:", issue["fix"], " | Confidence:", issue.get("confidence", "N/A"), "%")
 
+            exploit = issue.get("exploit")
+            if exploit and exploit["status"] == "CONFIRMED":
+                st.error(f"Exploit CONFIRMED in sandbox: {exploit['evidence']}")
+            elif exploit and exploit["status"] == "CONDITIONAL":
+                st.warning(f"Exploit conditional: {exploit['evidence']}")
+            elif exploit and exploit["status"] == "NOT_REPRODUCED":
+                st.caption(f"Exploit not reproduced: {exploit['evidence']}")
             ex = issue.get("exploitability")
             if ex:
                 with st.expander(f"Exploitability {ex['score']}/10 - {ex['label']}"):
@@ -316,20 +327,9 @@ if run:
         col2.metric("Fixed Score", data["fixed_score"])
         col3.metric("Improvement", round(data["fixed_score"] - data["original_score"], 2))
 
-        # # FLOW GRAPH
-        # flow_edges = data.get("flow_edges", [])
-
-        # if flow_edges:
-
-        #     generate_flow_graph(flow_edges)
-
-        #     st.subheader("Taint Flow Graph")
-
-        #     with open("flow_graph.html", "r", encoding="utf-8") as f:
-
-        #         html = f.read()
-
-        #     components.html(
-        #         html,
-        #         height=700
-        #     )
+        # FLOW GRAPH
+        flow_edges = data.get("flow_edges", [])
+        if flow_edges:
+            st.subheader("Taint Flow Graph")
+            st.caption("Red: attacker-controlled sources · Indigo: variables · Amber: dangerous sinks")
+            components.html(flow_graph_html(flow_edges), height=620)

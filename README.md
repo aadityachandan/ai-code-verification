@@ -182,20 +182,19 @@ Built using **Streamlit**
 
     ai-code-verification-system/
     │
-    ├── app.py                 # Core analyzer logic
-    ├── ui.py                  # Streamlit UI
-    │
-    ├── detectors/             # Security + bug detection
-    ├── analyzer/engine.py     # Runs all detectors
-    ├── repair/
-    │   ├── ai_repair.py       # LLM structured-JSON patch generator
-    │   ├── repair_generator.py# Rule-based AST fixes
-    │   └── repair_loop.py     # Agentic generate → verify → feedback loop
-    ├── verifier/
-    │   ├── patch_verifier.py  # Syntax / security / behaviour stages
-    │   └── sandbox_harness.py # Sandboxed Hypothesis differential tester
-    ├── utils/
-    │   └── scorer.py          # Risk scoring system
+    ├── app.py                 # `python app.py ...` shim for the CLI
+    ├── ui.py                  # Streamlit UI (with taint-flow graph)
+    ├── aiverify/              # the installable package
+    │   ├── cli.py             # `aiverify` command
+    │   ├── detectors/         # Taint engine (cross-file) + bug detection
+    │   ├── analyzer/engine.py # Runs all detectors; project-wide analysis
+    │   ├── repair/            # Rule fixes, LLM patches, agentic repair loop
+    │   ├── verifier/          # Syntax / security / behaviour / exploit stages
+    │   ├── triage/            # Exploitability scoring + cited explanations
+    │   ├── api/               # FastAPI server
+    │   └── utils/             # Scoring, SARIF, PR baseline mode
+    ├── benchmark/             # Labelled corpus, CVE + real-app evaluations
+    ├── docs/                  # MkDocs site (incl. technical report)
     │
     ├── examples/              # Sample vulnerable code
     ├── tests/                 # pytest suite (run in GitHub Actions CI)
@@ -413,6 +412,42 @@ deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 
 exploitable" band keeps only web-reachable findings.
 
 ---
+
+## 🌍 Real-world validation and web coverage (Phase 6)
+
+| Evaluation | Result |
+|---|---|
+| Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% |
+| Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **11/11 found, 2 false positives** vs Bandit 10/11 with 6 |
+| Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
+| Verified repair, rules only (no LLM) | 8/85 verified; AI-mode numbers need a working API key |
+| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **41%** vs Bandit 40%; localized **30%** vs 26%; fix-sensitive **16%** vs 11%; path traversal **62% vs 2%**, SQL localized **42% vs 40%**; command injection still behind (14% vs 24% localized) |
+
+New in this phase:
+
+- **Web classes:** SSRF, server-side template injection, XSS, open redirect, XXE, tar-slip,
+  JWT without verification, disabled TLS checks, weak password hashing, insecure randomness,
+  debug mode. Framework models for Flask, Django (function and class-based views),
+  FastAPI and aiohttp, including route parameters.
+- **Cross-file taint:** a folder is analysed as one project, so taint follows imports
+  (absolute and relative) into other modules, with the original source and call site as
+  provenance.
+- **Exploit-confirmed findings** (`--confirm`) and an **exploit-replay stage** in the repair
+  verifier: a patch that blocks one payload but not its bypass variants is rejected.
+- **PR mode:** `--baseline origin/main` reports only new findings; `--markdown` writes a PR
+  comment with verified patches; the GitHub Action can post it.
+- **Package layout:** everything lives under `aiverify/` (ready for PyPI); `render.yaml`
+  deploys a scan-only public demo; `mkdocs.yml` builds the docs site.
+
+The first CVE run (detected 32% vs 40%) showed two blind spots: commands passed as variables
+or through `bash -c`, and SQL built with f-strings/`%`/`+` and handed to project-specific
+wrappers. Modelling both raised real-world detection to 41% and SQL localization from 20%
+to 42% while the labelled false-positive rate and the real-app false positives stayed the
+same. Command injection remains behind Bandit, which flags every `subprocess` call; see
+`benchmark/results/REALWORLD.md`.
+
+Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,
+`python -m benchmark.realapps.evaluate`, `python -m benchmark.repair_eval --mode rules`.
 
 ## 🧪 Tests
 

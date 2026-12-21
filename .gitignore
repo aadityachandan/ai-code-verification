@@ -10,3 +10,7 @@ data/
 dist/
 build/
 *.egg-info/
+benchmark/realworld/.cache/
+benchmark/realapps/.cache/
+flow_graph.html
+site/

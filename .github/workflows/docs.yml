@@ -1,0 +1,25 @@
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mkdocs.yml", "benchmark/results/**"]
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml"]
+
+permissions:
+  contents: write  # gh-deploy pushes the built site to the gh-pages branch
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install mkdocs-material
+      - run: mkdocs build --strict
+      - name: Publish to GitHub Pages (gh-pages branch)
+        if: github.event_name == 'push'
+        run: mkdocs gh-deploy --force

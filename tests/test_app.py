@@ -1,4 +1,4 @@
-from app import analyze_code, main
+from aiverify.cli import analyze_code, main
 
 
 def test_analyze_code_rules_only_shape():

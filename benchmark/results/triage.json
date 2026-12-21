@@ -1,113 +1,125 @@
 {
   "ranking": {
     "holdout": {
-      "findings": 22,
-      "true_vulns": 18,
+      "findings": 25,
+      "true_vulns": 21,
       "rankers": {
         "severity + confidence (baseline)": {
-          "roc_auc": 0.6458333333333334,
-          "average_precision": 0.9080765143200645,
-          "precision_at_R": 0.7777777777777778
+          "roc_auc": 0.6964285714285714,
+          "average_precision": 0.9325708886980351,
+          "precision_at_R": 0.8095238095238095
         },
         "exploitability (Phase 5)": {
-          "roc_auc": 0.7916666666666666,
-          "average_precision": 0.9398916750890434,
-          "precision_at_R": 0.8333333333333334
+          "roc_auc": 0.7976190476190477,
+          "average_precision": 0.9484856330378222,
+          "precision_at_R": 0.8571428571428571
         }
       },
       "thresholds": [
         {
           "threshold": 4.0,
-          "recall_kept": 0.8888888888888888,
+          "recall_kept": 0.9047619047619048,
           "noise_removed": 0.0,
-          "precision": 0.8,
-          "shown": 20
+          "precision": 0.8260869565217391,
+          "shown": 23
         },
         {
           "threshold": 7.0,
-          "recall_kept": 0.2777777777777778,
+          "recall_kept": 0.2857142857142857,
           "noise_removed": 1.0,
           "precision": 1.0,
-          "shown": 5
+          "shown": 6
         }
       ]
     },
     "dev": {
-      "findings": 52,
-      "true_vulns": 48,
+      "findings": 68,
+      "true_vulns": 63,
       "rankers": {
         "severity + confidence (baseline)": {
-          "roc_auc": 0.9375,
-          "average_precision": 0.9918665184877106,
-          "precision_at_R": 0.9791666666666666
+          "roc_auc": 0.834920634920635,
+          "average_precision": 0.9695916371686447,
+          "precision_at_R": 0.9682539682539683
         },
         "exploitability (Phase 5)": {
-          "roc_auc": 0.9661458333333334,
-          "average_precision": 0.9968236972566439,
-          "precision_at_R": 0.9791666666666666
+          "roc_auc": 0.8269841269841269,
+          "average_precision": 0.9756059353666863,
+          "precision_at_R": 0.9682539682539683
         }
       },
       "thresholds": [
         {
           "threshold": 4.0,
           "recall_kept": 1.0,
-          "noise_removed": 0.75,
-          "precision": 0.9795918367346939,
-          "shown": 49
+          "noise_removed": 0.6,
+          "precision": 0.9692307692307692,
+          "shown": 65
         },
         {
           "threshold": 7.0,
-          "recall_kept": 0.08333333333333333,
+          "recall_kept": 0.1746031746031746,
           "noise_removed": 1.0,
           "precision": 1.0,
-          "shown": 4
+          "shown": 11
         }
       ]
     },
     "all": {
-      "findings": 74,
-      "true_vulns": 66,
+      "findings": 93,
+      "true_vulns": 84,
       "rankers": {
         "severity + confidence (baseline)": {
-          "roc_auc": 0.8352272727272727,
-          "average_precision": 0.9709598213667687,
-          "precision_at_R": 0.9242424242424242
+          "roc_auc": 0.8128306878306878,
+          "average_precision": 0.9627962517250553,
+          "precision_at_R": 0.9285714285714286
         },
         "exploitability (Phase 5)": {
-          "roc_auc": 0.8683712121212122,
-          "average_precision": 0.9761544508306313,
-          "precision_at_R": 0.9242424242424242
+          "roc_auc": 0.8181216931216931,
+          "average_precision": 0.9690585815239929,
+          "precision_at_R": 0.9285714285714286
         }
       },
       "thresholds": [
         {
           "threshold": 4.0,
-          "recall_kept": 0.9696969696969697,
-          "noise_removed": 0.375,
-          "precision": 0.927536231884058,
-          "shown": 69
+          "recall_kept": 0.9761904761904762,
+          "noise_removed": 0.3333333333333333,
+          "precision": 0.9318181818181818,
+          "shown": 88
         },
         {
           "threshold": 7.0,
-          "recall_kept": 0.13636363636363635,
+          "recall_kept": 0.20238095238095238,
           "noise_removed": 1.0,
           "precision": 1.0,
-          "shown": 9
+          "shown": 17
         }
       ]
     }
   },
   "retrieval": {
-    "unique_queries": 24,
+    "unique_queries": 26,
     "BM25 + query expansion": {
-      "accuracy_at_1": 1.0,
-      "mrr": 1.0,
-      "misses": []
+      "accuracy_at_1": 0.9615384615384616,
+      "mrr": 0.9807692307692307,
+      "misses": [
+        {
+          "query": "TarSlip tarfile extractall() without filter= can write outside the target directory (use filter='data')",
+          "expected": "CWE-22",
+          "got": "CWE-95"
+        }
+      ]
     },
     "BM25 only": {
-      "accuracy_at_1": 1.0,
-      "mrr": 1.0,
-      "misses": []
+      "accuracy_at_1": 0.9615384615384616,
+      "mrr": 0.9807692307692307,
+      "misses": [
+        {
+          "query": "TarSlip tarfile extractall() without filter= can write outside the target directory (use filter='data')",
+          "expected": "CWE-22",
+          "got": "CWE-95"
+        }
+      ]
     }
   }
 }

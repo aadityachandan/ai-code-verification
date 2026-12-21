@@ -17,14 +17,7 @@ WORKDIR /app
 
 # Dependencies first for better layer caching
 COPY pyproject.toml README.md ./
-COPY app.py ./
-COPY analyzer ./analyzer
-COPY detectors ./detectors
-COPY repair ./repair
-COPY verifier ./verifier
-COPY utils ./utils
-COPY api ./api
-COPY triage ./triage
+COPY aiverify ./aiverify
 RUN pip install ".[ai,api]"
 
 # Run as an unprivileged user; scan history lives in a volume

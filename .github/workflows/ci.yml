@@ -29,6 +29,9 @@ jobs:
       - name: Run triage evaluation
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: python -m benchmark.triage_eval --out benchmark-results
+      - name: Run exploit-confirmation evaluation
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: python -m benchmark.exploit_eval --out benchmark-results
       - name: Upload benchmark report
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         uses: actions/upload-artifact@v4
@@ -64,12 +67,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # base commit needed for new-findings-only mode
       - name: aiverify
         id: aiverify
         uses: ./
         with:
-          path: app.py analyzer detectors repair verifier utils api
+          path: aiverify
           fail-on: critical
+          new-only: "true"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
