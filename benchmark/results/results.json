@@ -8,20 +8,20 @@
   "tools": {
     "This project": {
       "version": "",
-      "seconds": 0.19,
+      "seconds": 0.059,
       "scores": {
         "holdout": {
           "all": {
             "overall": {
-              "tp": 19,
+              "tp": 20,
               "fp": 2,
-              "fn": 3,
+              "fn": 2,
               "tn": 10,
-              "precision": 0.905,
-              "recall": 0.864,
-              "f1": 0.884,
+              "precision": 0.909,
+              "recall": 0.909,
+              "f1": 0.909,
               "fpr": 0.167,
-              "youden": 0.697
+              "youden": 0.742
             },
             "categories": {
               "code_injection": {
@@ -47,15 +47,15 @@
                 "youden": 1.0
               },
               "sql_injection": {
-                "tp": 2,
+                "tp": 3,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "tn": 2,
                 "precision": 1.0,
-                "recall": 0.667,
-                "f1": 0.8,
+                "recall": 1.0,
+                "f1": 1.0,
                 "fpr": 0.0,
-                "youden": 0.667
+                "youden": 1.0
               },
               "path_traversal": {
                 "tp": 3,
@@ -108,9 +108,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 6,
+                "detected": 7,
                 "total": 8,
-                "recall": 0.75
+                "recall": 0.875
               },
               "none": {
                 "detected": 3,
@@ -163,20 +163,20 @@
               "sql_injection/holdout_safe_placeholders_list.py": false,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true
             }
           },
           "high": {
             "overall": {
-              "tp": 17,
+              "tp": 18,
               "fp": 2,
-              "fn": 5,
+              "fn": 4,
               "tn": 10,
-              "precision": 0.895,
-              "recall": 0.773,
-              "f1": 0.829,
+              "precision": 0.9,
+              "recall": 0.818,
+              "f1": 0.857,
               "fpr": 0.167,
-              "youden": 0.606
+              "youden": 0.652
             },
             "categories": {
               "code_injection": {
@@ -202,15 +202,15 @@
                 "youden": 0.75
               },
               "sql_injection": {
-                "tp": 2,
+                "tp": 3,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "tn": 2,
                 "precision": 1.0,
-                "recall": 0.667,
-                "f1": 0.8,
+                "recall": 1.0,
+                "f1": 1.0,
                 "fpr": 0.0,
-                "youden": 0.667
+                "youden": 1.0
               },
               "path_traversal": {
                 "tp": 3,
@@ -263,9 +263,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 4,
+                "detected": 5,
                 "total": 8,
-                "recall": 0.5
+                "recall": 0.625
               },
               "none": {
                 "detected": 3,
@@ -318,7 +318,7 @@
               "sql_injection/holdout_safe_placeholders_list.py": false,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true
             }
           }
         },
@@ -875,15 +875,15 @@
         "all": {
           "all": {
             "overall": {
-              "tp": 82,
+              "tp": 83,
               "fp": 5,
-              "fn": 3,
+              "fn": 2,
               "tn": 52,
               "precision": 0.943,
-              "recall": 0.965,
-              "f1": 0.953,
+              "recall": 0.976,
+              "f1": 0.96,
               "fpr": 0.088,
-              "youden": 0.877
+              "youden": 0.889
             },
             "categories": {
               "code_injection": {
@@ -909,15 +909,15 @@
                 "youden": 0.875
               },
               "sql_injection": {
-                "tp": 10,
+                "tp": 11,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "tn": 8,
                 "precision": 1.0,
-                "recall": 0.909,
-                "f1": 0.952,
+                "recall": 1.0,
+                "f1": 1.0,
                 "fpr": 0.0,
-                "youden": 0.909
+                "youden": 1.0
               },
               "path_traversal": {
                 "tp": 11,
@@ -1025,9 +1025,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 38,
+                "detected": 39,
                 "total": 40,
-                "recall": 0.95
+                "recall": 0.975
               },
               "none": {
                 "detected": 11,
@@ -1152,7 +1152,7 @@
               "sql_injection/holdout_safe_placeholders_list.py": false,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false,
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true,
               "sql_injection/safe_constant_concat.py": false,
               "sql_injection/safe_constant_query.py": false,
               "sql_injection/safe_int_cast.py": false,
@@ -1193,15 +1193,15 @@
           },
           "high": {
             "overall": {
-              "tp": 80,
+              "tp": 81,
               "fp": 2,
-              "fn": 5,
+              "fn": 4,
               "tn": 55,
               "precision": 0.976,
-              "recall": 0.941,
-              "f1": 0.958,
+              "recall": 0.953,
+              "f1": 0.964,
               "fpr": 0.035,
-              "youden": 0.906
+              "youden": 0.918
             },
             "categories": {
               "code_injection": {
@@ -1227,15 +1227,15 @@
                 "youden": 0.917
               },
               "sql_injection": {
-                "tp": 10,
+                "tp": 11,
                 "fp": 0,
-                "fn": 1,
+                "fn": 0,
                 "tn": 8,
                 "precision": 1.0,
-                "recall": 0.909,
-                "f1": 0.952,
+                "recall": 1.0,
+                "f1": 1.0,
                 "fpr": 0.0,
-                "youden": 0.909
+                "youden": 1.0
               },
               "path_traversal": {
                 "tp": 11,
@@ -1343,9 +1343,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 36,
+                "detected": 37,
                 "total": 40,
-                "recall": 0.9
+                "recall": 0.925
               },
               "none": {
                 "detected": 11,
@@ -1470,7 +1470,7 @@
               "sql_injection/holdout_safe_placeholders_list.py": false,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false,
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true,
               "sql_injection/safe_constant_concat.py": false,
               "sql_injection/safe_constant_query.py": false,
               "sql_injection/safe_int_cast.py": false,
@@ -2094,11 +2094,24 @@
           {
             "category": "sql_injection",
             "rule": "SQLInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
             "line": 10,
             "high": true
           }
         ],
-        "sql_injection/holdout_vuln_pandas_read_sql.py": [],
+        "sql_injection/holdout_vuln_pandas_read_sql.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 8,
+            "high": true
+          }
+        ],
         "sql_injection/safe_constant_concat.py": [],
         "sql_injection/safe_constant_query.py": [],
         "sql_injection/safe_int_cast.py": [],
@@ -2292,7 +2305,7 @@
     },
     "Bandit": {
       "version": "1.9.4",
-      "seconds": 2.248,
+      "seconds": 0.735,
       "scores": {
         "holdout": {
           "all": {
@@ -4642,7 +4655,7 @@
     },
     "Combined": {
       "version": "",
-      "seconds": 2.438,
+      "seconds": 0.794,
       "scores": {
         "holdout": {
           "all": {
@@ -4802,15 +4815,15 @@
           },
           "high": {
             "overall": {
-              "tp": 19,
+              "tp": 20,
               "fp": 4,
-              "fn": 3,
+              "fn": 2,
               "tn": 8,
-              "precision": 0.826,
-              "recall": 0.864,
-              "f1": 0.844,
+              "precision": 0.833,
+              "recall": 0.909,
+              "f1": 0.87,
               "fpr": 0.333,
-              "youden": 0.53
+              "youden": 0.576
             },
             "categories": {
               "code_injection": {
@@ -4836,15 +4849,15 @@
                 "youden": 0.5
               },
               "sql_injection": {
-                "tp": 2,
+                "tp": 3,
                 "fp": 1,
-                "fn": 1,
+                "fn": 0,
                 "tn": 1,
-                "precision": 0.667,
-                "recall": 0.667,
-                "f1": 0.667,
+                "precision": 0.75,
+                "recall": 1.0,
+                "f1": 0.857,
                 "fpr": 0.5,
-                "youden": 0.167
+                "youden": 0.5
               },
               "path_traversal": {
                 "tp": 3,
@@ -4897,9 +4910,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 6,
+                "detected": 7,
                 "total": 8,
-                "recall": 0.75
+                "recall": 0.875
               },
               "none": {
                 "detected": 3,
@@ -4952,7 +4965,7 @@
               "sql_injection/holdout_safe_placeholders_list.py": true,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true
             }
           }
         },
@@ -5827,15 +5840,15 @@
           },
           "high": {
             "overall": {
-              "tp": 82,
+              "tp": 83,
               "fp": 11,
-              "fn": 3,
+              "fn": 2,
               "tn": 46,
-              "precision": 0.882,
-              "recall": 0.965,
-              "f1": 0.921,
+              "precision": 0.883,
+              "recall": 0.976,
+              "f1": 0.927,
               "fpr": 0.193,
-              "youden": 0.772
+              "youden": 0.783
             },
             "categories": {
               "code_injection": {
@@ -5861,15 +5874,15 @@
                 "youden": 0.75
               },
               "sql_injection": {
-                "tp": 10,
+                "tp": 11,
                 "fp": 4,
-                "fn": 1,
+                "fn": 0,
                 "tn": 4,
-                "precision": 0.714,
-                "recall": 0.909,
-                "f1": 0.8,
+                "precision": 0.733,
+                "recall": 1.0,
+                "f1": 0.846,
                 "fpr": 0.5,
-                "youden": 0.409
+                "youden": 0.5
               },
               "path_traversal": {
                 "tp": 11,
@@ -5977,9 +5990,9 @@
                 "recall": 1.0
               },
               "input": {
-                "detected": 38,
+                "detected": 39,
                 "total": 40,
-                "recall": 0.95
+                "recall": 0.975
               },
               "none": {
                 "detected": 11,
@@ -6104,7 +6117,7 @@
               "sql_injection/holdout_safe_placeholders_list.py": true,
               "sql_injection/holdout_vuln_django_raw.py": true,
               "sql_injection/holdout_vuln_helper_builds_query.py": true,
-              "sql_injection/holdout_vuln_pandas_read_sql.py": false,
+              "sql_injection/holdout_vuln_pandas_read_sql.py": true,
               "sql_injection/safe_constant_concat.py": true,
               "sql_injection/safe_constant_query.py": false,
               "sql_injection/safe_int_cast.py": true,
@@ -6147,360 +6160,6 @@
       },
       "findings": {
         "xxe/safe_defusedxml.py": [],
-        "command_injection/vuln_os_system_via_function.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "deserialization/safe_literal_eval.py": [],
-        "deserialization/vuln_pickle_input.py": [
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "B403",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "deserialization",
-            "rule": "B301",
-            "line": 4,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/vuln_github_token.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "path_traversal/safe_realpath_check.py": [],
-        "open_redirect/safe_relative_only.py": [],
-        "ssrf/vuln_httpx_post_django.py": [
-          {
-            "category": "ssrf",
-            "rule": "SSRF",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "command_injection/holdout_safe_int_guard.py": [
-          {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B602",
-            "line": 8,
-            "high": true
-          }
-        ],
-        "ssrf/vuln_requests_route_param.py": [
-          {
-            "category": "ssrf",
-            "rule": "SSRF",
-            "line": 10,
-            "high": true
-          },
-          {
-            "category": null,
-            "rule": "B113",
-            "line": 10,
-            "high": false
-          }
-        ],
-        "hardcoded_secret/safe_field_name.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "command_injection/vuln_os_system_flask.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 12,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 12,
-            "high": true
-          }
-        ],
-        "open_redirect/vuln_flask_next.py": [
-          {
-            "category": "open_redirect",
-            "rule": "OpenRedirect",
-            "line": 9,
-            "high": true
-          }
-        ],
-        "path_traversal/holdout_vuln_tarfile_extractall.py": [
-          {
-            "category": "path_traversal",
-            "rule": "TarSlip",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "path_traversal",
-            "rule": "B202",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "ssrf/vuln_requests_flask.py": [
-          {
-            "category": "ssrf",
-            "rule": "SSRF",
-            "line": 11,
-            "high": true
-          }
-        ],
-        "template_injection/vuln_render_template_string.py": [
-          {
-            "category": "template_injection",
-            "rule": "TemplateInjection",
-            "line": 10,
-            "high": true
-          },
-          {
-            "category": "xss",
-            "rule": "XSS",
-            "line": 10,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/safe_env_var.py": [],
-        "path_traversal/safe_constant.py": [],
-        "sql_injection/safe_named_params.py": [],
-        "hardcoded_secret/vuln_api_key_const.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          }
-        ],
-        "ssrf/safe_constant_url.py": [],
-        "sql_injection/holdout_safe_placeholders_list.py": [
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "code_injection/vuln_exec_concat.py": [
-          {
-            "category": "code_injection",
-            "rule": "ExecTainted",
-            "line": 3,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B102",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/vuln_password_in_dict.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "command_injection/safe_os_system_constant.py": [
-          {
-            "category": "command_injection",
-            "rule": "OSCommand",
-            "line": 4,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 4,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B607",
-            "line": 4,
-            "high": false
-          }
-        ],
-        "ssrf/vuln_urlopen_input.py": [
-          {
-            "category": "ssrf",
-            "rule": "SSRF",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "ssrf",
-            "rule": "B310",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/vuln_db_password_kwarg.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B106",
-            "line": 4,
-            "high": false
-          }
-        ],
-        "code_injection/vuln_eval_propagated.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "path_traversal/safe_basename.py": [],
-        "template_injection/vuln_env_from_string.py": [
-          {
-            "category": "template_injection",
-            "rule": "TemplateInjection",
-            "line": 11,
-            "high": true
-          },
-          {
-            "category": "xss",
-            "rule": "B701",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "code_injection/safe_int_cast.py": [],
-        "hardcoded_secret/safe_prompt_message.py": [],
-        "xss/vuln_django_httpresponse_concat.py": [
-          {
-            "category": "xss",
-            "rule": "XSS",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "xxe/safe_constant_xml.py": [],
-        "sql_injection/safe_constant_query.py": [],
-        "deserialization/safe_pickle_dumps_only.py": [
-          {
-            "category": "deserialization",
-            "rule": "B403",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "sql_injection/vuln_concat_input.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 8,
-            "high": true
-          },
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 7,
-            "high": false
-          }
-        ],
-        "command_injection/holdout_vuln_kwargs_flow.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": null,
-            "rule": "B108",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/holdout_vuln_slack_token.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "sql_injection/vuln_delete_argv.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 6,
-            "high": true
-          }
-        ],
         "hardcoded_secret/vuln_bearer_header.py": [
           {
             "category": "hardcoded_secret",
@@ -6509,183 +6168,7 @@
             "high": true
           }
         ],
-        "xss/vuln_markup_flask.py": [
-          {
-            "category": "xss",
-            "rule": "XSS",
-            "line": 10,
-            "high": true
-          },
-          {
-            "category": "xss",
-            "rule": "B704",
-            "line": 10,
-            "high": true
-          }
-        ],
-        "deserialization/holdout_vuln_django_pickle_cookie.py": [
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
-            "line": 8,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "B403",
-            "line": 3,
-            "high": false
-          },
-          {
-            "category": "deserialization",
-            "rule": "B301",
-            "line": 8,
-            "high": true
-          }
-        ],
-        "command_injection/holdout_vuln_join_args_shell.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B602",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "code_injection/vuln_exec_input.py": [
-          {
-            "category": "code_injection",
-            "rule": "ExecTainted",
-            "line": 3,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B102",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/holdout_vuln_default_arg.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "B107",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "template_injection/safe_template_with_context.py": [],
-        "hardcoded_secret/holdout_vuln_private_key_pem.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          }
-        ],
-        "path_traversal/safe_allowlist.py": [],
-        "path_traversal/holdout_vuln_pathlib_div.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "deserialization/safe_yaml_safe_load.py": [],
-        "path_traversal/holdout_safe_is_relative_to.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 8,
-            "high": true
-          }
-        ],
-        "sql_injection/vuln_fstring.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/vuln_aws_secret.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "xss/vuln_fstring_html_flask.py": [
-          {
-            "category": "xss",
-            "rule": "XSS",
-            "line": 10,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/safe_config_lookup.py": [],
-        "deserialization/vuln_yaml_unsafe_loader.py": [
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "B506",
-            "line": 4,
-            "high": true
-          }
-        ],
-        "code_injection/vuln_eval_argv.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 4,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/safe_getpass.py": [],
-        "path_traversal/vuln_fstring.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 3,
-            "high": true
-          }
-        ],
+        "path_traversal/safe_pathlib_constant.py": [],
         "command_injection/vuln_os_system_concat.py": [
           {
             "category": "command_injection",
@@ -6700,37 +6183,8 @@
             "high": true
           }
         ],
-        "hardcoded_secret/holdout_vuln_class_attr.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 3,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 3,
-            "high": false
-          }
-        ],
-        "code_injection/safe_json.py": [],
-        "path_traversal/holdout_safe_tempfile.py": [],
-        "xss/safe_escaped_html.py": [],
-        "code_injection/holdout_vuln_eval_stdin.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 5,
-            "high": true
-          }
-        ],
+        "sql_injection/safe_constant_query.py": [],
+        "path_traversal/safe_basename.py": [],
         "xxe/vuln_lxml_fromstring_flask.py": [
           {
             "category": "xxe",
@@ -6739,27 +6193,31 @@
             "high": true
           }
         ],
-        "command_injection/safe_subprocess_constant.py": [
+        "path_traversal/holdout_vuln_send_from_dir_flask.py": [
           {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B607",
-            "line": 4,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B603",
-            "line": 4,
-            "high": false
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 9,
+            "high": true
           }
         ],
-        "sql_injection/holdout_safe_orm_filter.py": [],
+        "path_traversal/holdout_safe_tempfile.py": [],
+        "path_traversal/safe_own_file.py": [],
+        "path_traversal/safe_constant.py": [],
+        "code_injection/vuln_eval_input.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 3,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 3,
+            "high": true
+          }
+        ],
         "deserialization/holdout_safe_yaml_safeloader_kw.py": [
           {
             "category": "path_traversal",
@@ -6768,7 +6226,22 @@
             "high": true
           }
         ],
-        "path_traversal/vuln_open_input.py": [
+        "code_injection/safe_dispatch_table.py": [],
+        "deserialization/vuln_yaml_unsafe_loader.py": [
+          {
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B506",
+            "line": 4,
+            "high": true
+          }
+        ],
+        "path_traversal/vuln_write_mode.py": [
           {
             "category": "path_traversal",
             "rule": "PathTraversal",
@@ -6776,83 +6249,45 @@
             "high": true
           }
         ],
-        "code_injection/safe_dispatch_table.py": [],
-        "xss/safe_plain_text_response.py": [],
-        "xxe/vuln_lxml_parse_upload.py": [
+        "deserialization/vuln_jsonpickle_decode.py": [
           {
-            "category": "xxe",
-            "rule": "XXE",
-            "line": 10,
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B301",
+            "line": 4,
             "high": true
           }
         ],
-        "command_injection/safe_allowlist.py": [
+        "deserialization/safe_pickle_roundtrip_local.py": [
           {
-            "category": "command_injection",
-            "rule": "B404",
+            "category": "deserialization",
+            "rule": "B403",
             "line": 2,
             "high": false
           },
           {
-            "category": "command_injection",
-            "rule": "B607",
-            "line": 7,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B603",
-            "line": 7,
-            "high": false
-          }
-        ],
-        "hardcoded_secret/holdout_safe_env_with_default.py": [],
-        "xss/vuln_django_mark_safe.py": [
-          {
-            "category": "xss",
-            "rule": "XSS",
-            "line": 7,
-            "high": true
-          },
-          {
-            "category": "xss",
-            "rule": "B703",
-            "line": 7,
-            "high": true
-          },
-          {
-            "category": "xss",
-            "rule": "B308",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "command_injection/safe_subprocess_list.py": [
-          {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B607",
+            "category": "deserialization",
+            "rule": "B301",
             "line": 5,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B603",
-            "line": 5,
-            "high": false
+            "high": true
           }
         ],
-        "ssrf/safe_internal_param.py": [],
-        "path_traversal/vuln_flask_download.py": [
+        "code_injection/holdout_vuln_compile_then_exec.py": [
           {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 12,
+            "category": "code_injection",
+            "rule": "ExecTainted",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B102",
+            "line": 4,
             "high": true
           }
         ],
@@ -6876,34 +6311,145 @@
             "high": true
           }
         ],
-        "sql_injection/vuln_flask_concat.py": [
+        "ssrf/safe_constant_url.py": [],
+        "hardcoded_secret/safe_config_lookup.py": [],
+        "command_injection/holdout_vuln_kwargs_flow.py": [
           {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 13,
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 6,
             "high": true
           },
           {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 13,
+            "category": null,
+            "rule": "B108",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 6,
             "high": true
           }
         ],
-        "sql_injection/holdout_vuln_django_raw.py": [
+        "path_traversal/vuln_os_path_join.py": [
           {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 7,
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 6,
             "high": true
+          }
+        ],
+        "path_traversal/holdout_safe_is_relative_to.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 8,
+            "high": true
+          }
+        ],
+        "deserialization/safe_literal_eval.py": [],
+        "command_injection/safe_subprocess_list.py": [
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
           },
           {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 7,
+            "category": "command_injection",
+            "rule": "B607",
+            "line": 5,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B603",
+            "line": 5,
             "high": false
           }
         ],
+        "hardcoded_secret/holdout_safe_token_type.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
+          },
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 3,
+            "high": false
+          }
+        ],
+        "code_injection/vuln_eval_via_function.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "deserialization/holdout_safe_json_socket.py": [],
+        "template_injection/vuln_jinja2_template_input.py": [
+          {
+            "category": "template_injection",
+            "rule": "TemplateInjection",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "path_traversal/vuln_fstring.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "command_injection/holdout_vuln_django_check_output.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B602",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/holdout_vuln_default_arg.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "B107",
+            "line": 2,
+            "high": false
+          }
+        ],
+        "code_injection/safe_literal_eval.py": [],
         "deserialization/vuln_marshal_input.py": [
           {
             "category": "deserialization",
@@ -6918,73 +6464,87 @@
             "high": true
           }
         ],
-        "command_injection/holdout_vuln_class_attribute.py": [
+        "command_injection/vuln_subprocess_shell_true.py": [
           {
             "category": "command_injection",
-            "rule": "OSCommand",
-            "line": 10,
+            "rule": "CommandInjection",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
             "high": false
           },
           {
             "category": "command_injection",
-            "rule": "B605",
-            "line": 10,
-            "high": true
-          }
-        ],
-        "template_injection/safe_constant_template.py": [],
-        "hardcoded_secret/vuln_password_var.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "HardcodedSecret",
-            "line": 2,
-            "high": true
-          },
-          {
-            "category": "hardcoded_secret",
-            "rule": "B105",
-            "line": 2,
-            "high": false
-          }
-        ],
-        "path_traversal/vuln_argv.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 4,
-            "high": true
-          }
-        ],
-        "sql_injection/safe_constant_concat.py": [
-          {
-            "category": "sql_injection",
-            "rule": "B608",
+            "rule": "B602",
             "line": 5,
             "high": true
           }
         ],
-        "path_traversal/vuln_os_path_join.py": [
+        "sql_injection/vuln_flask_concat.py": [
           {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "code_injection/vuln_eval_input.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 3,
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 13,
             "high": true
           },
           {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 3,
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 13,
             "high": true
           }
         ],
+        "deserialization/vuln_pickle_input.py": [
+          {
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B403",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "deserialization",
+            "rule": "B301",
+            "line": 4,
+            "high": true
+          }
+        ],
+        "xss/safe_plain_text_response.py": [],
+        "hardcoded_secret/safe_env_var.py": [],
+        "hardcoded_secret/safe_getpass.py": [],
+        "sql_injection/safe_parameterized.py": [],
+        "command_injection/holdout_safe_env_default.py": [
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B607",
+            "line": 4,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B603",
+            "line": 4,
+            "high": false
+          }
+        ],
+        "deserialization/safe_json.py": [],
+        "deserialization/safe_yaml_safe_load.py": [],
+        "template_injection/safe_constant_template.py": [],
         "command_injection/safe_shlex_quote.py": [
           {
             "category": "command_injection",
@@ -6999,138 +6559,62 @@
             "high": true
           }
         ],
-        "deserialization/holdout_vuln_yaml_load_file_default.py": [
+        "xxe/vuln_lxml_parse_upload.py": [
           {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
-            "line": 7,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "B506",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "sql_injection/safe_parameterized.py": [],
-        "command_injection/safe_which.py": [],
-        "deserialization/holdout_safe_json_socket.py": [],
-        "sql_injection/vuln_str_format.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "path_traversal/vuln_via_function.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "sql_injection/holdout_vuln_helper_builds_query.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
+            "category": "xxe",
+            "rule": "XXE",
             "line": 10,
             "high": true
+          }
+        ],
+        "open_redirect/vuln_django_redirect.py": [
+          {
+            "category": "open_redirect",
+            "rule": "OpenRedirect",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "code_injection/holdout_vuln_eval_stdin.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_percent_format.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 6,
+            "high": true
           },
           {
             "category": "sql_injection",
             "rule": "B608",
             "line": 6,
-            "high": false
-          }
-        ],
-        "command_injection/vuln_os_system_input.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 4,
             "high": true
           }
         ],
-        "path_traversal/safe_pathlib_constant.py": [],
-        "code_injection/safe_literal_eval.py": [],
-        "code_injection/holdout_safe_getattr_allowlist.py": [],
-        "hardcoded_secret/vuln_mongo_uri.py": [
-          {
-            "category": "hardcoded_secret",
-            "rule": "MongoURI",
-            "line": 2,
-            "high": true
-          }
-        ],
-        "command_injection/vuln_os_popen.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B605",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "path_traversal/safe_own_file.py": [],
-        "ssrf/safe_allowlisted_host.py": [],
-        "sql_injection/vuln_propagated.py": [
+        "sql_injection/holdout_vuln_pandas_read_sql.py": [
           {
             "category": "sql_injection",
             "rule": "SQLInjection",
-            "line": 7,
+            "line": 8,
             "high": true
           },
           {
             "category": "sql_injection",
             "rule": "B608",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "deserialization/vuln_pickle_flask.py": [
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
-            "line": 11,
-            "high": true
-          },
-          {
-            "category": "deserialization",
-            "rule": "B403",
-            "line": 2,
+            "line": 8,
             "high": false
-          },
-          {
-            "category": "deserialization",
-            "rule": "B301",
-            "line": 11,
-            "high": true
           }
         ],
         "command_injection/vuln_subprocess_call_argv.py": [
@@ -7150,6 +6634,303 @@
             "category": "command_injection",
             "rule": "B602",
             "line": 5,
+            "high": true
+          }
+        ],
+        "command_injection/holdout_vuln_join_args_shell.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B602",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/safe_prompt_message.py": [],
+        "sql_injection/holdout_safe_orm_filter.py": [],
+        "ssrf/vuln_urlopen_input.py": [
+          {
+            "category": "ssrf",
+            "rule": "SSRF",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "ssrf",
+            "rule": "B310",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "path_traversal/vuln_flask_download.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 12,
+            "high": true
+          }
+        ],
+        "code_injection/safe_eval_constant.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalUsage",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 2,
+            "high": true
+          }
+        ],
+        "ssrf/vuln_httpx_post_django.py": [
+          {
+            "category": "ssrf",
+            "rule": "SSRF",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "path_traversal/safe_realpath_check.py": [],
+        "template_injection/vuln_render_template_string.py": [
+          {
+            "category": "template_injection",
+            "rule": "TemplateInjection",
+            "line": 10,
+            "high": true
+          },
+          {
+            "category": "xss",
+            "rule": "XSS",
+            "line": 10,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/vuln_github_token.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
+          },
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 2,
+            "high": false
+          }
+        ],
+        "path_traversal/holdout_vuln_shutil_copy_dest.py": [],
+        "sql_injection/safe_int_cast.py": [
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/safe_field_name.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 2,
+            "high": false
+          }
+        ],
+        "ssrf/safe_allowlisted_host.py": [],
+        "sql_injection/holdout_safe_placeholders_list.py": [
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "command_injection/vuln_popen_fstring_shell.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B602",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_propagated.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "xss/vuln_markup_flask.py": [
+          {
+            "category": "xss",
+            "rule": "XSS",
+            "line": 10,
+            "high": true
+          },
+          {
+            "category": "xss",
+            "rule": "B704",
+            "line": 10,
+            "high": true
+          }
+        ],
+        "sql_injection/safe_table_allowlist.py": [
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 9,
+            "high": true
+          }
+        ],
+        "xss/vuln_django_mark_safe.py": [
+          {
+            "category": "xss",
+            "rule": "XSS",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "xss",
+            "rule": "B703",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "xss",
+            "rule": "B308",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/holdout_vuln_slack_token.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "command_injection/vuln_os_system_input.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 4,
+            "high": true
+          }
+        ],
+        "code_injection/vuln_exec_input.py": [
+          {
+            "category": "code_injection",
+            "rule": "ExecTainted",
+            "line": 3,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B102",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "code_injection/vuln_eval_flask.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 10,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 10,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_delete_argv.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "deserialization/holdout_vuln_django_pickle_cookie.py": [
+          {
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 8,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B403",
+            "line": 3,
+            "high": false
+          },
+          {
+            "category": "deserialization",
+            "rule": "B301",
+            "line": 8,
+            "high": true
+          }
+        ],
+        "open_redirect/vuln_flask_next.py": [
+          {
+            "category": "open_redirect",
+            "rule": "OpenRedirect",
+            "line": 9,
+            "high": true
+          }
+        ],
+        "ssrf/vuln_requests_flask.py": [
+          {
+            "category": "ssrf",
+            "rule": "SSRF",
+            "line": 11,
             "high": true
           }
         ],
@@ -7179,65 +6960,6 @@
             "high": true
           }
         ],
-        "sql_injection/safe_int_cast.py": [
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "deserialization/safe_json.py": [],
-        "path_traversal/vuln_open_concat.py": [
-          {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "open_redirect/vuln_django_redirect.py": [
-          {
-            "category": "open_redirect",
-            "rule": "OpenRedirect",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "command_injection/vuln_subprocess_shell_true.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 5,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B602",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "deserialization/safe_pickle_roundtrip_local.py": [
-          {
-            "category": "deserialization",
-            "rule": "B403",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "deserialization",
-            "rule": "B301",
-            "line": 5,
-            "high": true
-          }
-        ],
         "code_injection/safe_exec_constant.py": [
           {
             "category": "code_injection",
@@ -7250,6 +6972,54 @@
             "rule": "B102",
             "line": 2,
             "high": true
+          }
+        ],
+        "deserialization/holdout_vuln_yaml_load_file_default.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B506",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "sql_injection/holdout_vuln_django_raw.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 7,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 7,
+            "high": false
+          }
+        ],
+        "hardcoded_secret/holdout_vuln_class_attr.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 3,
+            "high": true
+          },
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 3,
+            "high": false
           }
         ],
         "deserialization/vuln_pickle_load_argv.py": [
@@ -7278,21 +7048,7 @@
             "high": true
           }
         ],
-        "code_injection/vuln_eval_fstring.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 3,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "hardcoded_secret/holdout_safe_token_type.py": [
+        "hardcoded_secret/vuln_aws_secret.py": [
           {
             "category": "hardcoded_secret",
             "rule": "HardcodedSecret",
@@ -7304,71 +7060,281 @@
             "rule": "B105",
             "line": 2,
             "high": false
+          }
+        ],
+        "path_traversal/safe_allowlist.py": [],
+        "path_traversal/vuln_open_input.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "ssrf/vuln_requests_route_param.py": [
+          {
+            "category": "ssrf",
+            "rule": "SSRF",
+            "line": 10,
+            "high": true
+          },
+          {
+            "category": null,
+            "rule": "B113",
+            "line": 10,
+            "high": false
+          }
+        ],
+        "template_injection/vuln_env_from_string.py": [
+          {
+            "category": "template_injection",
+            "rule": "TemplateInjection",
+            "line": 11,
+            "high": true
+          },
+          {
+            "category": "xss",
+            "rule": "B701",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "hardcoded_secret/vuln_mongo_uri.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "MongoURI",
+            "line": 2,
+            "high": true
+          }
+        ],
+        "code_injection/safe_int_cast.py": [],
+        "sql_injection/holdout_vuln_helper_builds_query.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 10,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 6,
+            "high": false
+          }
+        ],
+        "ssrf/safe_internal_param.py": [],
+        "open_redirect/safe_relative_only.py": [],
+        "xxe/safe_constant_xml.py": [],
+        "code_injection/vuln_eval_argv.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 4,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 4,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_concat_input.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 8,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 7,
+            "high": false
+          }
+        ],
+        "hardcoded_secret/vuln_password_var.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
           },
           {
             "category": "hardcoded_secret",
             "rule": "B105",
-            "line": 3,
+            "line": 2,
             "high": false
           }
         ],
-        "code_injection/vuln_eval_flask.py": [
+        "path_traversal/vuln_argv.py": [
           {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 10,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 10,
-            "high": true
-          }
-        ],
-        "sql_injection/holdout_vuln_pandas_read_sql.py": [
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 8,
-            "high": false
-          }
-        ],
-        "code_injection/vuln_eval_via_function.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalTainted",
-            "line": 7,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "code_injection/holdout_vuln_compile_then_exec.py": [
-          {
-            "category": "code_injection",
-            "rule": "ExecTainted",
-            "line": 4,
-            "high": true
-          },
-          {
-            "category": "code_injection",
-            "rule": "B102",
+            "category": "path_traversal",
+            "rule": "PathTraversal",
             "line": 4,
             "high": true
           }
         ],
-        "command_injection/vuln_popen_fstring_shell.py": [
+        "command_injection/vuln_os_popen.py": [
           {
             "category": "command_injection",
             "rule": "CommandInjection",
             "line": 5,
             "high": true
           },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "path_traversal/vuln_via_function.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "command_injection/vuln_os_system_flask.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 12,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 12,
+            "high": true
+          }
+        ],
+        "xss/vuln_fstring_html_flask.py": [
+          {
+            "category": "xss",
+            "rule": "XSS",
+            "line": 10,
+            "high": true
+          }
+        ],
+        "command_injection/safe_allowlist.py": [
+          {
+            "category": "command_injection",
+            "rule": "B404",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B607",
+            "line": 7,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B603",
+            "line": 7,
+            "high": false
+          }
+        ],
+        "path_traversal/vuln_open_concat.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "sql_injection/safe_named_params.py": [],
+        "command_injection/holdout_vuln_class_attribute.py": [
+          {
+            "category": "command_injection",
+            "rule": "OSCommand",
+            "line": 10,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 10,
+            "high": true
+          }
+        ],
+        "command_injection/vuln_os_system_via_function.py": [
+          {
+            "category": "command_injection",
+            "rule": "CommandInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_str_format.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "deserialization/vuln_pickle_flask.py": [
+          {
+            "category": "deserialization",
+            "rule": "UnsafeDeserialization",
+            "line": 11,
+            "high": true
+          },
+          {
+            "category": "deserialization",
+            "rule": "B403",
+            "line": 2,
+            "high": false
+          },
+          {
+            "category": "deserialization",
+            "rule": "B301",
+            "line": 11,
+            "high": true
+          }
+        ],
+        "code_injection/holdout_safe_regex_guard.py": [],
+        "template_injection/safe_template_with_context.py": [],
+        "path_traversal/holdout_vuln_pathlib_div.py": [
+          {
+            "category": "path_traversal",
+            "rule": "PathTraversal",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "deserialization/safe_pickle_dumps_only.py": [
+          {
+            "category": "deserialization",
+            "rule": "B403",
+            "line": 2,
+            "high": false
+          }
+        ],
+        "command_injection/holdout_safe_int_guard.py": [
           {
             "category": "command_injection",
             "rule": "B404",
@@ -7378,63 +7344,24 @@
           {
             "category": "command_injection",
             "rule": "B602",
-            "line": 5,
+            "line": 8,
             "high": true
           }
         ],
-        "path_traversal/vuln_write_mode.py": [
+        "hardcoded_secret/vuln_db_password_kwarg.py": [
           {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 3,
-            "high": true
-          }
-        ],
-        "sql_injection/safe_table_allowlist.py": [
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 9,
-            "high": true
-          }
-        ],
-        "deserialization/vuln_jsonpickle_decode.py": [
-          {
-            "category": "deserialization",
-            "rule": "UnsafeDeserialization",
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
             "line": 4,
             "high": true
           },
           {
-            "category": "deserialization",
-            "rule": "B301",
+            "category": "hardcoded_secret",
+            "rule": "B106",
             "line": 4,
-            "high": true
-          }
-        ],
-        "template_injection/vuln_jinja2_template_input.py": [
-          {
-            "category": "template_injection",
-            "rule": "TemplateInjection",
-            "line": 5,
-            "high": true
-          }
-        ],
-        "code_injection/holdout_vuln_method_exec.py": [
-          {
-            "category": "code_injection",
-            "rule": "ExecUsage",
-            "line": 7,
             "high": false
-          },
-          {
-            "category": "code_injection",
-            "rule": "B102",
-            "line": 7,
-            "high": true
           }
         ],
-        "open_redirect/safe_url_for.py": [],
         "sql_injection/vuln_update_concat.py": [
           {
             "category": "sql_injection",
@@ -7449,11 +7376,17 @@
             "high": true
           }
         ],
-        "path_traversal/holdout_vuln_send_from_dir_flask.py": [
+        "code_injection/vuln_eval_propagated.py": [
           {
-            "category": "path_traversal",
-            "rule": "PathTraversal",
-            "line": 9,
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 5,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 5,
             "high": true
           }
         ],
@@ -7477,8 +7410,69 @@
             "high": true
           }
         ],
-        "code_injection/holdout_safe_regex_guard.py": [],
-        "command_injection/holdout_safe_env_default.py": [
+        "code_injection/vuln_exec_concat.py": [
+          {
+            "category": "code_injection",
+            "rule": "ExecTainted",
+            "line": 3,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B102",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "code_injection/safe_json.py": [],
+        "hardcoded_secret/vuln_password_in_dict.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
+          },
+          {
+            "category": "hardcoded_secret",
+            "rule": "B105",
+            "line": 2,
+            "high": false
+          }
+        ],
+        "xss/vuln_django_httpresponse_concat.py": [
+          {
+            "category": "xss",
+            "rule": "XSS",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "open_redirect/safe_url_for.py": [],
+        "hardcoded_secret/holdout_vuln_private_key_pem.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
+          }
+        ],
+        "path_traversal/holdout_vuln_tarfile_extractall.py": [
+          {
+            "category": "path_traversal",
+            "rule": "TarSlip",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "path_traversal",
+            "rule": "B202",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "command_injection/safe_which.py": [],
+        "code_injection/holdout_safe_getattr_allowlist.py": [],
+        "command_injection/safe_subprocess_constant.py": [
           {
             "category": "command_injection",
             "rule": "B404",
@@ -7498,7 +7492,85 @@
             "high": false
           }
         ],
-        "path_traversal/holdout_vuln_shutil_copy_dest.py": [],
+        "sql_injection/safe_constant_concat.py": [
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 5,
+            "high": true
+          }
+        ],
+        "code_injection/holdout_vuln_method_exec.py": [
+          {
+            "category": "code_injection",
+            "rule": "ExecUsage",
+            "line": 7,
+            "high": false
+          },
+          {
+            "category": "code_injection",
+            "rule": "B102",
+            "line": 7,
+            "high": true
+          }
+        ],
+        "xss/safe_escaped_html.py": [],
+        "hardcoded_secret/vuln_api_key_const.py": [
+          {
+            "category": "hardcoded_secret",
+            "rule": "HardcodedSecret",
+            "line": 2,
+            "high": true
+          }
+        ],
+        "code_injection/vuln_eval_fstring.py": [
+          {
+            "category": "code_injection",
+            "rule": "EvalTainted",
+            "line": 3,
+            "high": true
+          },
+          {
+            "category": "code_injection",
+            "rule": "B307",
+            "line": 3,
+            "high": true
+          }
+        ],
+        "sql_injection/vuln_fstring.py": [
+          {
+            "category": "sql_injection",
+            "rule": "SQLInjection",
+            "line": 6,
+            "high": true
+          },
+          {
+            "category": "sql_injection",
+            "rule": "B608",
+            "line": 6,
+            "high": true
+          }
+        ],
+        "command_injection/safe_os_system_constant.py": [
+          {
+            "category": "command_injection",
+            "rule": "OSCommand",
+            "line": 4,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B605",
+            "line": 4,
+            "high": false
+          },
+          {
+            "category": "command_injection",
+            "rule": "B607",
+            "line": 4,
+            "high": false
+          }
+        ],
         "code_injection/holdout_vuln_django_eval.py": [
           {
             "category": "code_injection",
@@ -7513,54 +7585,7 @@
             "high": true
           }
         ],
-        "sql_injection/vuln_percent_format.py": [
-          {
-            "category": "sql_injection",
-            "rule": "SQLInjection",
-            "line": 6,
-            "high": true
-          },
-          {
-            "category": "sql_injection",
-            "rule": "B608",
-            "line": 6,
-            "high": true
-          }
-        ],
-        "command_injection/holdout_vuln_django_check_output.py": [
-          {
-            "category": "command_injection",
-            "rule": "CommandInjection",
-            "line": 7,
-            "high": true
-          },
-          {
-            "category": "command_injection",
-            "rule": "B404",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "command_injection",
-            "rule": "B602",
-            "line": 7,
-            "high": true
-          }
-        ],
-        "code_injection/safe_eval_constant.py": [
-          {
-            "category": "code_injection",
-            "rule": "EvalUsage",
-            "line": 2,
-            "high": false
-          },
-          {
-            "category": "code_injection",
-            "rule": "B307",
-            "line": 2,
-            "high": true
-          }
-        ]
+        "hardcoded_secret/holdout_safe_env_with_default.py": []
       }
     }
   }

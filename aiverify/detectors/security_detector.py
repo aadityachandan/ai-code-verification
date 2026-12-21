@@ -91,6 +91,18 @@ SUBPROCESS_FUNCS = {"run", "call", "check_call", "check_output", "Popen"}
 SHELL_FUNCS = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput",
                "commands.getoutput"}
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "mogrify"}
+SQL_FUNCS = {"pd.read_sql", "pd.read_sql_query", "pandas.read_sql", "pandas.read_sql_query",
+             "read_sql", "read_sql_query", "RawSQL", "django.db.models.expressions.RawSQL",
+             "sqlalchemy.text", "text"}
+# Text that reads as an SQL statement (keywords upper case, or the text starts with one).
+SQL_SHAPE_RE = re.compile(
+    r"(^\s*(select|insert|update|delete|replace|merge|with)\b.*\b(from|into|set|where|values)\b)"
+    r"|\b(SELECT\b.*\bFROM\b|INSERT\s+INTO\b|UPDATE\b.*\bSET\b|DELETE\s+FROM\b|WHERE\b.*[=<>]|"
+    r"ORDER\s+BY\b|GROUP\s+BY\b|\bIN\s*\()", re.IGNORECASE | re.DOTALL)
+SQL_UPPER_RE = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE|WHERE|FROM|VALUES|ORDER BY)\b")
+# argv[0] values that run their -c argument through a shell
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "/bin/sh", "/bin/bash", "/usr/bin/bash",
+          "/usr/bin/env", "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh"}
 DESERIALIZERS = {
     "pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pickle.loads",
     "dill.loads", "dill.load", "marshal.loads", "marshal.load", "jsonpickle.decode",
@@ -203,6 +215,11 @@ class SecurityDetector:
         self.project = project      # set when analysing a whole project (cross-file taint)
         self.module = module        # dotted module name of this file inside the project
         self.module_env: dict[str, int] = {}
+        # SQL text built from unverified data: id(node) -> (node, value); reported at the
+        # end unless the text reaches a known SQL sink (which reports it there instead)
+        self._sql_builds: dict[int, tuple] = {}
+        self._sql_consumed: set[int] = set()
+        self._sql_names: dict[str, int] = {}
         self.issues: list[dict] = []
         self.flow_edges: list[dict] = []
         self._seen_issues: set = set()
@@ -250,6 +267,7 @@ class SecurityDetector:
                     self._prov.setdefault(p, set()).add(f"URL parameter '{p}'")
             self._call_function(fn, taint, module_env)
 
+        self._report_sql_builds()
         self._drop_shadowed_risks()
         self.issues.sort(key=lambda i: (i["line"], i["type"]))
 
@@ -341,7 +359,7 @@ class SecurityDetector:
         })
 
     def _sink(self, node, value, confirmed, risk, what, always_risky=False, label=None,
-              report_unknown=True):
+              report_unknown=True, risk_severity="HIGH", risk_message=None):
         """Report a sink according to the lattice value of its dangerous argument.
         report_unknown=False: only attacker-controlled values are reported (for sinks
         such as HTTP clients where an unverified argument is the normal case)."""
@@ -353,11 +371,94 @@ class SecurityDetector:
                             taint="tainted", sources=sorted(self._expr_sources(node)), sink=sink)
             self._edge_to_sink(node, label or what)
         elif value == UNKNOWN:
-            self._add_issue(risk, node, f"{what} with input of unverified origin", "HIGH",
-                            taint="unknown", sources=[], sink=sink)
+            self._add_issue(risk, node, risk_message or f"{what} with input of unverified origin",
+                            risk_severity, taint="unknown", sources=[], sink=sink)
         elif always_risky:
             self._add_issue(risk, node, f"Use of {what} is dangerous; prefer a safer API", "HIGH",
                             taint="clean", sources=[], sink=sink)
+
+    @staticmethod
+    def _shell_script(argv):
+        """The script element of ["bash", "-c", script, ...], else None."""
+        elts = argv.elts
+        exe = elts[0].value if isinstance(elts[0], ast.Constant) else None
+        if not isinstance(exe, str) or exe.split("/")[-1] not in {s.split("/")[-1] for s in SHELLS}:
+            return None
+        for i, e in enumerate(elts[1:-1], start=1):
+            if isinstance(e, ast.Constant) and e.value in ("-c", "/c", "/C", "-Command", "-lc"):
+                return elts[i + 1]
+        return None
+
+    # --------------------------------------------------- SQL text building --
+    @staticmethod
+    def _const_fragments(node) -> list[str]:
+        """The literal pieces of an interpolated SQL string, longest-first, for matching the
+        executed query back to where it was built."""
+        parts = []
+        for c in ast.walk(node):
+            if isinstance(c, ast.Constant) and isinstance(c.value, str):
+                parts += [p.strip() for p in re.split(r"['\"]", c.value) if len(p.strip()) >= 4]
+        return sorted(set(parts), key=len, reverse=True)
+
+    @staticmethod
+    def _const_text(node) -> str:
+        parts = [c for c in ast.walk(node) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+        parts.sort(key=lambda c: (c.lineno, c.col_offset))
+        return "".join(c.value for c in parts)
+
+    def _check_sql_build(self, node, value):
+        """Remember SQL text interpolated with non-constant data (f-string, +, %, format)."""
+        if value == CLEAN:
+            return
+        text = self._const_text(node)
+        if len(text) < 12 or not SQL_SHAPE_RE.search(text):
+            return
+        if not (SQL_UPPER_RE.search(text) or re.match(r"\s*(select|insert|update|delete)\b",
+                                                       text, re.IGNORECASE)):
+            return
+        prev = self._sql_builds.get(id(node))
+        self._sql_builds[id(node)] = (node, max(value, prev[1] if prev else CLEAN))
+        if value == TAINTED:
+            self._sql_prov = getattr(self, "_sql_prov", {})
+            self._sql_prov.setdefault(id(node), set()).update(self._expr_sources(node))
+
+    def _track_sql_name(self, target, value_node):
+        if isinstance(target, ast.Name):
+            ids = [id(n) for n in ast.walk(value_node) if id(n) in self._sql_builds]
+            if ids:
+                self._sql_names.setdefault(target.id, set()).update(ids)
+
+    def _consume_sql(self, q):
+        """SQL text that reaches a modelled sink is reported there, not at construction."""
+        for n in ast.walk(q):
+            if id(n) in self._sql_builds:
+                self._sql_consumed.add(id(n))
+            if isinstance(n, ast.Name) and n.id in self._sql_names:
+                self._sql_consumed |= self._sql_names[n.id]
+
+    def _report_sql_builds(self):
+        reported_lines = set()
+        builds = sorted(self._sql_builds.items(),
+                        key=lambda kv: (kv[1][0].lineno, -(getattr(kv[1][0], "end_col_offset", 0)
+                                                         - kv[1][0].col_offset)))
+        for key, (node, value) in builds:
+            if key in self._sql_consumed or node.lineno in reported_lines:
+                continue
+            # an enclosing build on the same line is the same statement
+            reported_lines.add(node.lineno)
+            if value == TAINTED:
+                self._add_issue("SQLInjection", node,
+                                "SQL statement built from attacker-controlled input "
+                                "(use bound parameters)", "CRITICAL", 2, taint="tainted",
+                                sources=sorted(getattr(self, "_sql_prov", {}).get(key, set())),
+                                sink=f"SQL text (line {node.lineno})",
+                                sql_fragments=self._const_fragments(node))
+            else:
+                self._add_issue("SQLInjectionRisk", node,
+                                "SQL statement built by string interpolation from data of "
+                                "unverified origin (use bound parameters)", "MEDIUM",
+                                taint="unknown", sources=[], sink=f"SQL text (line {node.lineno})",
+                                sql_fragments=self._const_fragments(node))
 
     def _drop_shadowed_risks(self):
         confirmed = {(CWE[i["type"]], i["line"]) for i in self.issues
@@ -427,6 +528,7 @@ class SecurityDetector:
             self._check_secret_assign(s.targets, s.value)
             for t in s.targets:
                 self._bind(t, v, env, s.value)
+                self._track_sql_name(t, s.value)
             return
 
         if isinstance(s, ast.AnnAssign):
@@ -439,6 +541,10 @@ class SecurityDetector:
         if isinstance(s, ast.AugAssign):
             v = max(self._eval(s.value, env), self._eval(s.target, env))
             self._bind(s.target, v, env, s.value)
+            if isinstance(s.target, ast.Name):
+                # sql += " WHERE name = '" + name + "'"
+                if isinstance(s.value, (ast.JoinedStr, ast.BinOp)):
+                    self._track_sql_name(s.target, s.value)
             return
 
         if isinstance(s, ast.If):
@@ -665,11 +771,16 @@ class SecurityDetector:
                 return CLEAN
             return UNKNOWN
         if isinstance(node, ast.JoinedStr):
-            return max([self._eval(v, env) for v in node.values] or [CLEAN])
+            v = max([self._eval(v, env) for v in node.values] or [CLEAN])
+            self._check_sql_build(node, v)
+            return v
         if isinstance(node, ast.FormattedValue):
             return self._eval(node.value, env)
         if isinstance(node, ast.BinOp):
-            return max(self._eval(node.left, env), self._eval(node.right, env))
+            v = max(self._eval(node.left, env), self._eval(node.right, env))
+            if isinstance(node.op, (ast.Add, ast.Mod)):
+                self._check_sql_build(node, v)
+            return v
         if isinstance(node, ast.BoolOp):
             return max(self._eval(v, env) for v in node.values)
         if isinstance(node, (ast.Compare, ast.UnaryOp)) and not (
@@ -739,6 +850,8 @@ class SecurityDetector:
         receiver = self._eval(node.func.value, env) if isinstance(node.func, ast.Attribute) else CLEAN
         self._current_env = env
 
+        if short == "format" and isinstance(node.func, ast.Attribute):
+            self._check_sql_build(node, max([*args, *kwargs.values()] or [CLEAN]))
         self._check_sinks(node, name, short, args, kwargs, env)
         self._check_secret_kwargs(node)
 
@@ -886,19 +999,34 @@ class SecurityDetector:
             if shell_on:
                 self._sink(node, first, "CommandInjection", "OSCommand", f"{name}(shell=True)")
             elif isinstance(cmd_node, (ast.List, ast.Tuple)) and cmd_node.elts:
-                # argument list: only the executable itself is dangerous
-                exe = self._eval(cmd_node.elts[0], env)
-                if exe == TAINTED:
-                    self._sink(node, exe, "CommandInjection", "OSCommand", f"{name}() executable")
-            elif cmd_node is not None and first == TAINTED:
-                self._sink(node, first, "CommandInjection", "OSCommand", f"{name}()")
+                script = self._shell_script(cmd_node)
+                if script is not None:
+                    # ["bash", "-c", f"..."]: the -c argument is a shell command line
+                    self._sink(node, self._eval(script, env), "CommandInjection", "OSCommand",
+                               f"{name}() shell -c script")
+                else:
+                    # argument list: only the executable itself is dangerous
+                    exe = self._eval(cmd_node.elts[0], env)
+                    if exe == TAINTED:
+                        self._sink(node, exe, "CommandInjection", "OSCommand",
+                                   f"{name}() executable")
+            elif cmd_node is not None and not isinstance(cmd_node, ast.Constant):
+                # A command line held in a variable or built by a call: report attacker
+                # data as injection, data of unknown origin as a medium-severity risk.
+                self._sink(node, first, "CommandInjection", "OSCommand", f"{name}()",
+                           risk_severity="MEDIUM",
+                           risk_message=f"{name}() runs a command line built from data of "
+                                        "unverified origin (argument/option injection)")
 
         elif isinstance(node.func, ast.Attribute) and short in SQL_METHODS and node.args:
             q = node.args[0]
+            self._consume_sql(q)
             if not isinstance(q, ast.Constant):
                 self._sink(node, first, "SQLInjection", "SQLInjectionRisk", f"SQL {short}()")
-        elif name in ("text", "sqlalchemy.text") and node.args and not isinstance(node.args[0], ast.Constant):
-            self._sink(node, first, "SQLInjection", "SQLInjectionRisk", "sqlalchemy text()")
+        elif (name in SQL_FUNCS or short in ("read_sql", "read_sql_query", "RawSQL")) \
+                and node.args and not isinstance(node.args[0], ast.Constant):
+            self._consume_sql(node.args[0])
+            self._sink(node, first, "SQLInjection", "SQLInjectionRisk", f"{name or short}()")
 
         elif name in PATH_SINKS or (short in ("open", "send_file") and name.startswith(("io.", "codecs.", "flask."))):
             if node.args and not isinstance(node.args[0], ast.Constant):

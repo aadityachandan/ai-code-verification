@@ -1,31 +1,31 @@
 {
   "ranking": {
     "holdout": {
-      "findings": 23,
-      "true_vulns": 19,
+      "findings": 25,
+      "true_vulns": 21,
       "rankers": {
         "severity + confidence (baseline)": {
-          "roc_auc": 0.6644736842105263,
-          "average_precision": 0.9175549498008249,
-          "precision_at_R": 0.7894736842105263
+          "roc_auc": 0.6964285714285714,
+          "average_precision": 0.9325708886980351,
+          "precision_at_R": 0.8095238095238095
         },
         "exploitability (Phase 5)": {
-          "roc_auc": 0.8026315789473685,
-          "average_precision": 0.9465097108437395,
-          "precision_at_R": 0.8421052631578947
+          "roc_auc": 0.7976190476190477,
+          "average_precision": 0.9484856330378222,
+          "precision_at_R": 0.8571428571428571
         }
       },
       "thresholds": [
         {
           "threshold": 4.0,
-          "recall_kept": 0.8947368421052632,
+          "recall_kept": 0.9047619047619048,
           "noise_removed": 0.0,
-          "precision": 0.8095238095238095,
-          "shown": 21
+          "precision": 0.8260869565217391,
+          "shown": 23
         },
         {
           "threshold": 7.0,
-          "recall_kept": 0.3157894736842105,
+          "recall_kept": 0.2857142857142857,
           "noise_removed": 1.0,
           "precision": 1.0,
           "shown": 6
@@ -65,31 +65,31 @@
       ]
     },
     "all": {
-      "findings": 91,
-      "true_vulns": 82,
+      "findings": 93,
+      "true_vulns": 84,
       "rankers": {
         "severity + confidence (baseline)": {
-          "roc_auc": 0.8109756097560976,
-          "average_precision": 0.9617284954217283,
-          "precision_at_R": 0.926829268292683
+          "roc_auc": 0.8128306878306878,
+          "average_precision": 0.9627962517250553,
+          "precision_at_R": 0.9285714285714286
         },
         "exploitability (Phase 5)": {
-          "roc_auc": 0.8191056910569106,
-          "average_precision": 0.9687358500868296,
-          "precision_at_R": 0.926829268292683
+          "roc_auc": 0.8181216931216931,
+          "average_precision": 0.9690585815239929,
+          "precision_at_R": 0.9285714285714286
         }
       },
       "thresholds": [
         {
           "threshold": 4.0,
-          "recall_kept": 0.975609756097561,
+          "recall_kept": 0.9761904761904762,
           "noise_removed": 0.3333333333333333,
-          "precision": 0.9302325581395349,
-          "shown": 86
+          "precision": 0.9318181818181818,
+          "shown": 88
         },
         {
           "threshold": 7.0,
-          "recall_kept": 0.2073170731707317,
+          "recall_kept": 0.20238095238095238,
           "noise_removed": 1.0,
           "precision": 1.0,
           "shown": 17
@@ -98,10 +98,10 @@
     }
   },
   "retrieval": {
-    "unique_queries": 24,
+    "unique_queries": 26,
     "BM25 + query expansion": {
-      "accuracy_at_1": 0.9583333333333334,
-      "mrr": 0.9791666666666666,
+      "accuracy_at_1": 0.9615384615384616,
+      "mrr": 0.9807692307692307,
       "misses": [
         {
           "query": "TarSlip tarfile extractall() without filter= can write outside the target directory (use filter='data')",
@@ -111,8 +111,8 @@
       ]
     },
     "BM25 only": {
-      "accuracy_at_1": 0.9583333333333334,
-      "mrr": 0.9791666666666666,
+      "accuracy_at_1": 0.9615384615384616,
+      "mrr": 0.9807692307692307,
       "misses": [
         {
           "query": "TarSlip tarfile extractall() without filter= can write outside the target directory (use filter='data')",
