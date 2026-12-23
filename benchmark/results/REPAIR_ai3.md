@@ -19,11 +19,13 @@ Cases: 22. Run time 2382s.
 
 ## Reading this result
 
-The raw count above is 16/22, but only **14/22** should be relied on. The two AI patches for
-`holdout_vuln_slack_token.py` and `holdout_vuln_private_key_pem.py` passed the behaviour check,
-which requires the variable to keep its original value, so the secret was very likely still
-present in a form the scanner does not flag. The patches themselves were not saved. The other
-hardcoded-secret case was fixed by a rule.
+The table comes from a single run made before the verifier checked that a hardcoded secret is
+really gone. In that run, the AI patches for `holdout_vuln_slack_token.py` and
+`holdout_vuln_private_key_pem.py` were accepted although the secret was very likely still in the
+code, so they do not count as AI fixes. With the check in place, the deterministic rules fix both
+cases and they are verified without the model (see `REPAIR_rules.md`).
 
-Of the 14, 11 were fixed by the rules and 3 by the model. This is a single run; model output varies.
-The fix rules were written with these cases in view.
+The total is therefore still 16/22, split as **14 by rules and 2 by Gemini**
+(`holdout_vuln_method_exec.py` and `holdout_vuln_yaml_load_file_default.py`). It combines this run
+with the later rules-only run; the full AI run has not been repeated. The fix rules were written
+with these cases in view.

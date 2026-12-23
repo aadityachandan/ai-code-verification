@@ -332,4 +332,4 @@ if run:
         if flow_edges:
             st.subheader("Taint Flow Graph")
             st.caption("Red: attacker-controlled sources · Indigo: variables · Amber: dangerous sinks")
-            components.html(flow_graph_html(flow_edges), height=620)
+            components.html(flow_graph_html(flow_edges, height="380px"), height=400)

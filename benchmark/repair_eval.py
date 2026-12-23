@@ -61,6 +61,7 @@ def run(cases, mode, attempts, limit=None):
             "security": stage(rep, "security"), "behaviour": stage(rep, "behaviour"),
             "exploit": stage(rep, "exploit"), "ai_error": res.get("ai_error"),
             "seconds": round(time.perf_counter() - t0, 1),
+            "patch": best["code"] if best else None,
         })
     return rows
 
