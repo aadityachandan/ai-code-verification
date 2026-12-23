@@ -18,6 +18,7 @@ import copy
 import inspect
 import io
 import json
+import os
 import sys
 
 # ---------------------------------------------------------------- stubs ----
@@ -57,7 +58,6 @@ def install_stubs():
     """Prepare the stubs. They are only switched on by sandboxed(), so Hypothesis
     itself (which may use subprocess, os.makedirs, open(..., "w") internally)
     always runs against the real functions."""
-    import os
     import shutil
     import socket
     import subprocess
@@ -335,12 +335,32 @@ def compare_module(original, patched, max_examples):
     return {"function": "<module>", "status": "equivalent", "examples": state["examples"]}
 
 
+def secret_in(value, secrets):
+    if isinstance(value, bytes):
+        value = value.decode("latin-1")
+    if isinstance(value, str):
+        return any(s in value if len(s) >= 8 else s == value for s in secrets)
+    if isinstance(value, dict):
+        return any(secret_in(v, secrets) for v in value.values())
+    if isinstance(value, (list, tuple, set)):
+        return any(secret_in(v, secrets) for v in value)
+    return False
+
+
 def main():
     req = json.loads(sys.stdin.read())
     install_stubs()
     max_examples = int(req.get("max_examples", 50))
     global STRICT_EXCEPTIONS
     STRICT_EXCEPTIONS = bool(req.get("strict_exceptions", False))
+
+    # Before the replacement variables are set: does the patch still produce the secret?
+    secrets = req.get("secrets") or []
+    leaked = False
+    if secrets:
+        kind, snap = run_module(compile(req["patched"], "<patched>", "exec"), [])
+        leaked = kind == "ok" and secret_in(snap, secrets)
+    os.environ.update(req.get("secret_env") or {})
 
     common = sorted(top_level_functions(req["original"]) & top_level_functions(req["patched"]))
     removed = sorted(top_level_functions(req["original"]) - top_level_functions(req["patched"]))
@@ -365,6 +385,7 @@ def main():
         "functions": results,
         "load_errors": {"original": err_o, "patched": err_p},
         "sink_calls": sorted(set(SINK_CALLS)),
+        "secret_leaked": leaked,
     }))
 
 

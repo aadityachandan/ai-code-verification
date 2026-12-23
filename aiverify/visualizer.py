@@ -18,7 +18,13 @@ def flow_graph_html(edges, height="600px"):
     """Return a self-contained HTML page for the flow graph (no files written)."""
     net = Network(height=height, width="100%", directed=True, bgcolor="#0b1020",
                   font_color="white", cdn_resources="remote")
-    net.barnes_hut(spring_length=140)
+    # Left-to-right layout: a taint path reads as source -> variables -> sink.
+    net.set_options("""{
+      "layout": {"hierarchical": {"enabled": true, "direction": "LR", "sortMethod": "directed",
+                                  "levelSeparation": 210, "nodeSpacing": 90}},
+      "physics": {"enabled": false},
+      "nodes": {"font": {"size": 20}, "margin": 10}
+    }""")
     seen = set()
     for e in edges:
         for n in (e["from"], e["to"]):

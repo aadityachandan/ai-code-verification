@@ -4,11 +4,13 @@ A candidate patch is only trusted if it passes three independent checks:
 
 1. Syntax      - the patched file parses.
 2. Security    - re-running the static analyser shows the targeted issues are
-                 gone and no new issue types were introduced.
+                 gone and no new issue types were introduced. For hardcoded
+                 secrets, the value must also be gone from the patched source.
 3. Behaviour   - differential property-based testing (Hypothesis) in a
                  sandboxed subprocess: every top-level function must return the
                  same value / raise the same exception type as the original on
-                 generated inputs.
+                 generated inputs. Environment variables that replace a secret
+                 are set to the old value for the comparison.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 from aiverify.analyzer.engine import detect_issues
+from aiverify.verifier.secret_check import (SECRET_TYPES, find_secrets, leaked_secrets,
+                                            replacement_env)
 
 HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sandbox_harness.py")
 
@@ -133,12 +137,19 @@ class PatchVerifier:
 
     # ------------------------------------------------------------ stage 3 --
     def check_behaviour(self, original: str, patched: str) -> StageResult:
+        secret_env = replacement_env(original, patched)
         payload = json.dumps({"original": original, "patched": patched,
+                              "secrets": [v for _, v in find_secrets(original)],
+                              "secret_env": secret_env,
                               "max_examples": self.max_examples,
                               "strict_exceptions": self.strict_exceptions})
         env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
         env["PYTHONHASHSEED"] = "0"
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        # The sandbox runs in a throwaway folder; without a fixed location Hypothesis
+        # rebuilds its Unicode tables on every run, which takes several seconds.
+        env["HYPOTHESIS_STORAGE_DIRECTORY"] = os.path.join(
+            os.path.expanduser("~"), ".cache", "aiverify", "hypothesis")
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 proc = subprocess.run(
@@ -161,8 +172,13 @@ class PatchVerifier:
         equivalent = [f for f in funcs if f["status"] == "equivalent"]
         details = {"functions": funcs, "diverged": diverged,
                    "load_errors": report.get("load_errors"),
-                   "sink_calls": report.get("sink_calls", [])}
+                   "sink_calls": report.get("sink_calls", []),
+                   "secret_env": sorted(secret_env)}
 
+        if report.get("secret_leaked"):
+            details["secret_leaked"] = True
+            return StageResult("behaviour", FAIL,
+                               "The hardcoded secret is still produced by the patched code", details)
         if diverged:
             names = ", ".join(f["function"] for f in diverged)
             return StageResult("behaviour", FAIL, f"Behaviour changed in: {names}", details)
@@ -178,7 +194,9 @@ class PatchVerifier:
                                "No testable top-level functions; behaviour not compared", details)
         examples = sum(f.get("examples", 0) for f in equivalent)
         return StageResult("behaviour", PASS,
-                           f"{len(equivalent)} function(s) equivalent on {examples} generated inputs",
+                           f"{len(equivalent)} function(s) equivalent on {examples} generated inputs"
+                           + (f" with {', '.join(sorted(secret_env))} set in the environment"
+                              if secret_env else ""),
                            details)
 
     # ------------------------------------------------------------ stage 4 --
@@ -218,12 +236,25 @@ class PatchVerifier:
             original_issues, patched, targets)
         stages.append(sec)
 
+        target_types = {i["type"] for i in (original_issues if targets is None else targets)}
+        checks_secret = bool(target_types & set(SECRET_TYPES))
+        if checks_secret:
+            leaked = leaked_secrets(find_secrets(original), patched)
+            if leaked:
+                names = ", ".join(sorted({n or "unnamed value" for n in leaked}))
+                resolved, remaining = self._unresolve_secrets(sec, resolved, remaining)
+                sec.status = FAIL
+                sec.message = ("Hardcoded secret is still in the patched code (for example as a "
+                               f"fallback or split string): {names}")
+
         if check_behaviour:
             stages.append(self.check_behaviour(original, patched))
         else:
             stages.append(StageResult("behaviour", SKIP, "Behaviour check disabled"))
 
         beh = stages[-1].status
+        if checks_secret and stages[-1].details.get("secret_leaked"):
+            resolved, remaining = self._unresolve_secrets(sec, resolved, remaining)
         exp = SKIP
         if check_exploit:
             stages.append(self.check_exploit(original, patched, targets or original_issues))
@@ -238,6 +269,14 @@ class PatchVerifier:
             status = REJECTED
 
         return VerificationReport(status, stages, resolved, remaining, new, patched_issues)
+
+    @staticmethod
+    def _unresolve_secrets(stage: StageResult, resolved: list[str], remaining: list[str]):
+        still = [t for t in resolved if t in SECRET_TYPES]
+        resolved = [t for t in resolved if t not in SECRET_TYPES]
+        remaining = remaining + still
+        stage.details.update(resolved=resolved, remaining=remaining)
+        return resolved, remaining
 
     # ------------------------------------------------- backwards compat ----
     def basic_validation(self, code):

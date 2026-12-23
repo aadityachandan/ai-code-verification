@@ -96,8 +96,7 @@ class RepairAgent:
         fixed = code
         for issue in issues:
             fixed = gen.apply_fix(fixed, issue)
-        return Patch(code=fixed, explanation="Deterministic AST rewrite rules "
-                     "(eval -> ast.literal_eval, os.system -> subprocess.run, x/0 guard)",
+        return Patch(code=fixed, explanation="Deterministic AST rewrite rules",
                      confidence=60, source="rules")
 
     def _verify(self, code: str, patch: Patch, issues: list[dict]) -> VerificationReport:

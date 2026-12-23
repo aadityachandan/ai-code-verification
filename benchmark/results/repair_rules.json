@@ -2,14 +2,14 @@
  "summary": {
   "cases": 85,
   "status": {
-   "REJECTED": 73,
-   "VERIFIED": 8,
-   "PARTIAL": 1,
-   "NOT_DETECTED": 3
+   "REJECTED": 22,
+   "VERIFIED": 55,
+   "PARTIAL": 6,
+   "NOT_DETECTED": 2
   },
-  "verified_rate": 0.09411764705882353,
-  "exploit_eliminated": 8,
-  "exploit_checked": 9,
+  "verified_rate": 0.6470588235294118,
+  "exploit_eliminated": 52,
+  "exploit_checked": 52,
   "by_category": {
    "code_injection": {
     "REJECTED": 4,
@@ -17,47 +17,51 @@
     "VERIFIED": 8
    },
    "command_injection": {
-    "PARTIAL": 1,
+    "REJECTED": 5,
     "total": 12,
-    "REJECTED": 11
+    "VERIFIED": 7
    },
    "deserialization": {
-    "REJECTED": 11,
-    "total": 11
+    "VERIFIED": 5,
+    "total": 11,
+    "PARTIAL": 6
    },
    "hardcoded_secret": {
-    "REJECTED": 11,
+    "VERIFIED": 8,
     "total": 12,
-    "NOT_DETECTED": 1
+    "NOT_DETECTED": 1,
+    "REJECTED": 3
    },
    "open_redirect": {
-    "REJECTED": 2,
+    "VERIFIED": 2,
     "total": 2
    },
    "path_traversal": {
-    "REJECTED": 11,
+    "VERIFIED": 8,
     "total": 12,
-    "NOT_DETECTED": 1
+    "NOT_DETECTED": 1,
+    "REJECTED": 3
    },
    "sql_injection": {
-    "REJECTED": 10,
+    "VERIFIED": 10,
     "total": 11,
-    "NOT_DETECTED": 1
+    "REJECTED": 1
    },
    "ssrf": {
     "REJECTED": 4,
     "total": 4
    },
    "template_injection": {
-    "REJECTED": 3,
-    "total": 3
+    "REJECTED": 2,
+    "total": 3,
+    "VERIFIED": 1
    },
    "xss": {
-    "REJECTED": 4,
+    "VERIFIED": 4,
     "total": 4
    },
    "xxe": {
-    "REJECTED": 2,
+    "VERIFIED": 2,
     "total": 2
    }
   }
@@ -73,7 +77,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "code_injection/holdout_vuln_django_eval.py",
@@ -85,7 +90,8 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.9
+   "seconds": 2.6,
+   "patch": "import ast\nfrom django.http import HttpResponse\n\ndef view(request):\n    formula = request.GET.get('f', '0')\n    return HttpResponse(str(ast.literal_eval(formula)))"
   },
   {
    "case": "code_injection/holdout_vuln_eval_stdin.py",
@@ -97,7 +103,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.1
+   "seconds": 10.2,
+   "patch": "import ast\nimport sys\nfor line in sys.stdin:\n    print(ast.literal_eval(line))"
   },
   {
    "case": "code_injection/holdout_vuln_method_exec.py",
@@ -109,7 +116,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "code_injection/vuln_eval_argv.py",
@@ -121,7 +129,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8
+   "seconds": 5.7,
+   "patch": "import ast\nimport sys\nprint(ast.literal_eval(sys.argv[1]))"
   },
   {
    "case": "code_injection/vuln_eval_flask.py",
@@ -133,7 +142,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.5
+   "seconds": 8.0,
+   "patch": "import ast\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/calc')\ndef calc():\n    expr = request.args.get('expr')\n    return str(ast.literal_eval(expr))"
   },
   {
    "case": "code_injection/vuln_eval_fstring.py",
@@ -145,7 +155,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7
+   "seconds": 5.4,
+   "patch": "import ast\nname = input()\nvalue = ast.literal_eval(f'compute_{name}()')"
   },
   {
    "case": "code_injection/vuln_eval_input.py",
@@ -157,7 +168,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7
+   "seconds": 5.3,
+   "patch": "import ast\nuser_expr = input('Expression: ')\nprint(ast.literal_eval(user_expr))"
   },
   {
    "case": "code_injection/vuln_eval_propagated.py",
@@ -169,7 +181,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9
+   "seconds": 5.1,
+   "patch": "import ast\na = input()\nb = a\nc = b\nresult = ast.literal_eval(c)"
   },
   {
    "case": "code_injection/vuln_eval_via_function.py",
@@ -181,7 +194,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.3
+   "seconds": 5.1,
+   "patch": "import ast\n\ndef read_expr():\n    data = input()\n    return data\nprint(ast.literal_eval(read_expr()))"
   },
   {
    "case": "code_injection/vuln_exec_concat.py",
@@ -193,7 +207,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "code_injection/vuln_exec_input.py",
@@ -205,22 +220,11 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "command_injection/holdout_vuln_class_attribute.py",
-   "category": "command_injection",
-   "status": "PARTIAL",
-   "attempts_used": 1,
-   "winning_source": "rules",
-   "security": "pass",
-   "behaviour": "pass",
-   "exploit": "fail",
-   "ai_error": null,
-   "seconds": 5.5
-  },
-  {
-   "case": "command_injection/holdout_vuln_django_check_output.py",
    "category": "command_injection",
    "status": "REJECTED",
    "attempts_used": 1,
@@ -229,7 +233,21 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
+  },
+  {
+   "case": "command_injection/holdout_vuln_django_check_output.py",
+   "category": "command_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 7.7,
+   "patch": "import subprocess\n\ndef ping(request):\n    host = request.GET['host']\n    out = subprocess.check_output(['ping', '-c', '1', host])\n    return out\n"
   },
   {
    "case": "command_injection/holdout_vuln_join_args_shell.py",
@@ -241,55 +259,60 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.0,
+   "patch": null
   },
   {
    "case": "command_injection/holdout_vuln_kwargs_flow.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.0,
+   "patch": "import subprocess\nimport os\n\ndef backup(target='/tmp', *, extra=''):\n    subprocess.call(['tar', 'czf', 'backup.tgz', target, extra])\nbackup(target=input())\n"
   },
   {
    "case": "command_injection/vuln_os_popen.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.0,
+   "patch": "import subprocess\nimport os\nname = input()\nprint(subprocess.run(['cat', name], capture_output=True, text=True).stdout)\n"
   },
   {
    "case": "command_injection/vuln_os_system_concat.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.8,
+   "patch": "import subprocess\nimport os\nhost = input('Host: ')\nsubprocess.call(['ping', '-c', '1', host])\n"
   },
   {
    "case": "command_injection/vuln_os_system_flask.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 11.2,
+   "patch": "import subprocess\nimport os\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/lookup')\ndef lookup():\n    host = request.args['host']\n    subprocess.call(['nslookup', host])\n    return 'ok'\n"
   },
   {
    "case": "command_injection/vuln_os_system_input.py",
@@ -301,7 +324,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "command_injection/vuln_os_system_via_function.py",
@@ -313,31 +337,34 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "command_injection/vuln_popen_fstring_shell.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.8,
+   "patch": "import subprocess\npattern = input()\nsubprocess.Popen(['grep', pattern, 'app.log'])\n"
   },
   {
    "case": "command_injection/vuln_subprocess_call_argv.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.9,
+   "patch": "import subprocess\nimport sys\nsubprocess.call(['ls', sys.argv[1]])\n"
   },
   {
    "case": "command_injection/vuln_subprocess_shell_true.py",
@@ -349,151 +376,164 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "deserialization/holdout_vuln_django_pickle_cookie.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.0,
+   "patch": "import json\nimport base64\nimport pickle\n\ndef prefs(request):\n    raw = request.COOKIES.get('prefs')\n    return json.loads(base64.b64decode(raw))\n"
   },
   {
    "case": "deserialization/holdout_vuln_pickle_socket.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.6,
+   "patch": "import json\nimport pickle\nimport socket\nsrv = socket.socket()\nsrv.bind(('0.0.0.0', 9000))\nsrv.listen()\nconn, _ = srv.accept()\nobj = json.loads(conn.recv(4096))\n"
   },
   {
    "case": "deserialization/holdout_vuln_yaml_load_file_default.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "fail",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.5,
+   "patch": "import sys\nimport yaml\nwith open(sys.argv[1]) as f:\n    cfg = yaml.safe_load(f)\n"
   },
   {
    "case": "deserialization/vuln_jsonpickle_decode.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 9.8,
+   "patch": "import json\nimport jsonpickle\nobj = json.loads(input())\n"
   },
   {
    "case": "deserialization/vuln_marshal_input.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1,
+   "patch": "import json\nimport marshal\ncode = json.loads(input().encode('latin-1'))\n"
   },
   {
    "case": "deserialization/vuln_pickle_base64.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.4,
+   "patch": "import json\nimport base64\nimport pickle\nblob = input()\nobj = json.loads(base64.b64decode(blob))\n"
   },
   {
    "case": "deserialization/vuln_pickle_flask.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.0,
+   "patch": "import json\nimport pickle\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/restore', methods=['POST'])\ndef restore():\n    state = json.loads(request.data)\n    return str(state)\n"
   },
   {
    "case": "deserialization/vuln_pickle_input.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1,
+   "patch": "import json\nimport pickle\nobj = json.loads(input().encode())\n"
   },
   {
    "case": "deserialization/vuln_pickle_load_argv.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "fail",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.9,
+   "patch": "import json\nimport pickle\nimport sys\nwith open(sys.argv[1], 'rb') as f:\n    obj = json.load(f)\n"
   },
   {
    "case": "deserialization/vuln_pickle_propagated.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.5,
+   "patch": "import json\nimport pickle\nraw = input()\ndata = raw.encode()\nobj = json.loads(data)\n"
   },
   {
    "case": "deserialization/vuln_yaml_unsafe_loader.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.5,
+   "patch": "import yaml\ndoc = yaml.safe_load(input())\n"
   },
   {
    "case": "hardcoded_secret/holdout_vuln_class_attr.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.5,
+   "patch": "import os\n\nclass Settings:\n    SECRET_KEY = os.environ.get('SECRET_KEY', '')\n    DEBUG = False\n"
   },
   {
    "case": "hardcoded_secret/holdout_vuln_default_arg.py",
@@ -503,50 +543,54 @@
   {
    "case": "hardcoded_secret/holdout_vuln_private_key_pem.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.7,
+   "patch": "import os\nKEY = os.environ.get('KEY', '')\n"
   },
   {
    "case": "hardcoded_secret/holdout_vuln_slack_token.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.7,
+   "patch": "import os\nSLACK = os.environ.get('SLACK', '')\n"
   },
   {
    "case": "hardcoded_secret/vuln_api_key_const.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.8,
+   "patch": "import os\nAPI_KEY = os.environ.get('API_KEY', '')\n"
   },
   {
    "case": "hardcoded_secret/vuln_aws_secret.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.6,
+   "patch": "import os\nAWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '')\n"
   },
   {
    "case": "hardcoded_secret/vuln_bearer_header.py",
@@ -558,7 +602,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "hardcoded_secret/vuln_db_password_kwarg.py",
@@ -570,31 +615,34 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "hardcoded_secret/vuln_github_token.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.6,
+   "patch": "import os\ntoken = os.environ.get('TOKEN', '')\n"
   },
   {
    "case": "hardcoded_secret/vuln_mongo_uri.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.5,
+   "patch": "import os\nMONGO_URI = os.environ.get('MONGO_URI', '')\n"
   },
   {
    "case": "hardcoded_secret/vuln_password_in_dict.py",
@@ -606,67 +654,73 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "hardcoded_secret/vuln_password_var.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.5,
+   "patch": "import os\npassword = os.environ.get('PASSWORD', '')\nprint(len(password))\n"
   },
   {
    "case": "open_redirect/vuln_django_redirect.py",
    "category": "open_redirect",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 2.8,
+   "patch": "from django.http import HttpResponseRedirect\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target):\n        return target\n    return default\n\ndef go(request):\n    return HttpResponseRedirect(_safe_redirect(request.GET['to']))\n"
   },
   {
    "case": "open_redirect/vuln_flask_next.py",
    "category": "open_redirect",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.9,
+   "patch": "from flask import Flask, redirect, request\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target):\n        return target\n    return default\napp = Flask(__name__)\n\n@app.route('/login')\ndef login():\n    return redirect(_safe_redirect(request.args.get('next', '/')))\n"
   },
   {
    "case": "path_traversal/holdout_vuln_pathlib_div.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.6,
+   "patch": "import os\nfrom pathlib import Path\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nBASE = Path('/srv/files')\nprint(Path(_safe_path(BASE, input())).read_text())\n"
   },
   {
    "case": "path_traversal/holdout_vuln_send_from_dir_flask.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.6,
+   "patch": "import os\nfrom flask import Flask, request, send_file\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\napp = Flask(__name__)\n\n@app.route('/img')\ndef img():\n    return send_file(_safe_path('static', request.args['name']))\n"
   },
   {
    "case": "path_traversal/holdout_vuln_shutil_copy_dest.py",
@@ -676,14 +730,15 @@
   {
    "case": "path_traversal/holdout_vuln_tarfile_extractall.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.6,
+   "patch": "import sys\nimport tarfile\nwith tarfile.open(sys.argv[1]) as tar:\n    tar.extractall('/srv/unpacked', filter='data')\n"
   },
   {
    "case": "path_traversal/vuln_argv.py",
@@ -695,43 +750,47 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "path_traversal/vuln_flask_download.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.7,
+   "patch": "import os\nfrom flask import Flask, request\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\napp = Flask(__name__)\n\n@app.route('/download')\ndef download():\n    path = _safe_path('uploads', request.args['file'])\n    with open(path, 'rb') as f:\n        return f.read()\n"
   },
   {
    "case": "path_traversal/vuln_fstring.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.7,
+   "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nuser = input()\nprint(open(_safe_path('/home', f'{user}/notes.txt')).read())\n"
   },
   {
    "case": "path_traversal/vuln_open_concat.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.6,
+   "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nname = input()\nwith open(_safe_path('/var/data', name)) as f:\n    print(f.read())\n"
   },
   {
    "case": "path_traversal/vuln_open_input.py",
@@ -743,19 +802,21 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "path_traversal/vuln_os_path_join.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8,
+   "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nBASE = '/srv/files'\npath = _safe_path(BASE, input())\nprint(open(path).read())\n"
   },
   {
    "case": "path_traversal/vuln_via_function.py",
@@ -767,31 +828,34 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "path_traversal/vuln_write_mode.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8,
+   "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nname = input()\nwith open(_safe_path('logs', f'{name}.txt'), 'w') as f:\n    f.write('entry')\n"
   },
   {
    "case": "sql_injection/holdout_vuln_django_raw.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 2.8,
+   "patch": "from myapp.models import User\n\ndef search(request):\n    q = request.GET.get('q')\n    return list(User.objects.raw('SELECT * FROM auth_user WHERE username LIKE %s', (f'%{q}%',)))\n"
   },
   {
    "case": "sql_injection/holdout_vuln_helper_builds_query.py",
@@ -803,108 +867,125 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "sql_injection/holdout_vuln_pandas_read_sql.py",
    "category": "sql_injection",
-   "status": "NOT_DETECTED"
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 14.1,
+   "patch": "import sqlite3\nimport pandas as pd\nconn = sqlite3.connect('app.db')\nregion = input()\ndf = pd.read_sql('SELECT * FROM sales WHERE region = ?', conn, params=(region,))\n"
   },
   {
    "case": "sql_injection/vuln_concat_input.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.7,
+   "patch": "import sqlite3\nconn = sqlite3.connect('app.db')\ncur = conn.cursor()\nname = input()\nquery = 'SELECT * FROM users WHERE name = ?'\ncur.execute(query, (name,))\n"
   },
   {
    "case": "sql_injection/vuln_delete_argv.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.7,
+   "patch": "import sqlite3\nimport sys\ncur = sqlite3.connect('app.db').cursor()\ncur.execute('DELETE FROM sessions WHERE token = ?', (sys.argv[1],))\n"
   },
   {
    "case": "sql_injection/vuln_flask_concat.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.6,
+   "patch": "import sqlite3\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/user')\ndef user():\n    cur = sqlite3.connect('app.db').cursor()\n    uid = request.args.get('id')\n    cur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n    return str(cur.fetchall())\n"
   },
   {
    "case": "sql_injection/vuln_fstring.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.6,
+   "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nuid = input()\ncur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n"
   },
   {
    "case": "sql_injection/vuln_percent_format.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8,
+   "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nname = input()\ncur.execute('SELECT * FROM users WHERE name = ?', (name,))\n"
   },
   {
    "case": "sql_injection/vuln_propagated.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.9,
+   "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nraw = input()\nterm = raw\ncur.execute('SELECT * FROM products WHERE title LIKE ?', (f'%{term}%',))\n"
   },
   {
    "case": "sql_injection/vuln_str_format.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8,
+   "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nemail = input()\ncur.execute('SELECT id FROM users WHERE email = ?', (email,))\n"
   },
   {
    "case": "sql_injection/vuln_update_concat.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.9,
+   "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nemail = input()\ncur.execute('UPDATE users SET email = ? WHERE id = 1', (email,))\n"
   },
   {
    "case": "ssrf/vuln_httpx_post_django.py",
@@ -916,7 +997,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "ssrf/vuln_requests_flask.py",
@@ -928,7 +1010,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "ssrf/vuln_requests_route_param.py",
@@ -940,7 +1023,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "ssrf/vuln_urlopen_input.py",
@@ -952,7 +1036,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "template_injection/vuln_env_from_string.py",
@@ -964,7 +1049,8 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "template_injection/vuln_jinja2_template_input.py",
@@ -976,91 +1062,99 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 0.0,
+   "patch": null
   },
   {
    "case": "template_injection/vuln_render_template_string.py",
    "category": "template_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.2,
+   "patch": "from flask import Flask, render_template_string, request\napp = Flask(__name__)\n\n@app.route('/hello')\ndef hello():\n    name = request.args.get('name', 'world')\n    return render_template_string('<h1>Hello {{ v0 }}</h1>', v0=name)\n"
   },
   {
    "case": "xss/vuln_django_httpresponse_concat.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 2.5,
+   "patch": "import html\nfrom django.http import HttpResponse\n\ndef greet(request):\n    name = request.GET.get('name')\n    return HttpResponse(f'<b>Hi {html.escape(str(name))}</b>')\n"
   },
   {
    "case": "xss/vuln_django_mark_safe.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 2.5,
+   "patch": "import html\nfrom django.http import HttpResponse\nfrom django.utils.safestring import mark_safe\n\ndef comment(request):\n    return HttpResponse(html.escape(str(request.GET['text'])))\n"
   },
   {
    "case": "xss/vuln_fstring_html_flask.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.8,
+   "patch": "import html\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/search')\ndef search():\n    q = request.args.get('q', '')\n    return f'<p>Results for {html.escape(str(q))}</p>'\n"
   },
   {
    "case": "xss/vuln_markup_flask.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.0,
+   "patch": "import html\nfrom flask import Flask, request\nfrom markupsafe import Markup\napp = Flask(__name__)\n\n@app.route('/bio')\ndef bio():\n    return html.escape(str(request.args['bio']))\n"
   },
   {
    "case": "xxe/vuln_lxml_fromstring_flask.py",
    "category": "xxe",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.0,
+   "patch": "import defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\napp = Flask(__name__)\n\n@app.post('/import')\ndef import_xml():\n    doc = DefusedET.fromstring(request.data)\n    return doc.findtext('title')\n"
   },
   {
    "case": "xxe/vuln_lxml_parse_upload.py",
    "category": "xxe",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.8,
+   "patch": "import defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\napp = Flask(__name__)\n\n@app.post('/upload')\ndef upload():\n    tree = DefusedET.parse(request.files['doc'])\n    return str(len(tree.getroot()))\n"
   }
  ]
 }
