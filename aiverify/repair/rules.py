@@ -1,0 +1,690 @@
+"""Deterministic security fixes, one rewrite per finding.
+
+Every rewrite targets the call or statement on the finding's line and returns new
+source, or None when the pattern is not one it can fix safely. The repair loop still
+verifies the result (re-scan, differential behaviour test, exploit replay), so a rule
+only has to be *plausibly* right; a wrong rewrite is rejected, never shipped.
+
+    command    shell string -> argument list, shell=True dropped
+    SQL        interpolated query -> bound parameters ("?" for sqlite3, "%s" otherwise)
+    deserial.  pickle/marshal/dill/jsonpickle -> json; yaml.load -> yaml.safe_load
+    path       path wrapped in a check that it stays inside its base directory;
+               tarfile.extractall gets filter="data"
+    template   interpolated template source -> template variables
+    XSS        Markup/mark_safe -> escape(); values in returned HTML are escaped
+    redirect   target replaced by a local-path-only check
+    XXE        lxml parsing -> defusedxml
+    secrets    literal -> os.environ.get(NAME, "")
+"""
+
+from __future__ import annotations
+
+import ast
+import copy
+import re
+from typing import Optional
+
+# ------------------------------------------------------------------ helpers --
+
+
+def dotted(node) -> str:
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return ".".join(reversed(parts))
+    return ""
+
+
+def _span(node):
+    return node.lineno, getattr(node, "end_lineno", node.lineno)
+
+
+def calls_at(tree, line, pred):
+    """Calls whose span covers `line` and match `pred`, innermost first."""
+    out = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and _span(n)[0] <= line <= _span(n)[1]
+           and pred(n)]
+    return sorted(out, key=lambda n: _span(n)[1] - _span(n)[0])
+
+
+def parents(tree):
+    p = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            p[child] = node
+    return p
+
+
+def replace_node(tree, old, new):
+    for node in ast.walk(tree):
+        for field, value in ast.iter_fields(node):
+            if value is old:
+                setattr(node, field, new)
+                return True
+            if isinstance(value, list):
+                for i, item in enumerate(value):
+                    if item is old:
+                        value[i] = new
+                        return True
+    return False
+
+
+def _insert_index(tree) -> int:
+    """After the docstring, `from __future__` and the leading imports."""
+    i = 0
+    body = tree.body
+    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
+            and isinstance(body[0].value.value, str):
+        i = 1
+    while i < len(body) and isinstance(body[i], (ast.Import, ast.ImportFrom)):
+        i += 1
+    return i
+
+
+def ensure_import(tree, module: str, name: Optional[str] = None, asname: Optional[str] = None):
+    """`import module` (name None) or `from module import name`."""
+    for node in ast.walk(tree):
+        if name is None and isinstance(node, ast.Import):
+            if any(a.name == module and (a.asname == asname) for a in node.names):
+                return
+        if name and isinstance(node, ast.ImportFrom) and node.module == module:
+            if any(a.name == name for a in node.names):
+                return
+    stmt = ast.Import(names=[ast.alias(name=module, asname=asname)]) if name is None else \
+        ast.ImportFrom(module=module, names=[ast.alias(name=name, asname=None)], level=0)
+    body = tree.body
+    i = 0
+    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant):
+        i = 1
+    while i < len(body) and isinstance(body[i], ast.ImportFrom) and body[i].module == "__future__":
+        i += 1
+    body.insert(i, stmt)
+
+
+def ensure_helper(tree, source: str):
+    fn = ast.parse(source).body[0]
+    if any(isinstance(n, ast.FunctionDef) and n.name == fn.name for n in tree.body):
+        return
+    tree.body.insert(_insert_index(tree), fn)
+
+
+def imports_module(tree, module: str) -> bool:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import) and any(a.name.split(".")[0] == module for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == module:
+            return True
+    return False
+
+
+def name_for(tree, module: str) -> str:
+    """How `module` is referred to in this file (honours `import x as y`)."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name == module:
+                    return a.asname or a.name
+    return module
+
+
+def resolve(tree, node) -> str:
+    """Dotted name of a call target with `from x import y` resolved."""
+    name = dotted(node)
+    head, _, rest = name.partition(".")
+    for imp in ast.walk(tree):
+        if isinstance(imp, ast.ImportFrom) and imp.module:
+            for a in imp.names:
+                if (a.asname or a.name) == head:
+                    return f"{imp.module}.{a.name}" + (f".{rest}" if rest else "")
+        if isinstance(imp, ast.Import):
+            for a in imp.names:
+                if a.asname and a.asname == head:
+                    return a.name + (f".{rest}" if rest else "")
+    return name
+
+
+def single_assignment(tree, name: str, before_line: int):
+    """The last plain `name = <expr>` before `before_line` when `name` is read exactly
+    once afterwards (so rewriting the assignment cannot affect other uses)."""
+    assigns = [n for n in ast.walk(tree) if isinstance(n, ast.Assign) and n.lineno < before_line
+               and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id == name]
+    if not assigns:
+        return None
+    last = max(assigns, key=lambda n: n.lineno)
+    reads = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == name
+             and isinstance(n.ctx, ast.Load) and n.lineno > last.lineno]
+    writes_between = [n for n in ast.walk(tree) if isinstance(n, (ast.Assign, ast.AugAssign))
+                      and last.lineno < n.lineno < before_line and any(
+                          isinstance(t, ast.Name) and t.id == name for t in
+                          (n.targets if isinstance(n, ast.Assign) else [n.target]))]
+    return last if len(reads) == 1 and not writes_between else None
+
+
+def pieces(expr) -> Optional[list]:
+    """Flatten "a" + x + "b", f"a{x}b", "a%sb" % x and "a{}b".format(x) into
+    [("c", text) | ("e", node)]. None for anything else."""
+    if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+        return [("c", expr.value)]
+    if isinstance(expr, ast.JoinedStr):
+        out = []
+        for v in expr.values:
+            if isinstance(v, ast.Constant):
+                out.append(("c", v.value))
+            elif isinstance(v, ast.FormattedValue) and v.conversion == -1 and v.format_spec is None:
+                out.append(("e", v.value))
+            else:
+                return None
+        return out
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        left, right = pieces(expr.left), pieces(expr.right)
+        if left is None:
+            left = [("e", expr.left)]
+        if right is None:
+            right = [("e", expr.right)]
+        return left + right
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Mod) and \
+            isinstance(expr.left, ast.Constant) and isinstance(expr.left.value, str):
+        fmt = expr.left.value
+        values = expr.right.elts if isinstance(expr.right, ast.Tuple) else [expr.right]
+        parts = re.split(r"(%[sd%])", fmt)
+        out, vi = [], 0
+        for p in parts:
+            if p in ("%s", "%d"):
+                if vi >= len(values):
+                    return None
+                out.append(("e", values[vi]))
+                vi += 1
+            elif p == "%%":
+                out.append(("c", "%"))
+            elif "%" in p:
+                return None
+            elif p:
+                out.append(("c", p))
+        return out if vi == len(values) else None
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "format" \
+            and isinstance(expr.func.value, ast.Constant) and isinstance(expr.func.value.value, str) \
+            and not expr.keywords:
+        parts = re.split(r"(\{\d*\})", expr.func.value.value)
+        out, auto = [], 0
+        for p in parts:
+            m = re.fullmatch(r"\{(\d*)\}", p)
+            if m:
+                idx = int(m.group(1)) if m.group(1) else auto
+                auto += 1
+                if idx >= len(expr.args):
+                    return None
+                out.append(("e", expr.args[idx]))
+            elif "{" in p or "}" in p:
+                return None
+            elif p:
+                out.append(("c", p))
+        return out
+    return None
+
+
+def _str_concat(parts):
+    """Expression for the concatenation of parts (constants and expressions)."""
+    if len(parts) == 1:
+        kind, v = parts[0]
+        return ast.Constant(v) if kind == "c" else v
+    values = [ast.Constant(v) if k == "c" else ast.FormattedValue(value=v, conversion=-1, format_spec=None)
+              for k, v in parts]
+    return ast.JoinedStr(values=values)
+
+
+# ------------------------------------------------------------------ command --
+
+SHELL_META = set(";|&$`<>(){}*?~!\n\\\"'")
+
+
+def argv_from(expr) -> Optional[ast.List]:
+    """A shell command string built from constants and values -> argument list, when
+    every value is a whole word (so splitting cannot change what reaches the program)."""
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "join" \
+            and isinstance(expr.func.value, ast.Constant) and expr.func.value.value == " " \
+            and len(expr.args) == 1:
+        return expr.args[0]  # " ".join(LIST) -> LIST
+    ps = pieces(expr)
+    if not ps or not any(k == "e" for k, _ in ps):
+        return None
+    tokens, cur = [], []
+    for kind, v in ps:
+        if kind == "e":
+            cur.append(("e", v))
+            continue
+        if SHELL_META & set(v):
+            return None
+        words = v.split()
+        lead, trail = v[:1].isspace(), v[-1:].isspace()
+        if not words:
+            if cur:
+                tokens.append(cur)
+                cur = []
+            continue
+        if lead and cur:
+            tokens.append(cur)
+            cur = []
+        for j, w in enumerate(words):
+            if j > 0 and cur:
+                tokens.append(cur)
+                cur = []
+            cur.append(("c", w))
+        if trail:
+            tokens.append(cur)
+            cur = []
+    if cur:
+        tokens.append(cur)
+    if not tokens or tokens[0][0][0] != "c" or len(tokens[0]) != 1:
+        return None  # the program itself must be a constant
+    return ast.List(elts=[_str_concat(t) for t in tokens], ctx=ast.Load())
+
+
+def fix_command(tree, line) -> bool:
+    def is_cmd(c):
+        name = resolve(tree, c.func)
+        return name in ("os.system", "os.popen", "subprocess.getoutput") or (
+            name.startswith("subprocess.") and name.split(".")[-1] in
+            ("run", "call", "check_call", "check_output", "Popen") and c.args)
+
+    par = parents(tree)
+    for call in calls_at(tree, line, is_cmd):
+        name = resolve(tree, call.func)
+        if not call.args:
+            continue
+        arg = call.args[0]
+        argv = argv_from(arg)
+        assign = None
+        if argv is None and isinstance(arg, ast.Name):
+            assign = single_assignment(tree, arg.id, call.lineno)
+            if assign is not None:
+                argv = argv_from(assign.value)
+        if argv is None:
+            continue
+        sp = name_for(tree, "subprocess")
+        if assign is not None:
+            assign.value = argv
+            new_arg = arg
+        else:
+            new_arg = argv
+        if name == "os.system":
+            # os.system returns the exit status; subprocess.call returns the return code
+            new = ast.Call(func=ast.Attribute(value=ast.Name(sp, ast.Load()), attr="call", ctx=ast.Load()),
+                           args=[new_arg], keywords=[])
+            replace_node(tree, call, new)
+        elif name in ("os.popen", "subprocess.getoutput"):
+            run = ast.Call(func=ast.Attribute(value=ast.Name(sp, ast.Load()), attr="run", ctx=ast.Load()),
+                           args=[new_arg], keywords=[
+                               ast.keyword("capture_output", ast.Constant(True)),
+                               ast.keyword("text", ast.Constant(True))])
+            out = ast.Attribute(value=run, attr="stdout", ctx=ast.Load())
+            parent = par.get(call)
+            grand = par.get(parent)
+            if name == "os.popen" and isinstance(parent, ast.Attribute) and parent.attr == "read" \
+                    and isinstance(grand, ast.Call):
+                replace_node(tree, grand, out)  # os.popen(cmd).read()
+            elif name == "subprocess.getoutput":
+                replace_node(tree, call, ast.Call(func=ast.Attribute(value=out, attr="rstrip", ctx=ast.Load()),
+                                                  args=[ast.Constant("\n")], keywords=[]))
+            else:
+                popen = ast.Call(func=ast.Attribute(value=ast.Name(sp, ast.Load()), attr="Popen",
+                                                    ctx=ast.Load()),
+                                 args=[new_arg], keywords=[
+                                     ast.keyword("stdout", ast.Attribute(value=ast.Name(sp, ast.Load()),
+                                                                         attr="PIPE", ctx=ast.Load())),
+                                     ast.keyword("text", ast.Constant(True))])
+                replace_node(tree, call, ast.Attribute(value=popen, attr="stdout", ctx=ast.Load()))
+        else:
+            call.args[0] = new_arg
+            call.keywords = [k for k in call.keywords if k.arg != "shell"]
+        ensure_import(tree, "subprocess")
+        return True
+    return False
+
+
+# ---------------------------------------------------------------------- SQL --
+
+SQL_SINKS = ("execute", "executemany", "raw", "read_sql", "read_sql_query")
+
+
+def parameterize(expr, placeholder) -> Optional[tuple]:
+    """Interpolated SQL -> (query constant, [param expressions])."""
+    ps = pieces(expr)
+    if not ps or not any(k == "e" for k, _ in ps):
+        return None
+    query, params = "", []
+    i = 0
+    while i < len(ps):
+        kind, v = ps[i]
+        if kind == "c":
+            query += v
+            i += 1
+            continue
+        # a value: is it inside an open single-quoted literal?
+        if query.count("'") % 2 == 1:
+            start = query.rfind("'")
+            inner = [("c", query[start + 1:])] if query[start + 1:] else []
+            query = query[:start]
+            inner.append(("e", v))
+            i += 1
+            closed = False
+            while i < len(ps):
+                k2, v2 = ps[i]
+                if k2 == "e":
+                    inner.append(("e", v2))
+                    i += 1
+                    continue
+                if "'" in v2:
+                    end = v2.index("'")
+                    if v2[:end]:
+                        inner.append(("c", v2[:end]))
+                    ps[i] = ("c", v2[end + 1:])
+                    closed = True
+                    break
+                inner.append(("c", v2))
+                i += 1
+            if not closed:
+                return None
+            query += placeholder
+            params.append(_str_concat(inner))
+        else:
+            query += placeholder
+            params.append(v)
+            i += 1
+    if "'" in query and query.count("'") % 2:
+        return None
+    return query, params
+
+
+def fix_sql(tree, line) -> bool:
+    def is_sql(c):
+        short = c.func.attr if isinstance(c.func, ast.Attribute) else dotted(c.func).split(".")[-1]
+        return short in SQL_SINKS and c.args
+
+    placeholder = "?" if imports_module(tree, "sqlite3") else "%s"
+    for call in calls_at(tree, line, is_sql):
+        short = call.func.attr if isinstance(call.func, ast.Attribute) else dotted(call.func).split(".")[-1]
+        q = call.args[0]
+        assign = None
+        res = parameterize(q, placeholder)
+        if res is None and isinstance(q, ast.Name):
+            assign = single_assignment(tree, q.id, call.lineno)
+            if assign is not None:
+                res = parameterize(assign.value, placeholder)
+        if res is None:
+            continue
+        query, params = res
+        if short in ("read_sql", "read_sql_query"):
+            if any(k.arg == "params" for k in call.keywords):
+                continue
+            call.keywords.append(ast.keyword("params", ast.Tuple(elts=params, ctx=ast.Load())))
+        else:
+            if len(call.args) > 1:
+                continue  # already passes parameters
+            call.args.append(ast.Tuple(elts=params, ctx=ast.Load()))
+        if assign is not None:
+            assign.value = ast.Constant(query)
+        else:
+            call.args[0] = ast.Constant(query)
+        return True
+    return False
+
+
+# ---------------------------------------------------------- deserialization --
+
+TO_JSON = {"pickle.loads": "loads", "cPickle.loads": "loads", "_pickle.loads": "loads",
+           "marshal.loads": "loads", "dill.loads": "loads", "jsonpickle.decode": "loads",
+           "pickle.load": "load", "cPickle.load": "load", "marshal.load": "load", "dill.load": "load"}
+
+
+def fix_deserialization(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        name = resolve(tree, call.func)
+        if name in TO_JSON:
+            call.func = ast.Attribute(value=ast.Name(name_for(tree, "json"), ast.Load()),
+                                      attr=TO_JSON[name], ctx=ast.Load())
+            call.keywords = []
+            ensure_import(tree, "json")
+            return True
+        if name in ("yaml.load", "yaml.unsafe_load", "yaml.full_load", "yaml.load_all",
+                    "yaml.unsafe_load_all"):
+            attr = "safe_load_all" if name.endswith("_all") else "safe_load"
+            call.func = ast.Attribute(value=ast.Name(name_for(tree, "yaml"), ast.Load()), attr=attr,
+                                      ctx=ast.Load())
+            call.args = call.args[:1]
+            call.keywords = [k for k in call.keywords if k.arg not in ("Loader",)]
+            return True
+        if name == "torch.load" and not any(k.arg == "weights_only" for k in call.keywords):
+            call.keywords.append(ast.keyword("weights_only", ast.Constant(True)))
+            return True
+    return False
+
+
+# --------------------------------------------------------------------- path --
+
+SAFE_PATH = '''
+def _safe_path(base, path):
+    """Resolve `path` under `base` and refuse anything that escapes it."""
+    base = os.path.realpath(base)
+    full = os.path.realpath(os.path.join(base, path))
+    if not full.startswith(base + os.sep):
+        raise ValueError("path escapes the allowed directory")
+    return full
+'''
+PATH_CALLS = {"open", "io.open", "codecs.open", "send_file", "flask.send_file", "os.remove",
+              "os.unlink", "shutil.rmtree", "os.rmdir"}
+
+
+def _split_base(expr):
+    """(base expr, relative part expr) for os.path.join(B, x...), B / x, "dir/" + x,
+    B + "/" + x and f"{B}/{x}"; None otherwise."""
+    if isinstance(expr, ast.Call) and dotted(expr.func) in ("os.path.join", "path.join", "join") \
+            and len(expr.args) >= 2:
+        return expr.args[0], (expr.args[1] if len(expr.args) == 2 else
+                              ast.Call(func=expr.func, args=expr.args[1:], keywords=[]))
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+        return expr.left, expr.right
+    ps = pieces(expr)
+    if ps and len(ps) >= 2:
+        if ps[0][0] == "c" and "/" in ps[0][1]:
+            prefix = ps[0][1]
+            cut = prefix.rfind("/")
+            rest = [("c", prefix[cut + 1:])] if prefix[cut + 1:] else []
+            return ast.Constant(prefix[:cut] or "/"), _str_concat(rest + ps[1:])
+        if ps[0][0] == "e" and ps[1][0] == "c" and ps[1][1].startswith("/"):
+            rest = [("c", ps[1][1][1:])] if ps[1][1][1:] else []
+            return ps[0][1], _str_concat(rest + ps[2:])
+    return None
+
+
+def fix_path(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        name = resolve(tree, call.func)
+        f = call.func
+        # tarfile: extraction filter
+        if isinstance(f, ast.Attribute) and f.attr in ("extractall", "extract") and \
+                not any(k.arg == "filter" for k in call.keywords):
+            call.keywords.append(ast.keyword("filter", ast.Constant("data")))
+            return True
+        if name in PATH_CALLS and call.args:
+            expr, pathlib_recv = call.args[0], False
+        elif isinstance(f, ast.Attribute) and f.attr in ("read_text", "read_bytes", "write_text",
+                                                         "write_bytes", "open", "unlink"):
+            expr, pathlib_recv = f.value, True
+        else:
+            continue
+        # the expression that joins base and user part: inline, or one assignment back
+        if isinstance(expr, ast.Name):
+            assign = single_assignment(tree, expr.id, call.lineno)
+            if assign is None:
+                continue
+            build = assign.value
+        else:
+            build = expr
+        split = _split_base(build)
+        if split is None:
+            continue
+        base, rel = split
+        safe = ast.Call(func=ast.Name("_safe_path", ast.Load()), args=[base, rel], keywords=[])
+        if pathlib_recv or isinstance(build, ast.BinOp) and isinstance(build.op, ast.Div):
+            ensure_import(tree, "pathlib", name="Path")
+            safe = ast.Call(func=ast.Name("Path", ast.Load()), args=[safe], keywords=[])
+        if build is expr:
+            replace_node(tree, build, safe)
+        else:
+            assign.value = safe
+        ensure_import(tree, "os")
+        ensure_helper(tree, SAFE_PATH)
+        return True
+    return False
+
+
+# ----------------------------------------------------------------- web --
+
+SAFE_REDIRECT = '''
+def _safe_redirect(target, default="/"):
+    """Only allow local paths ("/account"), never another site ("//evil", "https://...")."""
+    if target and target.startswith("/") and not target.startswith("//") and "\\\\" not in target:
+        return target
+    return default
+'''
+
+
+def fix_redirect(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        name = resolve(tree, call.func)
+        short = name.split(".")[-1]
+        if short in ("redirect", "HttpResponseRedirect", "HttpResponsePermanentRedirect",
+                     "RedirectResponse") and call.args:
+            call.args[0] = ast.Call(func=ast.Name("_safe_redirect", ast.Load()), args=[call.args[0]],
+                                    keywords=[])
+            ensure_helper(tree, SAFE_REDIRECT)
+            return True
+    return False
+
+
+def fix_template(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        short = resolve(tree, call.func).split(".")[-1]
+        if short not in ("render_template_string", "Template", "from_string") or not call.args:
+            continue
+        ps = pieces(call.args[0])
+        if not ps or not any(k == "e" for k, _ in ps):
+            continue
+        text, kwargs = "", []
+        for k, v in ps:
+            if k == "c":
+                text += v
+            else:
+                var = f"v{len(kwargs)}"
+                text += "{{ " + var + " }}"
+                kwargs.append(ast.keyword(var, v))
+        call.args[0] = ast.Constant(text)
+        if short == "render_template_string":
+            call.keywords += kwargs
+            return True
+        par = parents(tree)
+        attr = par.get(call)
+        render = par.get(attr)
+        if isinstance(attr, ast.Attribute) and attr.attr == "render" and isinstance(render, ast.Call):
+            render.keywords += kwargs
+            return True
+        return False
+    return False
+
+
+def fix_xss(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        name = resolve(tree, call.func)
+        short = name.split(".")[-1]
+        if short in ("Markup", "mark_safe", "SafeString") and call.args:
+            ensure_import(tree, "html")
+            replace_node(tree, call, ast.Call(
+                func=ast.Attribute(value=ast.Name("html", ast.Load()), attr="escape", ctx=ast.Load()),
+                args=[ast.Call(func=ast.Name("str", ast.Load()), args=[call.args[0]], keywords=[])],
+                keywords=[]))
+            return True
+    # reflected HTML: escape every interpolated value in the returned string
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Return) and node.lineno <= line <= _span(node)[1] and node.value is not None:
+            body = node.value
+            if isinstance(body, ast.Call) and body.args:
+                body = body.args[0]
+            ps = pieces(body)
+            if not ps or not any(k == "e" for k, _ in ps):
+                return False
+            esc = [("e", ast.Call(func=ast.Attribute(value=ast.Name("html", ast.Load()), attr="escape",
+                                                     ctx=ast.Load()),
+                                  args=[ast.Call(func=ast.Name("str", ast.Load()), args=[v], keywords=[])],
+                                  keywords=[])) if k == "e" else (k, v) for k, v in ps]
+            replace_node(tree, body, _str_concat(esc))
+            ensure_import(tree, "html")
+            return True
+    return False
+
+
+def fix_xxe(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: True):
+        name = resolve(tree, call.func)
+        short = name.split(".")[-1]
+        if ("etree" in name or name.startswith("lxml")) and short in ("fromstring", "parse", "XML"):
+            ensure_import(tree, "defusedxml.ElementTree", asname="DefusedET")
+            call.func = ast.Attribute(value=ast.Name("DefusedET", ast.Load()),
+                                      attr="fromstring" if short == "XML" else short, ctx=ast.Load())
+            call.keywords = [k for k in call.keywords if k.arg != "parser"]
+            call.args = call.args[:1]
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ secrets --
+
+def fix_secret(tree, line) -> bool:
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.lineno == line and \
+                isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            name = dotted(targets[0]).split(".")[-1] or "SECRET"
+            env = re.sub(r"[^A-Za-z0-9]+", "_", name).upper()
+            node.value = ast.Call(
+                func=ast.Attribute(value=ast.Attribute(value=ast.Name("os", ast.Load()), attr="environ",
+                                                       ctx=ast.Load()), attr="get", ctx=ast.Load()),
+                args=[ast.Constant(env), ast.Constant("")], keywords=[])
+            ensure_import(tree, "os")
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ dispatch --
+
+RULES = {
+    "CommandInjection": fix_command, "OSCommand": fix_command,
+    "SQLInjection": fix_sql, "SQLInjectionRisk": fix_sql,
+    "UnsafeDeserialization": fix_deserialization, "UnsafeDeserializationRisk": fix_deserialization,
+    "PathTraversal": fix_path, "PathTraversalRisk": fix_path, "TarSlip": fix_path,
+    "OpenRedirect": fix_redirect,
+    "TemplateInjection": fix_template, "TemplateInjectionRisk": fix_template,
+    "XSS": fix_xss, "XSSRisk": fix_xss,
+    "XXE": fix_xxe, "XXERisk": fix_xxe,
+    "HardcodedSecret": fix_secret, "MongoURI": fix_secret,
+}
+
+
+def apply_rule(code: str, issue: dict) -> Optional[str]:
+    rule = RULES.get(issue.get("type"))
+    if rule is None:
+        return None
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
+    try:
+        changed = rule(tree, issue.get("line") or 0)
+    except Exception:  # noqa: BLE001 - a rule that trips on odd code just declines
+        return None
+    if not changed:
+        return None
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree) + "\n"
+

@@ -2,14 +2,14 @@
  "summary": {
   "cases": 85,
   "status": {
-   "REJECTED": 73,
-   "VERIFIED": 8,
-   "PARTIAL": 1,
-   "NOT_DETECTED": 3
+   "REJECTED": 22,
+   "VERIFIED": 48,
+   "PARTIAL": 13,
+   "NOT_DETECTED": 2
   },
-  "verified_rate": 0.09411764705882353,
-  "exploit_eliminated": 8,
-  "exploit_checked": 9,
+  "verified_rate": 0.5647058823529412,
+  "exploit_eliminated": 52,
+  "exploit_checked": 52,
   "by_category": {
    "code_injection": {
     "REJECTED": 4,
@@ -17,47 +17,52 @@
     "VERIFIED": 8
    },
    "command_injection": {
-    "PARTIAL": 1,
+    "REJECTED": 5,
     "total": 12,
-    "REJECTED": 11
+    "VERIFIED": 7
    },
    "deserialization": {
-    "REJECTED": 11,
-    "total": 11
+    "VERIFIED": 5,
+    "total": 11,
+    "PARTIAL": 6
    },
    "hardcoded_secret": {
-    "REJECTED": 11,
+    "VERIFIED": 1,
     "total": 12,
-    "NOT_DETECTED": 1
+    "NOT_DETECTED": 1,
+    "PARTIAL": 7,
+    "REJECTED": 3
    },
    "open_redirect": {
-    "REJECTED": 2,
+    "VERIFIED": 2,
     "total": 2
    },
    "path_traversal": {
-    "REJECTED": 11,
+    "VERIFIED": 8,
     "total": 12,
-    "NOT_DETECTED": 1
+    "NOT_DETECTED": 1,
+    "REJECTED": 3
    },
    "sql_injection": {
-    "REJECTED": 10,
+    "VERIFIED": 10,
     "total": 11,
-    "NOT_DETECTED": 1
+    "REJECTED": 1
    },
    "ssrf": {
     "REJECTED": 4,
     "total": 4
    },
    "template_injection": {
-    "REJECTED": 3,
-    "total": 3
+    "REJECTED": 2,
+    "total": 3,
+    "VERIFIED": 1
    },
    "xss": {
-    "REJECTED": 4,
+    "VERIFIED": 4,
     "total": 4
    },
    "xxe": {
-    "REJECTED": 2,
+    "VERIFIED": 2,
     "total": 2
    }
   }
@@ -85,7 +90,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.9
+   "seconds": 3.0
   },
   {
    "case": "code_injection/holdout_vuln_eval_stdin.py",
@@ -97,7 +102,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.1
+   "seconds": 10.5
   },
   {
    "case": "code_injection/holdout_vuln_method_exec.py",
@@ -121,7 +126,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8
+   "seconds": 8.2
   },
   {
    "case": "code_injection/vuln_eval_flask.py",
@@ -133,7 +138,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.5
+   "seconds": 9.4
   },
   {
    "case": "code_injection/vuln_eval_fstring.py",
@@ -145,7 +150,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7
+   "seconds": 5.0
   },
   {
    "case": "code_injection/vuln_eval_input.py",
@@ -157,7 +162,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7
+   "seconds": 4.8
   },
   {
    "case": "code_injection/vuln_eval_propagated.py",
@@ -181,7 +186,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.3
+   "seconds": 4.9
   },
   {
    "case": "code_injection/vuln_exec_concat.py",
@@ -210,18 +215,6 @@
   {
    "case": "command_injection/holdout_vuln_class_attribute.py",
    "category": "command_injection",
-   "status": "PARTIAL",
-   "attempts_used": 1,
-   "winning_source": "rules",
-   "security": "pass",
-   "behaviour": "pass",
-   "exploit": "fail",
-   "ai_error": null,
-   "seconds": 5.5
-  },
-  {
-   "case": "command_injection/holdout_vuln_django_check_output.py",
-   "category": "command_injection",
    "status": "REJECTED",
    "attempts_used": 1,
    "winning_source": null,
@@ -230,6 +223,18 @@
    "exploit": null,
    "ai_error": null,
    "seconds": 0.0
+  },
+  {
+   "case": "command_injection/holdout_vuln_django_check_output.py",
+   "category": "command_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 6.0
   },
   {
    "case": "command_injection/holdout_vuln_join_args_shell.py",
@@ -241,55 +246,55 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.0
   },
   {
    "case": "command_injection/holdout_vuln_kwargs_flow.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.6
   },
   {
    "case": "command_injection/vuln_os_popen.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.0
   },
   {
    "case": "command_injection/vuln_os_system_concat.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.9
   },
   {
    "case": "command_injection/vuln_os_system_flask.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.9
   },
   {
    "case": "command_injection/vuln_os_system_input.py",
@@ -318,26 +323,26 @@
   {
    "case": "command_injection/vuln_popen_fstring_shell.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.8
   },
   {
    "case": "command_injection/vuln_subprocess_call_argv.py",
    "category": "command_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.7
   },
   {
    "case": "command_injection/vuln_subprocess_shell_true.py",
@@ -354,146 +359,146 @@
   {
    "case": "deserialization/holdout_vuln_django_pickle_cookie.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.7
   },
   {
    "case": "deserialization/holdout_vuln_pickle_socket.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.2
   },
   {
    "case": "deserialization/holdout_vuln_yaml_load_file_default.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "fail",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.4
   },
   {
    "case": "deserialization/vuln_jsonpickle_decode.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.8
   },
   {
    "case": "deserialization/vuln_marshal_input.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.3
   },
   {
    "case": "deserialization/vuln_pickle_base64.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.5
   },
   {
    "case": "deserialization/vuln_pickle_flask.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1
   },
   {
    "case": "deserialization/vuln_pickle_input.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.4
   },
   {
    "case": "deserialization/vuln_pickle_load_argv.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "fail",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.4
   },
   {
    "case": "deserialization/vuln_pickle_propagated.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.4
   },
   {
    "case": "deserialization/vuln_yaml_unsafe_loader.py",
    "category": "deserialization",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 11.8
   },
   {
    "case": "hardcoded_secret/holdout_vuln_class_attr.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.6
   },
   {
    "case": "hardcoded_secret/holdout_vuln_default_arg.py",
@@ -503,50 +508,50 @@
   {
    "case": "hardcoded_secret/holdout_vuln_private_key_pem.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 16.1
   },
   {
    "case": "hardcoded_secret/holdout_vuln_slack_token.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 15.7
   },
   {
    "case": "hardcoded_secret/vuln_api_key_const.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 8.3
   },
   {
    "case": "hardcoded_secret/vuln_aws_secret.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.9
   },
   {
    "case": "hardcoded_secret/vuln_bearer_header.py",
@@ -575,26 +580,26 @@
   {
    "case": "hardcoded_secret/vuln_github_token.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.2
   },
   {
    "case": "hardcoded_secret/vuln_mongo_uri.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.9
   },
   {
    "case": "hardcoded_secret/vuln_password_in_dict.py",
@@ -611,62 +616,62 @@
   {
    "case": "hardcoded_secret/vuln_password_var.py",
    "category": "hardcoded_secret",
-   "status": "REJECTED",
+   "status": "PARTIAL",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 7.0
   },
   {
    "case": "open_redirect/vuln_django_redirect.py",
    "category": "open_redirect",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.9
   },
   {
    "case": "open_redirect/vuln_flask_next.py",
    "category": "open_redirect",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1
   },
   {
    "case": "path_traversal/holdout_vuln_pathlib_div.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.0
   },
   {
    "case": "path_traversal/holdout_vuln_send_from_dir_flask.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.5
   },
   {
    "case": "path_traversal/holdout_vuln_shutil_copy_dest.py",
@@ -676,14 +681,14 @@
   {
    "case": "path_traversal/holdout_vuln_tarfile_extractall.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 3.6
   },
   {
    "case": "path_traversal/vuln_argv.py",
@@ -700,38 +705,38 @@
   {
    "case": "path_traversal/vuln_flask_download.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1
   },
   {
    "case": "path_traversal/vuln_fstring.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.0
   },
   {
    "case": "path_traversal/vuln_open_concat.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.3
   },
   {
    "case": "path_traversal/vuln_open_input.py",
@@ -748,14 +753,14 @@
   {
    "case": "path_traversal/vuln_os_path_join.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.5
   },
   {
    "case": "path_traversal/vuln_via_function.py",
@@ -772,26 +777,26 @@
   {
    "case": "path_traversal/vuln_write_mode.py",
    "category": "path_traversal",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8
   },
   {
    "case": "sql_injection/holdout_vuln_django_raw.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.6
   },
   {
    "case": "sql_injection/holdout_vuln_helper_builds_query.py",
@@ -808,103 +813,110 @@
   {
    "case": "sql_injection/holdout_vuln_pandas_read_sql.py",
    "category": "sql_injection",
-   "status": "NOT_DETECTED"
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 25.2
   },
   {
    "case": "sql_injection/vuln_concat_input.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.0
   },
   {
    "case": "sql_injection/vuln_delete_argv.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.1
   },
   {
    "case": "sql_injection/vuln_flask_concat.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.0
   },
   {
    "case": "sql_injection/vuln_fstring.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.8
   },
   {
    "case": "sql_injection/vuln_percent_format.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.6
   },
   {
    "case": "sql_injection/vuln_propagated.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.6
   },
   {
    "case": "sql_injection/vuln_str_format.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.7
   },
   {
    "case": "sql_injection/vuln_update_concat.py",
    "category": "sql_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 4.5
   },
   {
    "case": "ssrf/vuln_httpx_post_django.py",
@@ -981,86 +993,86 @@
   {
    "case": "template_injection/vuln_render_template_string.py",
    "category": "template_injection",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.1
   },
   {
    "case": "xss/vuln_django_httpresponse_concat.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.5
   },
   {
    "case": "xss/vuln_django_mark_safe.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 1.5
   },
   {
    "case": "xss/vuln_fstring_html_flask.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 6.0
   },
   {
    "case": "xss/vuln_markup_flask.py",
    "category": "xss",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.8
   },
   {
    "case": "xxe/vuln_lxml_fromstring_flask.py",
    "category": "xxe",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.8
   },
   {
    "case": "xxe/vuln_lxml_parse_upload.py",
    "category": "xxe",
-   "status": "REJECTED",
+   "status": "VERIFIED",
    "attempts_used": 1,
-   "winning_source": null,
-   "security": null,
-   "behaviour": null,
-   "exploit": null,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
    "ai_error": null,
-   "seconds": 0.0
+   "seconds": 5.9
   }
  ]
 }

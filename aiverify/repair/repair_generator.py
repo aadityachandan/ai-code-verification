@@ -46,18 +46,6 @@ class ASTFixer(ast.NodeTransformer):
                 attr="literal_eval",
                 ctx=ast.Load()
             )
-        #fix os.system()
-        if isinstance(node.func, ast.Attribute):
-            if node.func.attr == "system":
-                if isinstance(node.func.value, ast.Name):
-                    if node.func.value.id == "os":
-
-                        # Replace with subprocess.run(...)
-                        node.func = ast.Attribute(
-                            value=ast.Name(id="subprocess", ctx=ast.Load()),
-                            attr="run",
-                            ctx=ast.Load()
-                        )
 
         return self.generic_visit(node)
     def visit_BinOp(self, node):
@@ -77,6 +65,11 @@ class RepairGenerator:
     def apply_fix(self, code, issue):
         issue_type = issue["type"]
 
+        from aiverify.repair.rules import RULES, apply_rule
+        if issue_type in RULES:
+            fixed = apply_rule(code, issue)
+            return fixed if fixed is not None else code
+
         if issue_type == "EvalUsage" or issue_type == "EvalUserInput" or issue_type=="EvalTainted":
             try:
                 tree = ast.parse(code)
@@ -90,18 +83,6 @@ class RepairGenerator:
             except:
                 return code
 
-        # fallback for others (still string-based for now)
-        elif issue_type == "OSCommand":
-            try:
-                tree = ast.parse(code)
-                fixer = ASTFixer()
-                new_tree = fixer.visit(tree)
-                new_tree = add_subprocess_import(new_tree)
-
-                return ast.unparse(new_tree)  # convert AST → code
-
-            except:
-                return code
         elif issue_type== "DivisionByZero":
             try:
                 tree = ast.parse(code)
@@ -169,8 +150,22 @@ class RepairGenerator:
             fix = "Replace eval() with ast.literal_eval()"
         elif issue_type == "ExecUsage":
             fix = "Avoid exec(), refactor code"
-        elif issue_type == "OSCommand":
-            fix = "Use subprocess module safely"
+        elif issue_type in ("OSCommand", "CommandInjection"):
+            fix = "Pass an argument list to subprocess (no shell)"
+        elif issue_type in ("SQLInjection", "SQLInjectionRisk"):
+            fix = "Use bound query parameters instead of string interpolation"
+        elif issue_type in ("UnsafeDeserialization", "UnsafeDeserializationRisk"):
+            fix = "Use json / yaml.safe_load instead of pickle-style deserializers"
+        elif issue_type in ("PathTraversal", "PathTraversalRisk", "TarSlip"):
+            fix = "Resolve the path and reject anything outside the base directory"
+        elif issue_type == "OpenRedirect":
+            fix = "Only redirect to local paths"
+        elif issue_type in ("TemplateInjection", "TemplateInjectionRisk"):
+            fix = "Pass user data as template variables, never as template source"
+        elif issue_type in ("XSS", "XSSRisk"):
+            fix = "Escape user data before putting it in HTML"
+        elif issue_type in ("XXE", "XXERisk"):
+            fix = "Parse untrusted XML with defusedxml"
         elif issue_type == "HardcodedSecret":
             fix = "Move secrets to environment variables"
         elif issue_type == "MongoURI":

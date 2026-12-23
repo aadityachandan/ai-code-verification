@@ -3,7 +3,7 @@
 ## Install
 
 ```bash
-pip install "aiverify[ai,api,ui] @ git+https://github.com/aadityachandan/ai-code-verification"
+pip install "aiverify-scanner[ai,api,ui] @ git+https://github.com/aadityachandan/ai-code-verification"
 ```
 
 Extras: `ai` (Gemini repair), `api` (REST server), `ui` (Streamlit), `xml`, `dev`.

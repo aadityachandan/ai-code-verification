@@ -1,0 +1,298 @@
+{
+ "summary": {
+  "cases": 22,
+  "status": {
+   "PARTIAL": 3,
+   "VERIFIED": 16,
+   "REJECTED": 1,
+   "NOT_DETECTED": 2
+  },
+  "verified_rate": 0.7272727272727273,
+  "exploit_eliminated": 14,
+  "exploit_checked": 15,
+  "by_category": {
+   "code_injection": {
+    "PARTIAL": 1,
+    "total": 4,
+    "VERIFIED": 3
+   },
+   "command_injection": {
+    "PARTIAL": 1,
+    "total": 4,
+    "VERIFIED": 2,
+    "REJECTED": 1
+   },
+   "deserialization": {
+    "VERIFIED": 3,
+    "total": 3
+   },
+   "hardcoded_secret": {
+    "VERIFIED": 3,
+    "total": 4,
+    "NOT_DETECTED": 1
+   },
+   "path_traversal": {
+    "VERIFIED": 3,
+    "total": 4,
+    "NOT_DETECTED": 1
+   },
+   "sql_injection": {
+    "VERIFIED": 2,
+    "total": 3,
+    "PARTIAL": 1
+   }
+  }
+ },
+ "cases": [
+  {
+   "case": "code_injection/holdout_vuln_compile_then_exec.py",
+   "category": "code_injection",
+   "status": "PARTIAL",
+   "attempts_used": 4,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 170.7
+  },
+  {
+   "case": "code_injection/holdout_vuln_django_eval.py",
+   "category": "code_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 2.9
+  },
+  {
+   "case": "code_injection/holdout_vuln_eval_stdin.py",
+   "category": "code_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 10.8
+  },
+  {
+   "case": "code_injection/holdout_vuln_method_exec.py",
+   "category": "code_injection",
+   "status": "VERIFIED",
+   "attempts_used": 3,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 333.1
+  },
+  {
+   "case": "command_injection/holdout_vuln_class_attribute.py",
+   "category": "command_injection",
+   "status": "PARTIAL",
+   "attempts_used": 4,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "fail",
+   "ai_error": null,
+   "seconds": 109.4
+  },
+  {
+   "case": "command_injection/holdout_vuln_django_check_output.py",
+   "category": "command_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 13.6
+  },
+  {
+   "case": "command_injection/holdout_vuln_join_args_shell.py",
+   "category": "command_injection",
+   "status": "REJECTED",
+   "attempts_used": 4,
+   "winning_source": null,
+   "security": null,
+   "behaviour": null,
+   "exploit": null,
+   "ai_error": null,
+   "seconds": 226.4
+  },
+  {
+   "case": "command_injection/holdout_vuln_kwargs_flow.py",
+   "category": "command_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 16.4
+  },
+  {
+   "case": "deserialization/holdout_vuln_django_pickle_cookie.py",
+   "category": "deserialization",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 12.3
+  },
+  {
+   "case": "deserialization/holdout_vuln_pickle_socket.py",
+   "category": "deserialization",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 11.4
+  },
+  {
+   "case": "deserialization/holdout_vuln_yaml_load_file_default.py",
+   "category": "deserialization",
+   "status": "VERIFIED",
+   "attempts_used": 3,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 141.2
+  },
+  {
+   "case": "hardcoded_secret/holdout_vuln_class_attr.py",
+   "category": "hardcoded_secret",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "skipped",
+   "ai_error": null,
+   "seconds": 1.7
+  },
+  {
+   "case": "hardcoded_secret/holdout_vuln_default_arg.py",
+   "category": "hardcoded_secret",
+   "status": "NOT_DETECTED"
+  },
+  {
+   "case": "hardcoded_secret/holdout_vuln_private_key_pem.py",
+   "category": "hardcoded_secret",
+   "status": "VERIFIED",
+   "attempts_used": 2,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
+   "ai_error": null,
+   "seconds": 55.7
+  },
+  {
+   "case": "hardcoded_secret/holdout_vuln_slack_token.py",
+   "category": "hardcoded_secret",
+   "status": "VERIFIED",
+   "attempts_used": 2,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
+   "ai_error": null,
+   "seconds": 48.1
+  },
+  {
+   "case": "path_traversal/holdout_vuln_pathlib_div.py",
+   "category": "path_traversal",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 10.7
+  },
+  {
+   "case": "path_traversal/holdout_vuln_send_from_dir_flask.py",
+   "category": "path_traversal",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 17.8
+  },
+  {
+   "case": "path_traversal/holdout_vuln_shutil_copy_dest.py",
+   "category": "path_traversal",
+   "status": "NOT_DETECTED"
+  },
+  {
+   "case": "path_traversal/holdout_vuln_tarfile_extractall.py",
+   "category": "path_traversal",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "skipped",
+   "ai_error": null,
+   "seconds": 9.3
+  },
+  {
+   "case": "sql_injection/holdout_vuln_django_raw.py",
+   "category": "sql_injection",
+   "status": "VERIFIED",
+   "attempts_used": 1,
+   "winning_source": "rules",
+   "security": "pass",
+   "behaviour": "skipped",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 3.0
+  },
+  {
+   "case": "sql_injection/holdout_vuln_helper_builds_query.py",
+   "category": "sql_injection",
+   "status": "PARTIAL",
+   "attempts_used": 4,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "fail",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 502.7
+  },
+  {
+   "case": "sql_injection/holdout_vuln_pandas_read_sql.py",
+   "category": "sql_injection",
+   "status": "VERIFIED",
+   "attempts_used": 2,
+   "winning_source": "ai",
+   "security": "pass",
+   "behaviour": "pass",
+   "exploit": "pass",
+   "ai_error": null,
+   "seconds": 665.5
+  }
+ ]
+}

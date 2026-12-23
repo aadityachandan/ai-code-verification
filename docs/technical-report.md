@@ -60,7 +60,15 @@ the whole file path, reading it is their own privilege, not traversal.
   (`["git", "clone", url]`), where option injection is possible.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
-- Rule-only repair verifies 8 of 85 cases; the LLM path needs an API key to be measured.
+- Rule-only repair verifies 48 of 85 cases. On the 22 held-out cases, rules alone verify 12
+  and rules followed by Gemini (up to 3 attempts) verify 14, from a single run. The fix
+  rules were written with the corpus, including held-out cases, in view, so these are not
+  unseen-data results.
+- The verifier can accept a bad fix for a hardcoded secret. A patch that keeps the secret as
+  an `os.environ.get` fallback, or splits the string, passes both the re-scan and the
+  behaviour check, while a proper environment-variable fix is only PARTIAL because the value
+  changes. Two LLM patches for secrets were marked VERIFIED this way and are not counted
+  above.
 - The exploit sandbox replaces dangerous calls but is not a security boundary; it is only
   run on code the user chose to execute.
 - Cross-file analysis resolves direct imports; dynamic dispatch, decorators that wrap

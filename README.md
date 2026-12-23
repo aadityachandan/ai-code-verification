@@ -4,6 +4,10 @@
 <b>🔍 Detect • 🧠 Analyze • 🛠️ Repair • 🛡️ Secure Python Code</b><br>
 <i>AST-based static analysis with taint tracking and intelligent fixing</i>
 </p>
+
+<p align="center">
+<a href="https://aadityachandan.github.io/ai-code-verification/"><b>📖 Documentation &amp; technical report</b></a>
+</p>
     
 ---
     
@@ -225,7 +229,7 @@ Command line:
     python app.py examples/test_os_command.py            # rules + AI repair
     python app.py examples/ --no-ai --json               # rules only, JSON output
 
-Set `GEMINI_API_KEY` in `.env` to enable AI repair. The model can be changed with `GEMINI_MODEL` (default `gemini-2.5-flash`).
+Set `GEMINI_API_KEY` in `.env` to enable AI repair. The model can be changed with `GEMINI_MODEL` (default `gemini-3.5-flash`).
 
 ## 📈 Benchmark vs Bandit
 
@@ -282,7 +286,7 @@ This writes SARIF 2.1.0, which GitHub code scanning displays as alerts (upload i
 
 ```bash
 pip install "git+https://github.com/aadityachandan/ai-code-verification"            # CLI only
-pip install "aiverify[ai,api] @ git+https://github.com/aadityachandan/ai-code-verification"  # + LLM repair + REST API
+pip install "aiverify-scanner[ai,api] @ git+https://github.com/aadityachandan/ai-code-verification"  # + LLM repair + REST API
 ```
 
 ### CLI
@@ -420,7 +424,8 @@ exploitable" band keeps only web-reachable findings.
 | Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% |
 | Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **11/11 found, 2 false positives** vs Bandit 10/11 with 6 |
 | Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
-| Verified repair, rules only (no LLM) | 8/85 verified; AI-mode numbers need a working API key |
+| Verified repair, rules only (no LLM) | **48/85 verified (56%)**; exploit eliminated in 52/52 replayable cases |
+| Verified repair, rules then Gemini (held-out split, up to 3 attempts) | **14/22 confirmed**, vs 12/22 with rules alone ([2 further secret cases not counted](benchmark/results/REPAIR_ai3.md)) |
 | Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **41%** vs Bandit 40%; localized **30%** vs 26%; fix-sensitive **16%** vs 11%; path traversal **62% vs 2%**, SQL localized **42% vs 40%**; command injection still behind (14% vs 24% localized) |
 
 New in this phase:
