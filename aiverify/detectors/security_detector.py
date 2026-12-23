@@ -224,14 +224,15 @@ class SecurityDetector:
         self.flow_edges: list[dict] = []
         self._seen_issues: set = set()
         self._seen_edges: set = set()
-        self.functions: dict[str, _Function] = {}
+        self.functions: dict[str, _Function] = {}  # call targets, by name (first wins)
+        self._all_functions: list[_Function] = []  # every definition, incl. same-named methods
         self._summaries: dict[tuple, int] = {}
         self._in_progress: set = set()
         self._return_stack: list[list[int]] = []
         # provenance: which source labels (e.g. "request.args", "input()") reach a name
         self._prov: dict[str, set] = {}
         self._ret_prov: dict[str, set] = {}
-        self._fn_stack: list[str] = []
+        self._fn_stack: list[_Function] = []
         self._from_imports: dict[str, str] = {}  # local name -> "module.attr"
         self._module_aliases: dict[str, str] = {}  # "sp" -> "subprocess"
 
@@ -243,7 +244,9 @@ class SecurityDetector:
         self._tree = tree
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                self.functions.setdefault(node.name, _Function(node))
+                fn = _Function(node)
+                self._all_functions.append(fn)
+                self.functions.setdefault(node.name, fn)
         for node in tree.body:  # imports first, so cross-file calls resolve before the walk
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 self._record_import(node)
@@ -260,7 +263,7 @@ class SecurityDetector:
         # Analyse every function once as an entry point, so code that is never called
         # here (e.g. a web handler) is still checked. Handler parameters are client data.
         self.module_env = module_env
-        for fn in list(self.functions.values()):
+        for fn in self._all_functions:
             taint = fn.entry_taint()
             for p, t in zip(fn.params, taint):
                 if t == TAINTED:
@@ -286,6 +289,29 @@ class SecurityDetector:
                     self._module_aliases[a.asname] = a.name  # import subprocess as sp
 
     # ---------------------------------------------------------- pre-pass --
+    @staticmethod
+    def _collect_param_attrs(tree) -> set[str]:
+        """Attributes set straight from a method parameter (`self.command = command`). They
+        are read in other methods, where `self` alone says nothing about their origin."""
+        attrs = set()
+        for cls in ast.walk(tree):
+            if not isinstance(cls, ast.ClassDef):
+                continue
+            for fn in cls.body:
+                if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                params = {a.arg for a in fn.args.posonlyargs + fn.args.args + fn.args.kwonlyargs
+                          if a.arg not in ("self", "cls") and not (
+                              isinstance(a.annotation, ast.Name)
+                              and a.annotation.id in ("int", "float", "bool"))}
+                for s in ast.walk(fn):
+                    if isinstance(s, (ast.Assign, ast.AnnAssign)) and isinstance(s.value, ast.Name) \
+                            and s.value.id in params:
+                        for t in s.targets if isinstance(s, ast.Assign) else [s.target]:
+                            if isinstance(t, ast.Attribute) and dotted(t.value) == "self":
+                                attrs.add(t.attr)
+        return attrs
+
     def _prepass(self, tree):
         """Flow-insensitive checks: tar handles, randomness used for secrets."""
         imports = {}
@@ -309,6 +335,7 @@ class SecurityDetector:
             return isinstance(expr, ast.Call) and resolve(expr) in (
                 "tarfile.open", "tarfile.TarFile", "tarfile.TarFile.open")
 
+        self._param_attrs = self._collect_param_attrs(tree)
         self._tar_names = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign) and is_tar_open(node.value):
@@ -622,7 +649,7 @@ class SecurityDetector:
                 self._return_stack[-1].append(v)
             if v == TAINTED and self._fn_stack and s.value is not None:
                 self._current_env = env
-                fn_name = self._fn_stack[-1]
+                fn_name = self._fn_stack[-1].node.name
                 self._ret_prov.setdefault(fn_name, set()).update(self._expr_sources(s.value))
                 for n in ast.walk(s.value):
                     if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
@@ -685,7 +712,7 @@ class SecurityDetector:
         """A web handler returning an HTML string with attacker data interpolated."""
         if value != TAINTED or not self._fn_stack:
             return
-        fn = self.functions.get(self._fn_stack[-1])
+        fn = self._fn_stack[-1]
         if not fn or not (fn.is_route or fn.is_view):
             return
         node = ret.value
@@ -814,7 +841,10 @@ class SecurityDetector:
         if isinstance(node, ast.Lambda):
             return CLEAN
         if isinstance(node, ast.Attribute):
-            return self._eval(node.value, env)
+            v = self._eval(node.value, env)
+            if v == CLEAN and node.attr in self._param_attrs and dotted(node.value) == "self":
+                return UNKNOWN
+            return v
         if isinstance(node, ast.Subscript):
             container = self._eval(node.value, env)
             self._eval(node.slice, env)
@@ -924,7 +954,7 @@ class SecurityDetector:
         return result
 
     def _call_function(self, fn: _Function, arg_vals, outer_env) -> int:
-        key = (fn.node.name, tuple(arg_vals))
+        key = (id(fn), tuple(arg_vals))  # not the name: methods of two classes may share it
         if key in self._summaries:
             return self._summaries[key]
         if key in self._in_progress:
@@ -942,7 +972,7 @@ class SecurityDetector:
             f_env[fn.params[0]] = CLEAN
 
         self._return_stack.append([])
-        self._fn_stack.append(fn.node.name)
+        self._fn_stack.append(fn)
         self._block(fn.node.body, f_env)
         self._fn_stack.pop()
         returns = self._return_stack.pop()

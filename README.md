@@ -430,7 +430,7 @@ exploitable" band keeps only web-reachable findings.
 | Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
 | Verified repair, rules only (no LLM) | **55/85 verified (65%)**; exploit eliminated in 52/52 replayable cases |
 | Verified repair, rules then Gemini (held-out split, up to 3 attempts) | **16/22 verified**, vs 14/22 with rules alone ([how this was counted](benchmark/results/REPAIR_ai3.md)) |
-| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **41%** vs Bandit 40%; localized **30%** vs 26%; fix-sensitive **16%** vs 11%; path traversal **62% vs 2%**, SQL localized **42% vs 40%**; command injection still behind (14% vs 24% localized) |
+| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **44%** vs Bandit 40%; localized **32%** vs 26%; fix-sensitive **17%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (17% vs 24% localized) |
 
 New in this phase:
 
@@ -452,7 +452,8 @@ The first CVE run (detected 32% vs 40%) showed two blind spots: commands passed 
 or through `bash -c`, and SQL built with f-strings/`%`/`+` and handed to project-specific
 wrappers. Modelling both raised real-world detection to 41% and SQL localization from 20%
 to 42% while the labelled false-positive rate and the real-app false positives stayed the
-same. Command injection remains behind Bandit, which flags every `subprocess` call; see
+same. A later fix, for same-named methods in different classes being scanned only once, brought
+detection to 44%. Command injection remains behind Bandit, which flags every `subprocess` call; see
 `benchmark/results/REALWORLD.md`.
 
 Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,

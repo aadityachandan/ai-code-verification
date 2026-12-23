@@ -29,7 +29,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Real vulnerable apps: found / false positives | **11/11 / 2** | 10/11 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
 | Exploitability vs severity ranking, held-out ROC AUC | **0.798** vs 0.696 | n/a |
-| 266 real CVEs: detected / localized / fix-sensitive | **41%** / **30%** / **16%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **44%** / **32%** / **17%** | 40% / 26% / 11% |
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
 detected 32% against Bandit's 40%, far behind on command (13% vs 44%) and SQL injection
@@ -40,11 +40,20 @@ treats `sh -c` scripts as shell sinks, reports variable command lines of unknown
 as medium-severity risks, and reports interpolated SQL text where it is built when it
 never reaches a modelled sink (reported once, at the sink, when it does).
 
-| Real CVEs, localized | before | after | Bandit |
-|---|---|---|---|
-| All classes | 24% | **30%** | 26% |
-| SQL injection | 20% | **42%** | 40% |
-| Command injection | 6% | 14% | **24%** |
+Following up the remaining command-injection misses exposed two general faults: only the
+first of several same-named methods in a file was analysed (so a second class's `run()` or
+`get()` was skipped), and a value stored with `self.command = command` lost its unknown
+origin when read in another method. Fixing both added 335 findings (7%) over the 947 CVE
+file revisions, about half of them broad-exception warnings.
+
+| Real CVEs, localized | first run | sinks modelled | methods and attributes | Bandit |
+|---|---|---|---|---|
+| All classes | 24% | 30% | **32%** | 26% |
+| SQL injection | 20% | 42% | **45%** | 40% |
+| Command injection | 6% | 14% | 17% | **24%** |
+
+These changes were guided by misses in this same CVE set, so the later columns are not
+results on unseen CVEs.
 
 The held-out false-positive rate (16.7%) and the false positives on the real vulnerable
 apps (2) did not change. Confirmed-taint findings stay rare on CVEs (5%) because only the
@@ -55,7 +64,7 @@ the whole file path, reading it is their own privilege, not traversal.
 
 ## Limitations
 
-- Command injection recall on real CVEs is still below Bandit's (14% vs 24% localized):
+- Command injection recall on real CVEs is still below Bandit's (17% vs 24% localized):
   aiverify does not report fixed programs with parameter-derived arguments
   (`["git", "clone", url]`), where option injection is possible.
 - The labelled corpus is small and written for this project; held-out results rest on
