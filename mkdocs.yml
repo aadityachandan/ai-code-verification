@@ -17,6 +17,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - How it works: how-it-works.md
+  - AI coding tools (MCP): mcp.md
   - Benchmarks: benchmarks.md
   - CI and pull requests: ci.md
   - REST API: api.md

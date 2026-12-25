@@ -295,6 +295,9 @@ Held-out results:
   (positional, keyword and return values).
 - **Object-aware:** a value stored on `self` in one method is followed into the others, through
   constructors, inherited methods and classes imported from other modules.
+- **MCP server:** `pip install "aiverify-scanner[mcp] @ git+https://github.com/aadityachandan/ai-code-verification"`, then `claude mcp add aiverify -- aiverify-mcp` (or add
+  `aiverify-mcp` to any MCP client) lets AI coding tools scan and check the code they write. It never runs submitted
+  code unless you opt in, and then only in Docker. See [docs/mcp.md](docs/mcp.md).
 - **AI agents:** a model's reply and the arguments of agent or MCP tools count as attacker-controlled, because a
   prompt injection can steer them (OpenAI, Anthropic, Gemini, LiteLLM, Ollama, LangChain, LlamaIndex, CrewAI,
   AutoGen, Pydantic AI, smolagents, OpenAI Agents, MCP). `--confirm` replays a hijacked model to prove it.
