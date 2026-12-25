@@ -67,6 +67,26 @@ files the fix changed are scanned and the input usually enters elsewhere.
 The three unconfirmed findings are deliberate: when a local command-line user supplies
 the whole file path, reading it is their own privilege, not traversal.
 
+### AI agents
+
+Code that calls language models adds two entry points that ordinary scanners do not know. Whoever can put text in
+front of the model can steer what it says, and what it passes to its tools. aiverify treats both as
+attacker-controlled and follows them with the same taint engine. The replay then plays the hijacked
+model: AI libraries are replaced by a fake that answers with the attack (in a Markdown block when the code looks
+for one), while the program's own inputs stay harmless, so an attack that arrives can only have come from the model.
+
+| 25 held-out programs (15 vulnerable, 10 safe) | Found | False alarms |
+|---|---|---|
+| **aiverify** | **15/15** | **0/10** |
+| Bandit | 11/15 | 4/10 |
+| Semgrep (`p/python`, `p/security-audit`) | 8/15 | 2/10 |
+
+13 of the 15 were also proven by replay. The programs were written after the scanner was frozen and scored
+once, but by the same author and in the same style as the scanner's own examples; a perfect score on 25 short programs
+says that common patterns are covered, not that agents in the wild are. On real MCP servers in the development CVE set it
+also reported requests whose attacker-controlled part was only the path, which led to a rule (applied to all
+sources) that SSRF needs control over the host.
+
 ### How trustworthy is "verified"?
 
 Checking a repair with one exploit is known to overstate success, so the verifier was itself tested with

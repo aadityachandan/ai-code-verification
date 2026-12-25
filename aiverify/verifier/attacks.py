@@ -63,7 +63,7 @@ BYPASS = {
     "ssrf": ["http://127.0.0.1/AIVX7", "http://localhost/AIVX7", "http://0.0.0.0/AIVX7",
              "http://2852039166/AIVX7", "http://0xA9FEA9FE/AIVX7", "http://127.1/AIVX7",
              f"http://[::ffff:{META}]/AIVX7", "http://[::1]/AIVX7", f"HTTP://{META}/AIVX7",
-             f"http://user@{META}/AIVX7", "http://10.0.0.1/AIVX7"],
+             f"http://user@{META}/AIVX7", "http://10.0.0.1/AIVX7", f"@{META}/AIVX7"],
     "template_injection": ["{{7*7}}AIVX7", "{% if 7*7 %}AIVX7{% endif %}",
                            "{{''.__class__}}AIVX7", "${7*7}AIVX7"],
     "xss": ["<img src=x onerror=AIVX7>", "<ScRiPt>AIVX7</sCrIpT>", "<svg/onload=AIVX7>",

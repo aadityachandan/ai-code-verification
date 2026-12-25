@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ("sandbox_driver.py", "sandbox_harness.py", "exploit_harness.py")
@@ -94,36 +95,43 @@ def docker_args(tag: str, name: str) -> list[str]:
             tag, "python", "-I", "/sandbox/sandbox_driver.py"]
 
 
+def _run_processes(harness, requests, timeout, flags, env, jobs) -> list[dict]:
+    """One Python process per request, all in a temporary folder with a minimal environment."""
+    base = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
+    base.update(PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1", **(env or {}))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        def run(req):
+            try:
+                p = subprocess.run([sys.executable, *flags, os.path.join(HERE, harness)], input=json.dumps(req),
+                                   capture_output=True, text=True, cwd=tmp, env=base, timeout=timeout)
+                return {"out": p.stdout, "err": p.stderr[-2000:], "timeout": False}
+            except subprocess.TimeoutExpired:
+                return {"out": "", "err": "", "timeout": True}
+        with ThreadPoolExecutor(jobs) as ex:
+            return list(ex.map(run, requests))
+
+
 def run_harness(harness: str, requests: list[dict], timeout: float, flags=("-E", "-I"),
                 env: dict | None = None, jobs: int = 6) -> list[dict]:
     """Run each request through `harness` in the selected sandbox, in order."""
     if not requests:
         return []
-    docker = mode() == "docker"
-    jobs = min(jobs, 2) if docker else jobs
+    if mode() != "docker":
+        return _run_processes(harness, requests, timeout, flags, env, jobs)
+    jobs = min(jobs, 2)
     job = json.dumps({"harness": harness, "requests": requests, "timeout": timeout, "jobs": jobs,
-                      "flags": [f for f in flags if not (docker and f == "-E")]})
+                      "flags": [f for f in flags if f != "-E"]})
     # Upper bound if every request times out, plus start-up.
     limit = timeout * (len(requests) // jobs + 1) + 30
-    if docker:
-        tag, name = ensure_image(), f"aiverify-{uuid.uuid4().hex[:12]}"
-        try:
-            proc = _docker(*docker_args(tag, name), input=job, timeout=limit)
-        except subprocess.TimeoutExpired:
-            _docker("kill", name)
-            return [{"out": "", "err": "", "timeout": True}] * len(requests)
-        if proc.returncode and not proc.stdout.strip():
-            raise SandboxError(f"Docker sandbox failed: {proc.stderr.strip()[-300:]}")
-    else:
-        base = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
-        base.update(PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1", **(env or {}))
-        with tempfile.TemporaryDirectory() as tmp:
-            try:
-                proc = subprocess.run([sys.executable, "-I", os.path.join(HERE, "sandbox_driver.py")],
-                                      input=job, capture_output=True, text=True, cwd=tmp, env=base,
-                                      timeout=limit)
-            except subprocess.TimeoutExpired:
-                return [{"out": "", "err": "", "timeout": True}] * len(requests)
+    tag, name = ensure_image(), f"aiverify-{uuid.uuid4().hex[:12]}"
+    try:
+        proc = _docker(*docker_args(tag, name), input=job, timeout=limit)
+    except subprocess.TimeoutExpired:
+        _docker("kill", name)
+        return [{"out": "", "err": "", "timeout": True}] * len(requests)
+    if proc.returncode and not proc.stdout.strip():
+        raise SandboxError(f"Docker sandbox failed: {proc.stderr.strip()[-300:]}")
     try:
         return json.loads(proc.stdout)
     except json.JSONDecodeError:

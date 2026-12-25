@@ -14,6 +14,9 @@ Statements are analysed in order; branches are analysed separately and joined.
 - **Sources:** `input()`, `sys.argv`, `sys.stdin`, `socket.recv`; Flask/Django/FastAPI/aiohttp
   request data (`request.args`, `request.GET`, `self.request.POST`, `await request.post()` ...);
   parameters of route handlers and Django views (URL captures).
+- **AI models as sources:** what a model replies (`AI model output`, OWASP LLM05:2025) and the arguments a model
+  chooses for agent and MCP tools (`AI tool argument`, OWASP LLM06:2025). Numbers validated by the tool schema and
+  parameters injected by the framework (`Context`, `RunContext`) are not attacker-controlled.
 - **Sanitisers and guards:** `int()`, `shlex.quote`, `basename`, `escape`, ...;
   `if x not in ALLOWED: raise`, `startswith`, `fullmatch` and `isinstance` checks.
 - **Interprocedural:** calls are analysed with the actual argument taint (context-sensitive,

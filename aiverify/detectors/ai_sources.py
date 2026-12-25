@@ -140,6 +140,8 @@ class AISources:
             passed = []
             if _last(n) in TOOL_FACTORIES:
                 passed += [*n.args, *(k.value for k in n.keywords)]
+            elif isinstance(n.func, ast.Call) and _last(n.func) in TOOL_DECORATORS:
+                passed += n.args  # server.tool()(run_shell)
             for k in n.keywords:  # Agent(tools=[run_shell, search])
                 if k.arg in ("tools", "functions", "function_map") and self._from_ai(n.func):
                     passed += getattr(k.value, "elts", None) or getattr(k.value, "values", None) or []

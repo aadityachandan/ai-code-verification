@@ -111,6 +111,11 @@ OPTION_PROGRAMS = {"git", "hg", "svn", "ssh", "scp", "sftp", "rsync", "tar", "zi
                    "man", "tcpdump", "sqlmap", "pip", "npm", "docker", "kubectl", "helm", "ffmpeg", "rpm",
                    "ansible-playbook", "psql", "pg_dump", "mysql", "mysqldump", "chromium", "chrome", "java",
                    "latex", "pdflatex", "xelatex", "gs", "convert", "magick", "pandoc", "gdb", "vim", "less"}
+# `sandbox.execute(code)`, `tool.execute(args)`: not a database
+NOT_A_DATABASE = re.compile(r"(?i)sandbox|executor|runner|tool|kernel|interpreter|shell|command|workflow|pipeline")
+# "https://host/..." or "{base}/...": the server is already decided
+URL_HOST_DONE = re.compile(r"^(?:\w+://[^/?#]+|(?!\w+:/)[^/?#]+)[/?#]")
+HOST = "\0host"  # env key suffix: taint of the host part of a URL variable
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "mogrify"}
 SQL_FUNCS = {"pd.read_sql", "pd.read_sql_query", "pandas.read_sql", "pandas.read_sql_query",
              "read_sql", "read_sql_query", "RawSQL", "django.db.models.expressions.RawSQL",
@@ -898,12 +903,15 @@ class SecurityDetector:
 
     @staticmethod
     def _join_into(target, a, b):
+        def at(env, k):
+            return env.get(k, env.get(k.removesuffix(HOST), CLEAN))
         for k in set(a) | set(b):
-            target[k] = max(a.get(k, CLEAN), b.get(k, CLEAN))
+            target[k] = max(at(a, k), at(b, k))
 
     def _bind(self, target, value, env, rhs=None):
         if isinstance(target, ast.Name):
             env[target.id] = value
+            env[target.id + HOST] = self._url_host(rhs, env, value) if rhs is not None else value
             kind = self._type_of(rhs) if rhs is not None else None
             if kind is not None:
                 self._types[target.id] = kind
@@ -1340,6 +1348,7 @@ class SecurityDetector:
         f_env = {k: v for k, v in outer_env.items()}
         for p, v in zip(fn.params, arg_vals):
             f_env[p] = v
+            f_env.pop(p + HOST, None)
         a = fn.node.args
         for extra in a.kwonlyargs + ([a.vararg] if a.vararg else []) + ([a.kwarg] if a.kwarg else []):
             f_env[extra.arg] = UNKNOWN
@@ -1362,6 +1371,37 @@ class SecurityDetector:
         self._current_env = saved_env if saved_env is not None else outer_env
         return result
 
+    def _url_host(self, node, env, value) -> int:
+        """Lattice value of the part of a URL that decides which server is contacted. In
+        f"{base}/users/{name}" the name is only a path: it cannot redirect the request."""
+        if value != TAINTED:
+            return value
+        if isinstance(node, ast.Name):
+            return env.get(node.id + HOST, value)
+        parts = []
+
+        def flatten(n):
+            if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+                flatten(n.left)
+                flatten(n.right)
+            elif isinstance(n, ast.JoinedStr):
+                for v in n.values:
+                    flatten(v)
+            else:
+                parts.append(n.value if isinstance(n, ast.FormattedValue) else n)
+        flatten(node)
+        if len(parts) < 2:
+            return value
+        before = ""
+        for part in parts:
+            if isinstance(part, ast.Constant) and isinstance(part.value, str):
+                before += part.value
+            elif self._eval(part, env) == TAINTED:
+                return CLEAN if URL_HOST_DONE.match(before) else TAINTED
+            else:
+                before += "x"
+        return value
+
     # ------------------------------------------------------------ sinks --
     def _check_sinks(self, node, name, short, args, kwargs, env):
         first = args[0] if args else kwargs.get("args", kwargs.get("cmd", CLEAN))
@@ -1373,6 +1413,9 @@ class SecurityDetector:
                                          and name.split(".")[0] in ("requests", "httpx")):
             url_idx = 1 if short == "request" else 0
             url = args[url_idx] if len(args) > url_idx else kwargs.get("url", CLEAN)
+            url_node = node.args[url_idx] if len(node.args) > url_idx else next(
+                (k.value for k in node.keywords if k.arg == "url"), None)
+            url = self._url_host(url_node, env, url)
             self._sink(node, url, "SSRF", "SSRF", f"{name}() URL", report_unknown=False)
             return
         if name in TEMPLATE_FUNCS or short == "from_string":
@@ -1430,7 +1473,8 @@ class SecurityDetector:
                            risk_message=f"{name}() runs a command line built from data of "
                                         "unverified origin (argument/option injection)")
 
-        elif isinstance(node.func, ast.Attribute) and short in SQL_METHODS and node.args:
+        elif isinstance(node.func, ast.Attribute) and short in SQL_METHODS and node.args \
+                and not NOT_A_DATABASE.search((dotted(node.func.value) or "").split(".")[-1]):
             q = node.args[0]
             self._consume_sql(q)
             if not isinstance(q, ast.Constant):

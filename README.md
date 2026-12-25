@@ -295,6 +295,9 @@ Held-out results:
   (positional, keyword and return values).
 - **Object-aware:** a value stored on `self` in one method is followed into the others, through
   constructors, inherited methods and classes imported from other modules.
+- **AI agents:** a model's reply and the arguments of agent or MCP tools count as attacker-controlled, because a
+  prompt injection can steer them (OpenAI, Anthropic, Gemini, LiteLLM, Ollama, LangChain, LlamaIndex, CrewAI,
+  AutoGen, Pydantic AI, smolagents, OpenAI Agents, MCP). `--confirm` replays a hijacked model to prove it.
 - **Option injection:** `["git", "clone", url]` has no shell, but a `url` starting with `-` is read as an option;
   reported for programs whose options can run commands or write files.
 - **Hardcoded secrets** are found by variable name and by known token formats (GitHub, Stripe,
@@ -453,6 +456,7 @@ exploitable" band keeps only web-reachable findings.
 |---|---|
 | Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% (93.0% since a false alarm seen in this split was fixed; 90.9% is the last untouched score) |
 | Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **13/13 found, 2 false positives** vs Bandit 11/13 with 6 (2 of the 13 were labelled after aiverify found them) |
+| AI agent code (25 held-out programs, scored once) | **15/15 found, 0/10 false alarms** vs Bandit 11/15 and 4/10, Semgrep 8/15 and 2/10; 13/15 proven by replay. Small set by the scanner's author |
 | Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
 | Plausible but wrong fixes accepted as VERIFIED (35 held out) | **0/35**, vs 17/35 when trusting a Bandit re-scan; 6/16 good fixes accepted |
 | Verified repair, rules only (no LLM) | **55/85 verified (65%)**; exploit eliminated in 52/52 replayable cases |
