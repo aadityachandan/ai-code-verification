@@ -34,6 +34,8 @@ import builtins
 import re
 from typing import Optional
 
+from aiverify.detectors.ai_sources import MODEL_OUTPUT, TOOL_ARGUMENT, AISources, owasp_llm
+
 from aiverify.utils.scorer import compute_confidence
 
 CLEAN, UNKNOWN, TAINTED = 0, 1, 2
@@ -279,6 +281,8 @@ class _Function:
         injected = zip(reversed(a.posonlyargs + a.args), reversed(a.defaults))
         self.injected = {p.arg for p, d in injected if isinstance(d, ast.Call)
                          and _decorator_name(d) in ("Depends", "Security")}
+        self.is_tool = False     # an AI model can call it (set by the detector)
+        self.model_params = set()
         self.is_route = any(_decorator_name(d) in ROUTE_DECORATORS for d in node.decorator_list)
         # Django function views: def view(request, slug): URL captures follow `request`
         self.is_view = self.params[:1] == ["request"] or self.params[:2] == ["self", "request"]
@@ -289,11 +293,11 @@ class _Function:
         for p in self.params:
             if p in ("self", "cls", "request", "req"):
                 out.append(CLEAN if p in ("self", "cls") else UNKNOWN)
-            elif p in self.scalars and (self.is_route or self.is_view):
+            elif p in self.scalars and (self.is_route or self.is_view or self.is_tool):
                 out.append(CLEAN)
             elif p in self.injected:
                 out.append(UNKNOWN)
-            elif self.is_route or self.is_view:
+            elif self.is_route or self.is_view or p in self.model_params:
                 out.append(TAINTED)  # path / query parameters bound by the framework
             else:
                 out.append(UNKNOWN)
@@ -351,6 +355,12 @@ class SecurityDetector:
         for node in tree.body:  # imports first, so cross-file calls resolve before the walk
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 self._record_import(node)
+        self.ai = AISources(tree)
+        for fn in self._all_functions:
+            if id(fn.node) in self.ai.tools:
+                a = fn.node.args
+                fn.is_tool = True
+                fn.model_params = {p.arg for p in a.posonlyargs + a.args if AISources.model_chooses(p)}
         self._prepass(tree)
         self._prepared = True
 
@@ -379,7 +389,8 @@ class SecurityDetector:
             taint = fn.entry_taint()
             for p, t in zip(fn.params, taint):
                 if t == TAINTED:
-                    self._prov.setdefault(p, set()).add(f"URL parameter '{p}'")
+                    self._prov.setdefault(p, set()).add(
+                        f"{TOOL_ARGUMENT} '{p}'" if fn.is_tool else f"URL parameter '{p}'")
             self._call_function(fn, taint, module_env)
 
     def finish(self):
@@ -580,8 +591,15 @@ class SecurityDetector:
             return
         sink = f"{label or what} (line {node.lineno})"
         if value == TAINTED:
-            self._add_issue(confirmed, node, f"Attacker-controlled input reaches {what}", "CRITICAL", 2,
-                            taint="tainted", sources=sorted(self._expr_sources(node)), sink=sink)
+            sources = sorted(self._expr_sources(node))
+            owasp = owasp_llm(sources)
+            who = "Attacker-controlled input reaches"
+            if owasp:
+                who = ("AI model output reaches" if any(MODEL_OUTPUT in s for s in sources) else
+                       "An argument chosen by an AI model reaches")
+            self._add_issue(confirmed, node, f"{who} {what}" + (
+                                "; a prompt injection can control it" if owasp else ""), "CRITICAL", 2,
+                            taint="tainted", sources=sources, sink=sink, **({"owasp": owasp} if owasp else {}))
             self._edge_to_sink(node, label or what)
         elif value == UNKNOWN:
             self._add_issue(risk, node, risk_message or f"{what} with input of unverified origin",
@@ -1040,6 +1058,8 @@ class SecurityDetector:
             if isinstance(node.func, ast.Attribute) and node.func.attr in REQUEST_METHODS \
                     and self._is_request(node.func.value):
                 return f"request.{node.func.attr}()"
+            if self.ai.is_reply(node):
+                return f"{MODEL_OUTPUT} from {name or 'a model call'}()"
         if isinstance(node, ast.Attribute):
             name = dotted(node)
             if name and tuple(name.split(".")[:2]) in SOURCE_ATTRS:
