@@ -281,6 +281,50 @@ def argv_from(expr) -> Optional[ast.List]:
     return ast.List(elts=[_str_concat(t) for t in tokens], ctx=ast.Load())
 
 
+# Programs that treat everything after "--" as data. git and hg only for these subcommands:
+# in `git checkout -- x` the separator changes what x means.
+SEPARATOR_PROGRAMS = {"tar", "ssh", "scp", "sftp", "rsync", "zip", "curl", "wget"}
+SEPARATOR_SUBCOMMANDS = {"git": {"clone", "fetch", "pull", "push", "ls-remote"},
+                         "hg": {"clone", "pull", "push"}}
+
+
+def add_separator(argv) -> bool:
+    """Put "--" before the first value that could be read as an option of the program
+    (`tar czf out.tgz VALUE` with VALUE = "--checkpoint-action=exec=sh x")."""
+    if not isinstance(argv, ast.List) or not argv.elts:
+        return False
+    elts = argv.elts
+    words = [e.value if isinstance(e, ast.Constant) and isinstance(e.value, str) else None for e in elts]
+    program = (words[0] or "").replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".exe").lower()
+    if "--" in words:
+        return False
+    first = next((i for i, e in enumerate(elts) if i and not isinstance(e, ast.Constant)
+                  and not (isinstance(e, ast.JoinedStr) and isinstance(e.values[0], ast.Constant))), None)
+    if first is None:
+        return False
+    before = words[first - 1]
+    if before is None or (first > 1 and before.startswith("-")):
+        return False  # the value may belong to the option before it
+    if program in SEPARATOR_SUBCOMMANDS:
+        if first < 2 or words[1] not in SEPARATOR_SUBCOMMANDS[program]:
+            return False
+    elif program not in SEPARATOR_PROGRAMS or (program == "tar" and first < 3):
+        return False  # tar czf VALUE: the value is the archive name
+    elts.insert(first, ast.Constant("--"))
+    return True
+
+
+def fix_arguments(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: resolve(tree, c.func).startswith("subprocess.") and c.args):
+        argv = call.args[0]
+        if isinstance(argv, ast.Name):
+            assign = single_assignment(tree, argv.id, call.lineno)
+            argv = assign.value if assign is not None else None
+        if add_separator(argv):
+            return True
+    return False
+
+
 def fix_command(tree, line) -> bool:
     def is_cmd(c):
         name = resolve(tree, c.func)
@@ -302,6 +346,7 @@ def fix_command(tree, line) -> bool:
                 argv = argv_from(assign.value)
         if argv is None:
             continue
+        add_separator(argv)
         sp = name_for(tree, "subprocess")
         if assign is not None:
             assign.value = argv
@@ -662,6 +707,7 @@ def fix_secret(tree, line) -> bool:
 
 RULES = {
     "CommandInjection": fix_command, "OSCommand": fix_command,
+    "ArgumentInjection": fix_arguments,
     "SQLInjection": fix_sql, "SQLInjectionRisk": fix_sql,
     "UnsafeDeserialization": fix_deserialization, "UnsafeDeserializationRisk": fix_deserialization,
     "PathTraversal": fix_path, "PathTraversalRisk": fix_path, "TarSlip": fix_path,

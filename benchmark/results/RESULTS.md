@@ -9,7 +9,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | This project | all findings | 95.2% | 90.9% | **93.0%** | 8.3% | +0.826 | 20 | 1 | 2 | 11 | 2 |
-| This project | high confidence | 94.7% | 81.8% | **87.8%** | 8.3% | +0.735 | 18 | 1 | 4 | 11 | 2 |
+| This project | high confidence | 95.2% | 90.9% | **93.0%** | 8.3% | +0.826 | 20 | 1 | 2 | 11 | 2 |
 | Bandit | all findings | 81.0% | 77.3% | **79.1%** | 33.3% | +0.439 | 17 | 4 | 5 | 8 | 0 |
 | Bandit | high confidence | 85.7% | 54.5% | **66.7%** | 16.7% | +0.379 | 12 | 2 | 10 | 10 | 0 |
 | Combined | all findings | 84.0% | 95.5% | **89.4%** | 33.3% | +0.621 | 21 | 4 | 1 | 8 | 2 |
@@ -35,7 +35,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | This project | all findings | 95.4% | 97.6% | **96.5%** | 7.0% | +0.906 | 83 | 4 | 2 | 53 | 4 |
-| This project | high confidence | 98.8% | 95.3% | **97.0%** | 1.8% | +0.935 | 81 | 1 | 4 | 56 | 4 |
+| This project | high confidence | 98.8% | 97.6% | **98.2%** | 1.8% | +0.959 | 83 | 1 | 2 | 56 | 4 |
 | Bandit | all findings | 77.0% | 67.1% | **71.7%** | 29.8% | +0.372 | 57 | 17 | 28 | 40 | 1 |
 | Bandit | high confidence | 83.6% | 54.1% | **65.7%** | 15.8% | +0.383 | 46 | 9 | 39 | 48 | 1 |
 | Combined | all findings | 83.2% | 98.8% | **90.3%** | 29.8% | +0.690 | 84 | 17 | 1 | 40 | 5 |
@@ -220,5 +220,5 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 ## Run info
 
-- This project: 0.06s
-- Bandit 1.9.4: 2.46s
+- This project: 0.07s
+- Bandit 1.9.4: 1.35s

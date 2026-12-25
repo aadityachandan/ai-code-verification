@@ -14,6 +14,7 @@ BASE_CONFIDENCE = {
 
     # ⚠️ Risk (non-tainted)
     "OSCommand": 60,
+    "ArgumentInjection": 60,
     "EvalUsage": 50,
     "ExecUsage": 50,
     "SQLInjectionRisk": 60,

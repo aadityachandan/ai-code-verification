@@ -9,6 +9,8 @@
    {"file": "dockerized_labs/software_integrity_lab/app.py", "line": 44, "class": "deserialization", "label": "vuln", "why": "pickle.loads of a cookie"},
    {"file": "dockerized_labs/sql_injection_lab/app.py", "line": 57, "class": "sql_injection", "label": "vuln", "why": "f-string SQL from login form"},
    {"file": "dockerized_labs/ssrf_lab/app.py", "line": 22, "class": "path_traversal", "label": "vuln", "why": "os.path.join(app dir, form field) then open; comment says directory traversal"},
+   {"file": "dockerized_labs/ssrf_lab/app.py", "line": 37, "class": "ssrf", "label": "vuln", "why": "requests.get(URL from the form); the response is shown"},
+   {"file": "dockerized_labs/xxe_lab/app.py", "line": 61, "class": "xxe", "label": "vuln", "why": "parseString(request body) with feature_external_ges switched on"},
    {"file": "challenge/views.py", "line": 296, "class": "path_traversal", "label": "safe", "why": "lock file in tempdir named from _sanitize_username()"},
    {"file": "uninstaller.py", "line": 46, "class": "command_injection", "label": "safe", "why": "argument list of constants"},
    {"file": "uninstaller.py", "line": 51, "class": "command_injection", "label": "safe", "why": "argument list of constants"},

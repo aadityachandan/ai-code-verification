@@ -57,6 +57,7 @@ CWE = {
     "TLSVerifyDisabled": "CWE-295",
     "WeakPasswordHash": "CWE-916",
     "InsecureRandom": "CWE-338",
+    "ArgumentInjection": "CWE-88",
     "DebugMode": "CWE-489",
 }
 
@@ -96,7 +97,18 @@ SAFE_URL_CHECKS = {"url_has_allowed_host_and_scheme", "is_safe_url"}
 
 SUBPROCESS_FUNCS = {"run", "call", "check_call", "check_output", "Popen"}
 SHELL_FUNCS = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput",
-               "commands.getoutput"}
+               "commands.getoutput", "asyncio.create_subprocess_shell", "pty.spawn"}
+# os.exec*/os.spawn*: the program is an argument (after the mode for spawn)
+EXEC_FUNCS = {f"os.{n}": 0 for n in ("execl", "execle", "execlp", "execlpe", "execv", "execve",
+                                      "execvp", "execvpe", "startfile", "posix_spawn")}
+EXEC_FUNCS.update({f"os.{n}": 1 for n in ("spawnl", "spawnle", "spawnlp", "spawnlpe", "spawnv",
+                                           "spawnve", "spawnvp", "spawnvpe")})
+# Programs with options that run commands or write files (`git clone --upload-pack=...`,
+# `tar --to-command`, `ssh -oProxyCommand`), so a value starting with "-" is an attack.
+OPTION_PROGRAMS = {"git", "hg", "svn", "ssh", "scp", "sftp", "rsync", "tar", "zip", "find", "curl", "wget",
+                   "man", "tcpdump", "sqlmap", "pip", "npm", "docker", "kubectl", "helm", "ffmpeg", "rpm",
+                   "ansible-playbook", "psql", "pg_dump", "mysql", "mysqldump", "chromium", "chrome", "java",
+                   "latex", "pdflatex", "xelatex", "gs", "convert", "magick", "pandoc", "gdb", "vim", "less"}
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "mogrify"}
 SQL_FUNCS = {"pd.read_sql", "pd.read_sql_query", "pandas.read_sql", "pandas.read_sql_query",
              "read_sql", "read_sql_query", "RawSQL", "django.db.models.expressions.RawSQL",
@@ -113,8 +125,22 @@ SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "/bin/sh", "/bin/bash", "/usr/bin/
 DESERIALIZERS = {
     "pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pickle.loads",
     "dill.loads", "dill.load", "marshal.loads", "marshal.load", "jsonpickle.decode",
-    "shelve.open", "yaml.unsafe_load", "yaml.full_load", "joblib.load", "torch.load",
+    "shelve.open", "yaml.unsafe_load", "yaml.full_load", "joblib.load",
+    "cloudpickle.loads", "cloudpickle.load", "pickle.Unpickler", "_pickle.Unpickler", "dill.Unpickler",
+    "pandas.read_pickle", "pd.read_pickle", "jsonpickle.loads", "yaml.unsafe_load_all",
 }
+# (function, keyword) -> unsafe only when the keyword has this constant value
+DESERIALIZERS_IF = {"numpy.load": ("allow_pickle", True), "np.load": ("allow_pickle", True)}
+# (function, keyword) -> safe when the keyword has this constant value
+DESERIALIZERS_UNLESS = {"torch.load": ("weights_only", True)}
+# These evaluate their text argument with eval() internally.
+HIDDEN_EVAL = {"sympy.sympify", "sympify", "sympy.parsing.sympy_parser.parse_expr", "parse_expr",
+               "sympy.parse_expr", "numexpr.evaluate", "pandas.eval", "pd.eval"}
+# Methods that put their arguments into the receiver.
+MUTATORS = {"append", "extend", "insert", "add", "update", "appendleft", "setdefault", "extendleft", "put",
+            "put_nowait"}
+SCALAR_TYPES = {"int", "float", "bool", "UUID", "date", "datetime", "Decimal", "timedelta", "UUID4", "UUID1"}
+
 SAFE_YAML_LOADERS = {"SafeLoader", "CSafeLoader", "BaseLoader"}
 PATH_SINKS = {"open", "io.open", "codecs.open", "send_file", "flask.send_file", "os.remove",
               "os.unlink", "shutil.rmtree", "send_from_directory",
@@ -196,10 +222,63 @@ def _decorator_name(d) -> str:
     return node.id if isinstance(node, ast.Name) else ""
 
 
-class _Function:
-    def __init__(self, node: ast.FunctionDef):
+def _annotation(node) -> str:
+    """`int` -> "int", `Optional[int]` / `int | None` -> "int", `uuid.UUID` -> "UUID"."""
+    if isinstance(node, ast.Subscript) and _annotation(node.value) == "Optional":
+        return _annotation(node.slice)
+    if isinstance(node, ast.BinOp) and isinstance(node.right, ast.Constant) and node.right.value is None:
+        return _annotation(node.left)
+    return (dotted(node) or "").split(".")[-1] if node is not None else ""
+
+
+class _Class:
+    def __init__(self, node: ast.ClassDef, detector: "SecurityDetector"):
         self.node = node
-        self.params = [a.arg for a in node.args.posonlyargs + node.args.args]
+        self.name = node.name
+        self.detector = detector
+        self.bases = [b for b in (dotted(x) for x in node.bases) if b]
+        self.methods = {n.name: _Function(n, self) for n in node.body
+                        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        self.attrs: dict[str, set] = {}   # attribute that attacker data was stored in -> its sources
+        self.types: dict[str, _Class] = {}  # attribute -> class of the object stored in it
+
+    def mro(self, seen=None):
+        """This class, then its bases as far as they can be resolved (depth first)."""
+        seen = seen if seen is not None else set()
+        if id(self) in seen:
+            return
+        seen.add(id(self))
+        yield self
+        for b in self.bases:
+            base = self.detector.resolve_class(b)
+            if base is not None:
+                yield from base.mro(seen)
+
+    def method(self, name) -> "Optional[_Function]":
+        return next((c.methods[name] for c in self.mro() if name in c.methods), None)
+
+    def sources_of(self, attr) -> set:
+        return set().union(*(c.attrs.get(attr, ()) for c in self.mro()))
+
+    def type_of(self, attr) -> "Optional[_Class]":
+        return next((c.types[attr] for c in self.mro() if attr in c.types), None)
+
+
+class _Function:
+    def __init__(self, node: ast.FunctionDef, cls: "Optional[_Class]" = None):
+        self.node = node
+        self.cls = cls  # the class this is a method of
+        a = node.args
+        self.params = [p.arg for p in a.posonlyargs + a.args]
+        self.static = any(_decorator_name(d) == "staticmethod" for d in node.decorator_list)
+        scalars = {p.arg for p in a.posonlyargs + a.args if _annotation(p.annotation) in SCALAR_TYPES}
+        for d in node.decorator_list:  # @app.route("/item/<int:item_id>")
+            if isinstance(d, ast.Call) and d.args and isinstance(d.args[0], ast.Constant):
+                scalars |= set(re.findall(r"<(?:int|float|uuid)(?:\([^)]*\))?:(\w+)>", str(d.args[0].value)))
+        self.scalars = scalars  # validated by the framework before the handler runs
+        injected = zip(reversed(a.posonlyargs + a.args), reversed(a.defaults))
+        self.injected = {p.arg for p, d in injected if isinstance(d, ast.Call)
+                         and _decorator_name(d) in ("Depends", "Security")}
         self.is_route = any(_decorator_name(d) in ROUTE_DECORATORS for d in node.decorator_list)
         # Django function views: def view(request, slug): URL captures follow `request`
         self.is_view = self.params[:1] == ["request"] or self.params[:2] == ["self", "request"]
@@ -210,6 +289,10 @@ class _Function:
         for p in self.params:
             if p in ("self", "cls", "request", "req"):
                 out.append(CLEAN if p in ("self", "cls") else UNKNOWN)
+            elif p in self.scalars and (self.is_route or self.is_view):
+                out.append(CLEAN)
+            elif p in self.injected:
+                out.append(UNKNOWN)
             elif self.is_route or self.is_view:
                 out.append(TAINTED)  # path / query parameters bound by the framework
             else:
@@ -241,6 +324,9 @@ class SecurityDetector:
         self._derived: dict[str, set] = {}  # path/URL variable -> names it was built from
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[_Function] = []
+        self.classes: dict[str, _Class] = {}
+        self._types: dict[str, _Class] = {}  # local variable -> class of the object in it
+        self.new_attrs = False  # attacker data was stored in an attribute during this pass
         self._from_imports: dict[str, str] = {}  # local name -> "module.attr"
         self._module_aliases: dict[str, str] = {}  # "sp" -> "subprocess"
 
@@ -250,11 +336,18 @@ class SecurityDetector:
         if not isinstance(tree, ast.Module):
             tree = ast.Module(body=[tree], type_ignores=[])
         self._tree = tree
+        methods = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                cls = _Class(node, self)
+                self.classes.setdefault(node.name, cls)
+                methods.update((id(f.node), f) for f in cls.methods.values())
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                fn = _Function(node)
+                fn = methods.get(id(node)) or _Function(node)
                 self._all_functions.append(fn)
-                self.functions.setdefault(node.name, fn)
+                if fn.cls is None:
+                    self.functions.setdefault(node.name, fn)
         for node in tree.body:  # imports first, so cross-file calls resolve before the walk
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 self._record_import(node)
@@ -264,6 +357,17 @@ class SecurityDetector:
     def visit(self, tree):
         if not getattr(self, "_prepared", False):
             self.prepare(tree)
+        # Data stored on self in one method is read in another, in any order: repeat until
+        # no new attribute receives attacker data.
+        for _ in range(3):
+            self.new_attrs = False
+            self.run_pass()
+            if not self.new_attrs:
+                break
+        self.finish()
+
+    def run_pass(self):
+        self._summaries.clear()
         tree = self._tree
         module_env: dict[str, int] = self.module_env
         self._block(tree.body, module_env)
@@ -278,6 +382,7 @@ class SecurityDetector:
                     self._prov.setdefault(p, set()).add(f"URL parameter '{p}'")
             self._call_function(fn, taint, module_env)
 
+    def finish(self):
         self._report_sql_builds()
         self._drop_shadowed_risks()
         self.issues.sort(key=lambda i: (i["line"], i["type"]))
@@ -295,6 +400,77 @@ class SecurityDetector:
             for a in s.names:
                 if a.asname:
                     self._module_aliases[a.asname] = a.name  # import subprocess as sp
+
+    # ---------------------------------------------------------- classes --
+    def resolve_class(self, name: str) -> Optional[_Class]:
+        """A class of this file or, in a project, one imported from another module."""
+        if name in self.classes:
+            return self.classes[name]
+        if self.project is None:
+            return None
+        head, _, rest = name.partition(".")
+        base = self._from_imports.get(head) or self._module_aliases.get(head) or head
+        return self.project.lookup_class(f"{base}.{rest}" if rest else base)
+
+    def _type_of(self, node) -> Optional[_Class]:
+        """The class of the object `node` evaluates to, when it is one we have the source of."""
+        if isinstance(node, ast.Name):
+            if node.id in ("self", "cls") and self._fn_stack and self._fn_stack[-1].cls:
+                return self._fn_stack[-1].cls
+            return self._types.get(node.id)
+        if isinstance(node, ast.Call):
+            name = dotted(node.func)
+            if name == "super" and self._fn_stack and self._fn_stack[-1].cls:
+                return next((b for b in list(self._fn_stack[-1].cls.mro())[1:]), None)
+            return self.resolve_class(name) if name else None
+        if isinstance(node, ast.Attribute):
+            owner = self._type_of(node.value)
+            return owner.type_of(node.attr) if owner else None
+        if isinstance(node, ast.Await):
+            return self._type_of(node.value)
+        return None
+
+    def _method_target(self, node: ast.Call) -> Optional[_Function]:
+        """The method (or constructor) of a known class that `node` calls."""
+        if isinstance(node.func, ast.Attribute):
+            owner = self._type_of(node.func.value)
+            if owner is None:  # Class.method(...)
+                name = dotted(node.func.value)
+                owner = self.resolve_class(name) if name else None
+            if owner is not None:
+                m = owner.method(node.func.attr)
+                if m is not None:
+                    return m
+        name = dotted(node.func)
+        cls = self.resolve_class(name) if name else None
+        return cls.method("__init__") if cls else None
+
+    def _store_attr(self, target: ast.Attribute, value, rhs, env):
+        """self.x = value, or obj.x = value for an object of a known class."""
+        owner = self._type_of(target.value)
+        base = dotted(target.value)
+        if base:
+            env[f"{base}.{target.attr}"] = value
+        if owner is None:
+            return False
+        if rhs is not None:
+            kind = self._type_of(rhs)
+            if kind is not None:
+                owner.types.setdefault(target.attr, kind)
+        if value == TAINTED:
+            had = owner.attrs.setdefault(target.attr, set())
+            new = (self._expr_sources(rhs) if rhs is not None else set()) or {f"{owner.name}.{target.attr}"}
+            if not new <= had or not had:
+                had |= new
+                self.new_attrs = True
+            if rhs is not None:
+                for n in ast.walk(rhs):
+                    if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                        self._edge(n.id, f"{owner.name}.{target.attr}", "attribute")
+                    label = self._source_label(n)
+                    if label:
+                        self._edge(label, f"{owner.name}.{target.attr}", "source")
+        return True
 
     # ---------------------------------------------------------- pre-pass --
     @staticmethod
@@ -344,6 +520,8 @@ class SecurityDetector:
                 "tarfile.open", "tarfile.TarFile", "tarfile.TarFile.open")
 
         self._param_attrs = self._collect_param_attrs(tree)
+        self._tables = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict)
+                        for t in n.targets if isinstance(t, ast.Name)}
         self._tar_names = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign) and is_tar_open(node.value):
@@ -513,6 +691,10 @@ class SecurityDetector:
         for n in ast.walk(node):
             if isinstance(n, ast.Name) and self._current_env.get(n.id) == TAINTED:
                 self._edge(n.id, target, "sink")
+            if isinstance(n, ast.Attribute):
+                owner = self._type_of(n.value)
+                if owner and owner.sources_of(n.attr):
+                    self._edge(f"{owner.name}.{n.attr}", target, "sink")
             src = self._source_label(n) if n is not node else None
             if src:
                 self._edge(src, target, "sink")  # source used directly at the sink
@@ -530,8 +712,12 @@ class SecurityDetector:
                 out.add(label)
             if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
                 out |= self._prov.get(n.id, set())
-            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
-                out |= self._ret_prov.get(n.func.id, set())
+            if isinstance(n, ast.Attribute):
+                owner = self._type_of(n.value)
+                if owner:
+                    out |= owner.sources_of(n.attr)
+            if isinstance(n, ast.Call):
+                out |= self._ret_prov.get(dotted(n.func) or "", set())
         return out
 
     # ---------------------------------------------------------- blocks --
@@ -682,7 +868,12 @@ class SecurityDetector:
                 self._join_into(env, env, b)
             return
 
-        # Expr, Raise, Assert, Delete, Global, ...: just evaluate children
+        if isinstance(s, ast.Assert):
+            self._eval(s.test, env)
+            env.update(dict.fromkeys(self._guards(s.test)[0], CLEAN))
+            return
+
+        # Expr, Raise, Delete, Global, ...: just evaluate children
         for child in ast.iter_child_nodes(s):
             if isinstance(child, ast.expr):
                 self._eval(child, env)
@@ -695,6 +886,11 @@ class SecurityDetector:
     def _bind(self, target, value, env, rhs=None):
         if isinstance(target, ast.Name):
             env[target.id] = value
+            kind = self._type_of(rhs) if rhs is not None else None
+            if kind is not None:
+                self._types[target.id] = kind
+            else:
+                self._types.pop(target.id, None)
             origins = self._derivation(rhs) - {target.id} if rhs is not None else set()
             if origins:
                 self._derived[target.id] = origins
@@ -713,8 +909,13 @@ class SecurityDetector:
                 self._bind(elt, value, env, rhs)
         elif isinstance(target, ast.Starred):
             self._bind(target.value, value, env, rhs)
+        elif isinstance(target, ast.Attribute) and self._store_attr(target, value, rhs, env):
+            self._eval(target.value, env)
         elif isinstance(target, (ast.Attribute, ast.Subscript)):
             base = target.value
+            if isinstance(base, ast.Attribute) and value == TAINTED \
+                    and self._store_attr(base, value, rhs, env):  # self.options[k] = tainted
+                return
             while isinstance(base, (ast.Attribute, ast.Subscript)):
                 base = base.value
             if isinstance(base, ast.Name) and value > env.get(base.id, CLEAN):
@@ -892,7 +1093,9 @@ class SecurityDetector:
             return self._eval(node.operand, env)
         if isinstance(node, ast.IfExp):
             self._eval(node.test, env)
-            return max(self._eval(node.body, env), self._eval(node.orelse, env))
+            pos, neg = self._guards(node.test)
+            return max(self._eval(node.body, {**env, **dict.fromkeys(pos, CLEAN)}),
+                       self._eval(node.orelse, {**env, **dict.fromkeys(neg, CLEAN)}))
         if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
             return max([self._eval(e, env) for e in node.elts] or [CLEAN])
         if isinstance(node, ast.Dict):
@@ -914,6 +1117,12 @@ class SecurityDetector:
             return CLEAN
         if isinstance(node, ast.Attribute):
             v = self._eval(node.value, env)
+            base = dotted(node.value)
+            if base and f"{base}.{node.attr}" in env:  # set earlier in this function
+                return env[f"{base}.{node.attr}"]
+            owner = self._type_of(node.value)
+            if owner is not None and owner.sources_of(node.attr):
+                return TAINTED
             if v == CLEAN and node.attr in self._param_attrs and dotted(node.value) == "self":
                 return UNKNOWN
             return v
@@ -930,6 +1139,7 @@ class SecurityDetector:
                 self._bind(gen.target, self._eval(gen.iter, c_env), c_env, gen.iter)
                 for cond in gen.ifs:
                     self._eval(cond, c_env)
+                    c_env.update(dict.fromkeys(self._guards(cond)[0], CLEAN))
             if isinstance(node, ast.DictComp):
                 return max(self._eval(node.key, c_env), self._eval(node.value, c_env))
             return self._eval(node.elt, c_env)
@@ -962,6 +1172,29 @@ class SecurityDetector:
         if name in SANITIZERS or short in {"quote", "escape", "secure_filename", "literal_eval"}:
             return CLEAN
 
+        if isinstance(node.func, ast.Attribute) and short in MUTATORS:
+            added = max([*args, *kwargs.values()] or [CLEAN])
+            recv = node.func.value
+            if isinstance(recv, ast.Name) and recv.id in env and added > env[recv.id]:
+                env[recv.id] = added  # cmd.append(host) makes cmd as untrusted as host
+                if added == TAINTED:
+                    for a in [*node.args, *(k.value for k in node.keywords)]:
+                        self._prov.setdefault(recv.id, set()).update(self._expr_sources(a))
+                        for n in ast.walk(a):
+                            if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                                self._edge(n.id, recv.id, "assignment")
+            elif isinstance(recv, ast.Attribute) and added == TAINTED:
+                self._store_attr(recv, added, node.args[0] if node.args else None, env)
+        if short == "get" and isinstance(node.func, ast.Attribute) and receiver == CLEAN \
+                and name not in HTTP_CLIENT_FUNCS and (
+                    isinstance(node.func.value, ast.Dict)
+                    or isinstance(node.func.value, ast.Name) and node.func.value.id in self._tables):
+            return max(args[1:] or [CLEAN])  # TABLE.get(key): one of our own constants
+
+        method = self._method_target(node)
+        if method is not None and not (isinstance(node.func, ast.Name) and node.func.id in self.functions):
+            return self._call_method(node, method, args, kwargs, receiver, env)
+
         if isinstance(node.func, ast.Name) and node.func.id in self.functions:
             fn = self.functions[node.func.id]
             arg_vals = list(args) + [CLEAN] * max(0, len(fn.params) - len(args))
@@ -988,6 +1221,56 @@ class SecurityDetector:
                 return self._call_across(node, target, args, kwargs, env)
 
         # Unknown callee: result is as tainted as anything that went in.
+        return max([receiver, *args, *kwargs.values()] or [CLEAN])
+
+    def _call_method(self, node, fn, args, kwargs, receiver, env) -> int:
+        """Call a method of a class whose source we have, here or in another module."""
+        owner = fn.cls.detector
+        bound = 0 if fn.static else 1
+        if isinstance(node.func, ast.Attribute) and self._type_of(node.func.value) is None and \
+                node.func.attr == fn.node.name and fn.node.name != "__init__" and not any(
+                    _decorator_name(d) == "classmethod" for d in fn.node.decorator_list):
+            bound = 0  # Class.method(obj, x)
+        params = fn.params
+        arg_vals = [CLEAN] * bound + list(args)
+        arg_vals += [CLEAN] * max(0, len(params) - len(arg_vals))
+        arg_vals = arg_vals[:len(params)]
+        for k, v in kwargs.items():
+            if k in params:
+                arg_vals[params.index(k)] = v
+        starred = [v for a, v in zip(node.args, args) if isinstance(a, ast.Starred)]
+        if starred:
+            arg_vals = arg_vals[:bound] + [max(v, *starred) for v in arg_vals[bound:]]
+        pairs = list(zip(params[bound:], node.args)) + \
+            [(k.arg, k.value) for k in node.keywords if k.arg in params]
+        for param, arg_node in pairs:
+            if self._eval(arg_node, env) == TAINTED:
+                sources = self._expr_sources(arg_node)
+                if owner is not self:
+                    here = f"{self.module or '<this file>'}:{node.lineno}"
+                    sources = {f"{src} [{here}]" for src in sources or {"tainted argument"}}
+                    for label in sources:
+                        owner._edge(label, param, "cross-file")
+                owner._prov.setdefault(param, set()).update(sources)
+                if owner is self:
+                    for n in ast.walk(arg_node):
+                        if isinstance(n, ast.Name) and env.get(n.id) == TAINTED:
+                            self._edge(n.id, param, "argument")
+                        label = self._source_label(n)
+                        if label:
+                            self._edge(label, param, "source")
+        self._current_env = env
+        result = owner._call_function(fn, arg_vals, owner.module_env)
+        self._current_env = env
+        if fn.node.name == "__init__":  # the new object: as untrusted as what it was built from
+            return max([UNKNOWN if a == TAINTED else a for a in [*args, *kwargs.values()]] or [CLEAN])
+        if result == TAINTED:
+            self._ret_prov.setdefault(dotted(node.func) or fn.node.name, set()).update(
+                owner._ret_prov.get(fn.node.name, set()))
+        if any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom)) for n in ast.walk(fn.node)):
+            abstract = not any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom)) and n.value is not None
+                               for n in ast.walk(fn.node))
+            return max(result, receiver) if not abstract else max([receiver, *args, *kwargs.values()])
         return max([receiver, *args, *kwargs.values()] or [CLEAN])
 
     # ------------------------------------------------------- cross-file --
@@ -1042,6 +1325,9 @@ class SecurityDetector:
             f_env[extra.arg] = UNKNOWN
         if fn.params and fn.params[0] in ("self", "cls"):
             f_env[fn.params[0]] = CLEAN
+        for k in [k for k in f_env if k.startswith(("self.", "cls."))]:
+            del f_env[k]
+        saved_types, self._types = self._types, {k: v for k, v in self._types.items() if k not in fn.params}
 
         self._return_stack.append([])
         self._fn_stack.append(fn)
@@ -1050,6 +1336,7 @@ class SecurityDetector:
         returns = self._return_stack.pop()
         result = max(returns or [CLEAN])
 
+        self._types = saved_types
         self._summaries[key] = result
         self._in_progress.discard(key)
         self._current_env = saved_env if saved_env is not None else outer_env
@@ -1090,6 +1377,19 @@ class SecurityDetector:
         elif name == "exec":
             self._sink(node, first, "ExecTainted", "ExecUsage", "exec()", always_risky=True)
 
+        elif name in HIDDEN_EVAL and (args or kwargs):
+            self._sink(node, first, "EvalTainted", "EvalUsage", f"{name}() (evaluates its text as code)",
+                       risk_severity="MEDIUM")
+        elif name in EXEC_FUNCS and len(args) > EXEC_FUNCS[name]:
+            self._sink(node, args[EXEC_FUNCS[name]], "CommandInjection", "OSCommand",
+                       f"{name}() program", report_unknown=name != "os.startfile")
+        elif name == "asyncio.create_subprocess_exec" and node.args:
+            argv = ast.List(elts=list(node.args), ctx=ast.Load())
+            ast.copy_location(argv, node)
+            self._check_argv(node, name, argv, env)
+        elif short == "exec_command" and isinstance(node.func, ast.Attribute) and node.args:
+            self._sink(node, first, "CommandInjection", "OSCommand", "exec_command() (remote shell)",
+                       risk_severity="MEDIUM")
         elif name in SHELL_FUNCS:
             self._sink(node, first, "CommandInjection", "OSCommand", f"{name}()",
                        always_risky=name in ("os.system", "os.popen"))
@@ -1101,17 +1401,7 @@ class SecurityDetector:
             if shell_on:
                 self._sink(node, first, "CommandInjection", "OSCommand", f"{name}(shell=True)")
             elif isinstance(cmd_node, (ast.List, ast.Tuple)) and cmd_node.elts:
-                script = self._shell_script(cmd_node)
-                if script is not None:
-                    # ["bash", "-c", f"..."]: the -c argument is a shell command line
-                    self._sink(node, self._eval(script, env), "CommandInjection", "OSCommand",
-                               f"{name}() shell -c script")
-                else:
-                    # argument list: only the executable itself is dangerous
-                    exe = self._eval(cmd_node.elts[0], env)
-                    if exe == TAINTED:
-                        self._sink(node, exe, "CommandInjection", "OSCommand",
-                                   f"{name}() executable")
+                self._check_argv(node, name, cmd_node, env)
             elif cmd_node is not None and not isinstance(cmd_node, ast.Constant):
                 # A command line held in a variable or built by a call: report attacker
                 # data as injection, data of unknown origin as a medium-severity risk.
@@ -1141,6 +1431,15 @@ class SecurityDetector:
 
         elif name in DESERIALIZERS:
             self._sink(node, first, "UnsafeDeserialization", "UnsafeDeserializationRisk", f"{name}()")
+        elif name in DESERIALIZERS_IF or name in DESERIALIZERS_UNLESS:
+            key, wanted = DESERIALIZERS_IF.get(name) or DESERIALIZERS_UNLESS[name]
+            given = next((k.value for k in node.keywords if k.arg == key), None)
+            on = isinstance(given, ast.Constant) and given.value is wanted
+            if on == (name in DESERIALIZERS_IF):
+                self._sink(node, first, "UnsafeDeserialization", "UnsafeDeserializationRisk", f"{name}()")
+        elif short == "recv_pyobj" and isinstance(node.func, ast.Attribute):
+            self._add_issue("UnsafeDeserializationRisk", node, "recv_pyobj() unpickles data from the network",
+                            "HIGH", taint="unknown", sources=[], sink=f"recv_pyobj() (line {node.lineno})")
         elif name == "yaml.load":
             loader = next((k.value for k in node.keywords if k.arg == "Loader"),
                           node.args[1] if len(node.args) > 1 else None)
@@ -1148,6 +1447,44 @@ class SecurityDetector:
             if loader_name not in SAFE_YAML_LOADERS:
                 self._sink(node, first, "UnsafeDeserialization", "UnsafeDeserializationRisk",
                            "yaml.load() without SafeLoader")
+
+    def _check_argv(self, node, name, argv, env):
+        """An argument list: the program itself, a shell's -c script, or an option."""
+        script = self._shell_script(argv)
+        if script is not None:
+            # ["bash", "-c", f"..."]: the -c argument is a shell command line
+            self._sink(node, self._eval(script, env), "CommandInjection", "OSCommand",
+                       f"{name}() shell -c script")
+            return
+        exe = argv.elts[0]
+        if self._eval(exe, env) == TAINTED:
+            self._sink(node, TAINTED, "CommandInjection", "OSCommand", f"{name}() executable")
+            return
+        program = exe.value if isinstance(exe, ast.Constant) and isinstance(exe.value, str) else ""
+        program = program.replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".exe").lower()
+        if program not in OPTION_PROGRAMS:
+            return
+        for arg in argv.elts[1:]:
+            if isinstance(arg, ast.Constant):
+                if arg.value == "--":
+                    return  # everything after it is an operand, never an option
+                continue
+            if isinstance(arg, ast.JoinedStr) and arg.values and isinstance(arg.values[0], ast.Constant) \
+                    or isinstance(arg, ast.BinOp) and isinstance(arg.left, ast.Constant):
+                continue  # "--name=" + value cannot start a new option
+            value = self._eval(arg, env)
+            if value == CLEAN:
+                continue
+            self._add_issue(
+                "ArgumentInjection", node,
+                f"{'Attacker-controlled input' if value == TAINTED else 'A value of unverified origin'} is passed "
+                f"to `{program}` and may be read as an option if it starts with '-' (put '--' before it)",
+                "HIGH" if value == TAINTED else "MEDIUM", taint="tainted" if value == TAINTED else "unknown",
+                sources=sorted(self._expr_sources(arg)) if value == TAINTED else [],
+                sink=f"{program} arguments (line {node.lineno})")
+            if value == TAINTED:
+                self._edge_to_sink(node, f"{program} arguments")
+            return
 
     def _check_config_sinks(self, node, name, short):
         kw = {k.arg: k.value for k in node.keywords if k.arg}
@@ -1260,18 +1597,40 @@ class Project:
         hits = self._suffix.get(dotted_name, [])
         return hits[0] if len(hits) == 1 else None
 
-    def lookup(self, qualified: str):
+    def lookup(self, qualified: str, depth: int = 0):
         mod, _, fn = qualified.rpartition(".")
         m = self._module(mod) if mod else None
         if m is None:
             return None
         det = self.detectors[m]
         f = det.functions.get(fn)
+        if f is None and depth < 5:  # re-exported from the package's __init__
+            again = det._from_imports.get(fn)
+            return self.lookup(again, depth + 1) if again else None
         return (det, f) if f is not None else None
+
+    def lookup_class(self, qualified: str, depth: int = 0) -> Optional[_Class]:
+        mod, _, name = qualified.rpartition(".")
+        m = self._module(mod) if mod else None
+        if m is None:
+            return None
+        det = self.detectors[m]
+        if name in det.classes:
+            return det.classes[name]
+        again = det._from_imports.get(name)  # re-exported from the package's __init__
+        return self.lookup_class(again, depth + 1) if again and depth < 5 else None
 
     def run(self) -> dict[str, SecurityDetector]:
         for m, det in self.detectors.items():
             det.prepare(self._trees[m])
+        for _ in range(3):  # see SecurityDetector.visit
+            for det in self.detectors.values():
+                det.new_attrs = False
+                det._summaries.clear()
+            for det in self.detectors.values():
+                det.run_pass()
+            if not any(det.new_attrs for det in self.detectors.values()):
+                break
         for det in self.detectors.values():
-            det.visit(det._tree)
+            det.finish()
         return self.detectors

@@ -26,11 +26,11 @@ reach this?* and *does the fix really remove the attack without changing behavio
 |---|---|---|
 | Held-out F1 (22 vulnerable / 12 safe) | **90.9%** | 79.1% |
 | Held-out false-positive rate | **16.7%** | 33.3% |
-| Real vulnerable apps: found / false positives | **11/11 / 2** | 10/11 / 6 |
+| Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
-| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings, not conclusive) | 0.762 vs 0.706 | n/a |
+| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings, not conclusive) | 0.849 vs 0.802 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
-| 266 real CVEs: detected / localized / fix-sensitive | **44%** / **32%** / **17%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **34%** / **18%** | 40% / 26% / 11% |
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
 detected 32% against Bandit's 40%, far behind on command (13% vs 44%) and SQL injection
@@ -47,11 +47,15 @@ first of several same-named methods in a file was analysed (so a second class's 
 origin when read in another method. Fixing both added 335 findings (7%) over the 947 CVE
 file revisions, about half of them broad-exception warnings.
 
-| Real CVEs, localized | first run | sinks modelled | methods and attributes | Bandit |
-|---|---|---|---|---|
-| All classes | 24% | 30% | **32%** | 26% |
-| SQL injection | 20% | 42% | **45%** | 40% |
-| Command injection | 6% | 14% | 17% | **24%** |
+A third step made the engine follow values through objects (constructors, attributes, inheritance, classes in
+other modules), added sinks such as `asyncio.create_subprocess_shell`, `np.load(allow_pickle=True)` and SymPy's
+`parse_expr`, and reports option injection. It localized 5 more of the 266 fixes and lost none, for 6% more findings.
+
+| Real CVEs, localized | first run | sinks modelled | methods and attributes | objects | Bandit |
+|---|---|---|---|---|---|
+| All classes | 24% | 30% | 32% | **34%** | 26% |
+| SQL injection | 20% | 42% | 45% | **45%** | 40% |
+| Command injection | 6% | 14% | 17% | 18% | **24%** |
 
 These changes were guided by misses in this same CVE set, so the later columns are not
 results on unseen CVEs.
@@ -85,11 +89,17 @@ fixes in unfamiliar styles (dictionary lookups, character sets, `Path.name`) sur
 still flagged by the re-scan. The fixes and the attacks have the same author, so an independent set could
 do worse; 0 of 35 is compatible with a true rate of up to about 10% (95% Wilson interval).
 
+The table is the first and only untouched run. The object-aware engine added later recognises lookups in
+constant dictionaries, an improvement suggested by these very rejections: it accepts 9 of the 16 good fixes and
+still none of the bad ones, but that is no longer a held-out result. The same engine also rejected a repair that
+had been counted as verified: `["tar", "czf", "backup.tgz", value]` has no shell, yet `tar` executes commands given
+in options such as `--checkpoint-action`. The repair rule now puts `--` before untrusted values.
+
 ## Limitations
 
-- Command injection recall on real CVEs is still below Bandit's (17% vs 24% localized):
-  aiverify does not report fixed programs with parameter-derived arguments
-  (`["git", "clone", url]`), where option injection is possible.
+- Command injection recall on real CVEs is still below Bandit's (18% vs 24% localized).
+  Many remaining misses are fixes to deny-lists, option filters or permission checks, which have no
+  dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
 - Rule-only repair verifies 55 of 85 cases. On the 22 held-out cases, rules alone verify 14

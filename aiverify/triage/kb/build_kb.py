@@ -39,6 +39,17 @@ string is unavoidable.""",
     OWASP.format("OS_Command_Injection_Defense_Cheat_Sheet"),
     "OWASP OS Command Injection Defense Cheat Sheet")
 
+# --- CWE-88 argument injection ---------------------------------------------------
+t = "Argument Injection"
+add("CWE-88", t, "definition", """A program is started without a shell, but untrusted input becomes one
+of its arguments. If the value starts with a dash the program reads it as an option instead of data,
+and some options run commands or write files (git --upload-pack, ssh -oProxyCommand, tar --to-command).""",
+    CWE_URL.format(88), "MITRE CWE-88")
+add("CWE-88", t, "fix", """Put "--" before untrusted operands where the program supports it, reject values
+that start with a dash, or check the value against an allowlist or strict pattern. An argument list
+instead of a shell string stops command injection but not argument injection.""",
+    CWE_URL.format(88), "MITRE CWE-88")
+
 # --- CWE-95 eval injection ---------------------------------------------------
 t = "Eval Injection"
 add("CWE-95", t, "definition", """Code that passes externally influenced text to a

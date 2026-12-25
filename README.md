@@ -291,8 +291,12 @@ Held-out results:
 - **Sanitisers and guards:** `int()`, `shlex.quote`, `os.path.basename`, and allowlist or
   `startswith` checks that raise or return.
 - **Flow-sensitive:** if/else branches are joined, loops are iterated, and `with`/`try` blocks are
-  modelled. Calls into functions in the same file are analysed with the real argument taint
+  modelled. Calls into functions are analysed with the real argument taint
   (positional, keyword and return values).
+- **Object-aware:** a value stored on `self` in one method is followed into the others, through
+  constructors, inherited methods and classes imported from other modules.
+- **Option injection:** `["git", "clone", url]` has no shell, but a `url` starting with `-` is read as an option;
+  reported for programs whose options can run commands or write files.
 - **Hardcoded secrets** are found by variable name and by known token formats (GitHub, Stripe,
   AWS, Slack, PEM, Bearer).
 - Every finding carries a **CWE** ID.
@@ -431,14 +435,14 @@ aiverify app/ --scan-only --triage --explain-ai    # LLM wording, citations enfo
 
 | Held-out split | ROC AUC | Average precision |
 |---|---|---|
-| Ranking by severity + confidence | 0.706 | 94.8% |
-| Ranking by exploitability | 0.762 | 95.2% |
+| Ranking by severity + confidence | 0.802 | 96.4% |
+| Ranking by exploitability | 0.849 | 96.4% |
 
-BM25 retrieves a passage for the correct CWE first for 100% of the distinct finding texts, with the
+BM25 retrieves a passage for the correct CWE first for 96% of the distinct finding texts, with the
 CWE id withheld from the query. Caveats: the corpus is small and the detector is already precise,
 so there is little noise to rank away (3 noise findings on the held-out split, 8 overall), which is
-too few to say that either ranking is better: over all cases severity is slightly ahead (0.818 vs
-0.805). What the score adds is the written reasons. The model also deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
+too few to say that either ranking is better: over all cases severity is slightly ahead (0.836 vs
+0.818). What the score adds is the written reasons. The model also deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
 exploitable" band keeps only web-reachable findings.
 
 ---
@@ -448,12 +452,12 @@ exploitable" band keeps only web-reachable findings.
 | Evaluation | Result |
 |---|---|
 | Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% (93.0% since a false alarm seen in this split was fixed; 90.9% is the last untouched score) |
-| Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **11/11 found, 2 false positives** vs Bandit 10/11 with 6 |
+| Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **13/13 found, 2 false positives** vs Bandit 11/13 with 6 (2 of the 13 were labelled after aiverify found them) |
 | Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
 | Plausible but wrong fixes accepted as VERIFIED (35 held out) | **0/35**, vs 17/35 when trusting a Bandit re-scan; 6/16 good fixes accepted |
 | Verified repair, rules only (no LLM) | **55/85 verified (65%)**; exploit eliminated in 52/52 replayable cases |
 | Verified repair, rules then Gemini (held-out split, up to 3 attempts) | **16/22 verified**, vs 14/22 with rules alone ([how this was counted](benchmark/results/REPAIR_ai3.md)) |
-| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **44%** vs Bandit 40%; localized **32%** vs 26%; fix-sensitive **17%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (17% vs 24% localized) |
+| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **46%** vs Bandit 40%; localized **34%** vs 26%; fix-sensitive **18%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (18% vs 24% localized). Development set: its misses guided the scanner |
 
 New in this phase:
 
@@ -476,7 +480,7 @@ or through `bash -c`, and SQL built with f-strings/`%`/`+` and handed to project
 wrappers. Modelling both raised real-world detection to 41% and SQL localization from 20%
 to 42% while the labelled false-positive rate and the real-app false positives stayed the
 same. A later fix, for same-named methods in different classes being scanned only once, brought
-detection to 44%. Command injection remains behind Bandit, which flags every `subprocess` call; see
+detection to 44%, and following values through objects brought it to 46%. Command injection remains behind Bandit, which flags every `subprocess` call; see
 `benchmark/results/REALWORLD.md`.
 
 Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,

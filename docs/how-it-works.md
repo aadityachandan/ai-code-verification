@@ -20,11 +20,14 @@ Statements are analysed in order; branches are analysed separately and joined.
   memoised summaries). With a folder, every module gets its own analysis and calls through
   `import`/`from ... import` (absolute and relative) are followed across files, keeping the
   original source and the call site as provenance.
+- **Objects:** each class records which attributes ever received attacker data. Methods, constructors,
+  `super()`, inherited methods and classes from other modules are resolved, and the analysis repeats (up to
+  three passes) until no new attribute is affected, so the order of methods does not matter.
 - **Verdicts at sinks:** TAINTED → confirmed finding (e.g. `CommandInjection`, CRITICAL);
   UNKNOWN → risk finding (e.g. `OSCommand`, HIGH); CLEAN → nothing, except inherently
   dangerous APIs.
 
-Classes: command, code, SQL and template injection, path traversal and tar-slip,
+Classes: command and argument (option) injection, code, SQL and template injection, path traversal and tar-slip,
 deserialisation, SSRF, XSS, open redirect, XXE, hard-coded secrets, JWT without
 verification, disabled TLS verification, weak password hashing, insecure randomness for
 secrets and Flask debug mode. Each finding carries a CWE id.
