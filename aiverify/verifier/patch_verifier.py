@@ -1,6 +1,6 @@
 """Multi-stage patch verification.
 
-A candidate patch is only trusted if it passes three independent checks:
+A candidate patch is only trusted if it passes these independent checks:
 
 1. Syntax      - the patched file parses.
 2. Security    - re-running the static analyser shows the targeted issues are
@@ -11,6 +11,8 @@ A candidate patch is only trusted if it passes three independent checks:
                  same value / raise the same exception type as the original on
                  generated inputs. Environment variables that replace a secret
                  are set to the old value for the comparison.
+4. Exploit     - the attack that works on the original, plus bypass variations and
+                 payloads built from the patch's own checks, must all fail (attacks.py).
 """
 
 from __future__ import annotations
@@ -18,18 +20,14 @@ from __future__ import annotations
 import ast
 import json
 import os
-import subprocess
-import sys
-import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 from aiverify.analyzer.engine import detect_issues
+from aiverify.verifier.sandbox import run_harness
 from aiverify.verifier.secret_check import (SECRET_TYPES, find_secrets, leaked_secrets,
                                             replacement_env)
-
-HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sandbox_harness.py")
 
 PASS, FAIL, SKIP, WARN = "pass", "fail", "skipped", "warn"
 
@@ -91,12 +89,14 @@ def _type_counts(issues: list[dict]) -> Counter:
 
 class PatchVerifier:
     def __init__(self, behaviour_timeout: float = 30.0, max_examples: int = 50,
-                 strict_exceptions: bool = False):
+                 strict_exceptions: bool = False, adversarial: bool = True):
         self.behaviour_timeout = behaviour_timeout
         self.max_examples = max_examples
         # False: if both versions raise on an input they count as equivalent,
         # even if the exception type differs (e.g. NameError -> ValueError).
         self.strict_exceptions = strict_exceptions
+        # True: attack the patch with every bypass variation, not only the original exploit.
+        self.adversarial = adversarial
 
     # ------------------------------------------------------------ stage 1 --
     def verify_syntax(self, code):
@@ -132,39 +132,43 @@ class PatchVerifier:
         else:
             stage = StageResult("security", PASS,
                                 f"All {len(resolved)} targeted issue(s) resolved, none introduced")
-        stage.details = {"resolved": resolved, "remaining": remaining, "new": new}
+        stage.details = {"resolved": resolved, "remaining": remaining, "new": new,
+                         "downgraded": self._downgraded(original_issues, patched_issues, targets, new)}
         return stage, resolved, remaining, new, patched_issues
+
+    @staticmethod
+    def _downgraded(original_issues, patched_issues, targets, new) -> list[str]:
+        """Findings that are only "new" because a confirmed vulnerability became a note about
+        the API itself: os.system(attacker input) -> os.system(cleaned input). Static analysis
+        cannot tell whether the cleaning is right, so verify() accepts these only when the
+        attack stage passes."""
+        fixed = {i.get("cwe") for i in (targets if targets is not None else original_issues)
+                 if i.get("taint") == "tainted"}
+        notes = Counter(i["type"] for i in patched_issues
+                        if i.get("taint") == "clean" and i.get("cwe") in fixed)
+        return new if new and not Counter(new) - notes else []
 
     # ------------------------------------------------------------ stage 3 --
     def check_behaviour(self, original: str, patched: str) -> StageResult:
         secret_env = replacement_env(original, patched)
-        payload = json.dumps({"original": original, "patched": patched,
+        payload = {"original": original, "patched": patched,
                               "secrets": [v for _, v in find_secrets(original)],
                               "secret_env": secret_env,
                               "max_examples": self.max_examples,
-                              "strict_exceptions": self.strict_exceptions})
-        env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
-        env["PYTHONHASHSEED"] = "0"
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
+                              "strict_exceptions": self.strict_exceptions}
         # The sandbox runs in a throwaway folder; without a fixed location Hypothesis
         # rebuilds its Unicode tables on every run, which takes several seconds.
-        env["HYPOTHESIS_STORAGE_DIRECTORY"] = os.path.join(
-            os.path.expanduser("~"), ".cache", "aiverify", "hypothesis")
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                proc = subprocess.run(
-                    [sys.executable, "-E", HARNESS],
-                    input=payload, capture_output=True, text=True, cwd=tmp, env=env,
-                    timeout=self.behaviour_timeout,
-                )
-        except subprocess.TimeoutExpired:
+        cache = os.path.join(os.path.expanduser("~"), ".cache", "aiverify", "hypothesis")
+        proc = run_harness("sandbox_harness.py", [payload], self.behaviour_timeout, flags=("-E",),
+                           env={"HYPOTHESIS_STORAGE_DIRECTORY": cache})[0]
+        if proc["timeout"]:
             return StageResult("behaviour", WARN,
                                f"Inconclusive: sandbox timed out after {self.behaviour_timeout:.0f}s "
                                "(possible infinite loop)")
         try:
-            report = json.loads(proc.stdout)
+            report = json.loads(proc["out"])
         except json.JSONDecodeError:
-            err = (proc.stderr or "no output").strip().splitlines()[-1:]
+            err = (proc["err"] or "no output").strip().splitlines()[-1:]
             return StageResult("behaviour", WARN, f"Inconclusive: sandbox error ({' '.join(err)})")
 
         funcs = report["functions"]
@@ -202,25 +206,47 @@ class PatchVerifier:
     # ------------------------------------------------------------ stage 4 --
     def check_exploit(self, original: str, patched: str, issues: list[dict]) -> StageResult:
         """Replay the exploits that work on the original against the patch."""
-        from aiverify.verifier.exploit import CATEGORY, CONFIRMED, confirm, still_exploitable
+        from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, attack, breakage,
+                                               confirm)
 
         targets = [i for i in issues if i.get("type") in CATEGORY]
         if not targets:
             return StageResult("exploit", SKIP, "No injection-class findings to replay")
         verdicts = confirm(original, targets)
-        confirmed = sorted({CATEGORY[i["type"]] for i, v in zip(targets, verdicts)
-                            if v.status == CONFIRMED})
-        if not confirmed:
+        phases: dict[str, tuple] = {}
+        for i, v in zip(targets, verdicts):
+            if v.status == CONFIRMED:
+                phases[CATEGORY[i["type"]]] = ("module", "handler")
+        for i, v in zip(targets, verdicts):
+            # Reachable only through a function's arguments: attack those arguments too.
+            if v.status == CONDITIONAL:
+                phases[CATEGORY[i["type"]]] = ("module", "handler", "call")
+        if not phases:
             return StageResult("exploit", SKIP, "No exploit reproduced on the original code")
-        surviving = {c: e for c in confirmed if (e := still_exploitable(patched, c))}
+        surviving, tried = {}, 0
+        for cat in sorted(phases):
+            hits, n = attack(patched, cat, full=self.adversarial, phases=phases[cat])
+            tried += n
+            if hits:
+                surviving[cat] = hits
         if surviving:
+            def show(cat, hits):
+                h = hits[0]
+                return (f"{cat}: payload {h['payload']!r} made line {h['line']} {h['sink']} "
+                        f"receive: {h['value']} ({len(hits)} attack(s) succeed)")
             return StageResult("exploit", FAIL,
                                "Exploit still works after the patch: " +
-                               "; ".join(f"{c} ({e})" for c, e in surviving.items()),
-                               {"surviving": surviving})
+                               "; ".join(show(c, h) for c, h in surviving.items()),
+                               {"surviving": surviving, "attacks": tried})
+        for cat in sorted(phases):
+            broken = breakage(patched, cat)
+            if broken and not breakage(original, cat):
+                return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
+                                   f"input, so it could not be attacked ({broken})", {"attacks": tried})
         return StageResult("exploit", PASS,
-                           f"Exploit replayed on original ({', '.join(confirmed)}) no longer "
-                           "works on the patch", {"eliminated": confirmed})
+                           f"Exploit replayed on original ({', '.join(sorted(phases))}) no longer "
+                           f"works on the patch; {tried} attack variations tried",
+                           {"eliminated": sorted(phases), "attacks": tried})
 
     # ----------------------------------------------------------- pipeline --
     def verify(self, original: str, patched: str, original_issues: list[dict],
@@ -259,9 +285,14 @@ class PatchVerifier:
         if check_exploit:
             stages.append(self.check_exploit(original, patched, targets or original_issues))
             exp = stages[-1].status
+        downgraded = sec.details.get("downgraded")
+        if exp == PASS and sec.status == FAIL and downgraded and not remaining:
+            sec.status, new = PASS, []
+            sec.message = (f"All {len(resolved)} targeted issue(s) resolved; {', '.join(downgraded)} "
+                           "remains as a note on cleaned data, which the attack stage could not break")
         if exp == FAIL:
             status = PARTIAL if (not new and resolved) else REJECTED
-        elif sec.status == PASS and beh in (PASS, SKIP):
+        elif sec.status == PASS and beh in (PASS, SKIP) and exp != WARN:
             status = VERIFIED
         elif not new and resolved:
             status = PARTIAL

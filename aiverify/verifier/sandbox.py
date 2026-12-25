@@ -1,0 +1,130 @@
+"""Where analysed code runs when a check has to execute it.
+
+  process  (default) a separate Python process in a temporary folder. Dangerous calls are
+           replaced by recorders, but it is NOT a security boundary against hostile code.
+  docker   a throwaway container: no network, read-only file system, no capabilities,
+           unprivileged user, and memory, CPU and process limits. Use it for code you do not trust.
+
+Selected with AIVERIFY_SANDBOX, `aiverify --sandbox docker`, or set_mode(). Docker mode never
+falls back to the weaker one: if Docker is unavailable the check fails with SandboxError.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FILES = ("sandbox_driver.py", "sandbox_harness.py", "exploit_harness.py")
+MODES = ("process", "docker")
+DOCKERFILE = """\
+FROM python:3.12-slim
+RUN pip install --no-cache-dir "hypothesis>=6,<7" pyyaml
+COPY *.py /sandbox/
+ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 HYPOTHESIS_STORAGE_DIRECTORY=/opt/hypothesis
+RUN python -c "from hypothesis import strategies as s; s.text().validate(); s.characters().example()" \\
+    && chmod -R a+rX /opt/hypothesis /sandbox
+USER 65534:65534
+WORKDIR /tmp
+"""
+_mode: str | None = None
+
+
+class SandboxError(RuntimeError):
+    """The requested sandbox is not available."""
+
+
+def set_mode(mode: str | None) -> None:
+    global _mode
+    if mode is not None and mode not in MODES:
+        raise ValueError(f"unknown sandbox {mode!r}; choose from {', '.join(MODES)}")
+    _mode = mode
+
+
+def mode() -> str:
+    m = _mode or os.getenv("AIVERIFY_SANDBOX", "process").strip().lower() or "process"
+    if m not in MODES:
+        raise SandboxError(f"AIVERIFY_SANDBOX={m!r} is not one of {', '.join(MODES)}")
+    return m
+
+
+def _docker(*args, **kw):
+    exe = shutil.which("docker")
+    if not exe:
+        raise SandboxError("Docker is not installed")
+    return subprocess.run([exe, *args], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", **kw)
+
+
+def image_tag() -> str:
+    h = hashlib.sha256(DOCKERFILE.encode())
+    for f in FILES:
+        with open(os.path.join(HERE, f), "rb") as fh:
+            h.update(fh.read().replace(b"\r\n", b"\n"))
+    return f"aiverify-sandbox:{h.hexdigest()[:12]}"
+
+
+def ensure_image() -> str:
+    """Build the sandbox image once per version of the harness files."""
+    tag = image_tag()
+    if _docker("image", "inspect", tag).returncode == 0:
+        return tag
+    with tempfile.TemporaryDirectory() as ctx:
+        for f in FILES:
+            shutil.copy(os.path.join(HERE, f), ctx)
+        with open(os.path.join(ctx, "Dockerfile"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(DOCKERFILE)
+        out = _docker("build", "-q", "-t", tag, ctx, timeout=600)
+    if out.returncode:
+        raise SandboxError(f"could not prepare the Docker sandbox: {out.stderr.strip()[-300:]}")
+    return tag
+
+
+def docker_args(tag: str, name: str) -> list[str]:
+    return ["run", "--rm", "-i", "--name", name, "--network", "none", "--read-only",
+            "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m", "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges", "--pids-limit", "128", "--memory", "768m",
+            "--memory-swap", "768m", "--cpus", "2", "--user", "65534:65534",
+            tag, "python", "-I", "/sandbox/sandbox_driver.py"]
+
+
+def run_harness(harness: str, requests: list[dict], timeout: float, flags=("-E", "-I"),
+                env: dict | None = None, jobs: int = 6) -> list[dict]:
+    """Run each request through `harness` in the selected sandbox, in order."""
+    if not requests:
+        return []
+    docker = mode() == "docker"
+    jobs = min(jobs, 2) if docker else jobs
+    job = json.dumps({"harness": harness, "requests": requests, "timeout": timeout, "jobs": jobs,
+                      "flags": [f for f in flags if not (docker and f == "-E")]})
+    # Upper bound if every request times out, plus start-up.
+    limit = timeout * (len(requests) // jobs + 1) + 30
+    if docker:
+        tag, name = ensure_image(), f"aiverify-{uuid.uuid4().hex[:12]}"
+        try:
+            proc = _docker(*docker_args(tag, name), input=job, timeout=limit)
+        except subprocess.TimeoutExpired:
+            _docker("kill", name)
+            return [{"out": "", "err": "", "timeout": True}] * len(requests)
+        if proc.returncode and not proc.stdout.strip():
+            raise SandboxError(f"Docker sandbox failed: {proc.stderr.strip()[-300:]}")
+    else:
+        base = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
+        base.update(PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1", **(env or {}))
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                proc = subprocess.run([sys.executable, "-I", os.path.join(HERE, "sandbox_driver.py")],
+                                      input=job, capture_output=True, text=True, cwd=tmp, env=base,
+                                      timeout=limit)
+            except subprocess.TimeoutExpired:
+                return [{"out": "", "err": "", "timeout": True}] * len(requests)
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return [{"out": "", "err": (proc.stderr or "no output")[-300:], "timeout": False}] * len(requests)

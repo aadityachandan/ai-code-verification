@@ -252,6 +252,10 @@ def main(argv=None):
     parser.add_argument("--confirm", action="store_true",
                         help="Replay attack payloads in a sandbox to confirm findings. RUNS the "
                              "analysed code (dangerous calls are replaced by recorders)")
+    parser.add_argument("--sandbox", choices=["process", "docker"], default=None,
+                        help="Where checks that run the code do so: a separate process (default, "
+                             "not a security boundary) or a locked-down Docker container "
+                             "(use it for code you do not trust)")
     parser.add_argument("--baseline", metavar="GIT_REF",
                         help="Only report findings that are new since this git revision "
                              "(e.g. origin/main in a pull request)")
@@ -276,6 +280,16 @@ def main(argv=None):
     kwargs = dict(use_ai=not args.no_ai, max_ai_attempts=args.attempts,
                   check_behaviour=not args.no_behaviour, repair=not args.scan_only,
                   triage=triage, explain_llm=llm, confirm_exploits=args.confirm)
+
+    from aiverify.verifier import sandbox
+    try:
+        if args.sandbox:
+            sandbox.set_mode(args.sandbox)
+        if sandbox.mode() == "docker" and (args.confirm or not args.scan_only):
+            sandbox.ensure_image()  # fail now, not halfway through the scan
+    except sandbox.SandboxError as e:
+        print(f"aiverify: {e}", file=sys.stderr)
+        return 2
 
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:

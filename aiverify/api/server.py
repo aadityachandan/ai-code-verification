@@ -121,6 +121,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=422, detail=data["error"])
         return data
 
+    from aiverify.verifier.sandbox import SandboxError
+
+    @app.exception_handler(SandboxError)
+    def sandbox_unavailable(request, exc):
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=503, content={"detail": f"Sandbox unavailable: {exc}"})
+
     @app.get("/", include_in_schema=False)
     def root():
         from fastapi.responses import RedirectResponse

@@ -137,10 +137,31 @@ issues ──► Attempt 0: rule-based AST rewrite ──► verify ──► VE
 | 1. Syntax | The patched file parses |
 | 2. Security | Re-running the static analyser shows every targeted issue is gone and **no new issue types** were introduced |
 | 3. Behaviour | **Differential property-based testing**: Hypothesis generates inputs for every top-level function, runs the original and patched versions in a sandboxed subprocess (dangerous calls such as `os.system`, `subprocess`, file writes and sockets are stubbed out; timeout; empty env), and compares the results. Divergences are reported with a minimal counterexample |
+| 4. Exploit | The attack that works on the original, up to about 20 variations that beat common incomplete fixes, and **payloads built from the patch's own checks** (a `startswith("https://api.example.com")` check is attacked with `https://api.example.com@169.254.169.254/`) must all fail |
 
 Each result is labelled **VERIFIED** (all stages pass), **PARTIAL** (safer, but not every check passed) or **REJECTED** (the original code is kept). When the LLM's patch is rejected, the verifier's report, including counterexamples, is sent back to it for the next attempt.
 
-> The sandbox is best-effort isolation, not a security boundary. Run untrusted code inside a container.
+> By default the code under test runs in a separate process with dangerous calls replaced, which is **not** a
+> security boundary. For code you do not trust use `aiverify --sandbox docker` (or `AIVERIFY_SANDBOX=docker`):
+> a throwaway container with no network, a read-only file system, no capabilities, an unprivileged user and
+> memory, CPU and process limits. It never falls back to the weaker mode.
+
+### Does "verified" mean anything?
+
+[`benchmark/badfix`](benchmark/badfix/catalog.py) holds 122 fixes that look right but still let an attack
+through (a deny-list that misses newlines, `html.escape` in front of a shell, a folder check that
+`uploads_private` passes) and 48 that work. Every label is proven against the real shell, SQLite, file
+system, Flask, Django, Jinja or browser. On the 51 written after the checker was finished:
+
+| Check | Bad fixes accepted | Good fixes accepted |
+|---|---|---|
+| Bandit reports nothing any more | 17/35 (49%) | 11/16 |
+| aiverify's re-scan alone | 2/35 (6%) | 6/16 |
+| Attacks alone | 2/35 (6%) | 16/16 |
+| **Re-scan and attacks (what VERIFIED requires)** | **0/35** | **6/16** |
+
+So a VERIFIED label is hard to get wrongly, at a price: 10 of 16 good fixes written in styles the scanner does
+not recognise were not accepted. [Full results](benchmark/results/BADFIX.md).
 
 ---
 
@@ -410,13 +431,14 @@ aiverify app/ --scan-only --triage --explain-ai    # LLM wording, citations enfo
 
 | Held-out split | ROC AUC | Average precision |
 |---|---|---|
-| Ranking by severity + confidence | 0.646 | 90.8% |
-| **Ranking by exploitability** | **0.792** | **94.0%** |
+| Ranking by severity + confidence | 0.706 | 94.8% |
+| Ranking by exploitability | 0.762 | 95.2% |
 
 BM25 retrieves a passage for the correct CWE first for 100% of the distinct finding texts, with the
 CWE id withheld from the query. Caveats: the corpus is small and the detector is already precise,
-so there is little noise to rank away (4 noise findings on the held-out split); and the model
-deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
+so there is little noise to rank away (3 noise findings on the held-out split, 8 overall), which is
+too few to say that either ranking is better: over all cases severity is slightly ahead (0.818 vs
+0.805). What the score adds is the written reasons. The model also deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
 exploitable" band keeps only web-reachable findings.
 
 ---
@@ -425,9 +447,10 @@ exploitable" band keeps only web-reachable findings.
 
 | Evaluation | Result |
 |---|---|
-| Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% |
+| Labelled corpus, held-out split (142 cases, 11 CWE classes) | **F1 90.9%** vs Bandit 79.1% (93.0% since a false alarm seen in this split was fixed; 90.9% is the last untouched score) |
 | Deliberately vulnerable apps (pygoat, dvpwa, vulpy; hand-labelled) | **11/11 found, 2 false positives** vs Bandit 10/11 with 6 |
 | Exploit replay in the sandbox | **69/72 findings confirmed (96%), 0 false confirmations** |
+| Plausible but wrong fixes accepted as VERIFIED (35 held out) | **0/35**, vs 17/35 when trusting a Bandit re-scan; 6/16 good fixes accepted |
 | Verified repair, rules only (no LLM) | **55/85 verified (65%)**; exploit eliminated in 52/52 replayable cases |
 | Verified repair, rules then Gemini (held-out split, up to 3 attempts) | **16/22 verified**, vs 14/22 with rules alone ([how this was counted](benchmark/results/REPAIR_ai3.md)) |
 | Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **44%** vs Bandit 40%; localized **32%** vs 26%; fix-sensitive **17%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (17% vs 24% localized) |

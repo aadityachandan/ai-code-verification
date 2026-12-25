@@ -545,7 +545,9 @@ def fix_path(tree, line) -> bool:
 SAFE_REDIRECT = '''
 def _safe_redirect(target, default="/"):
     """Only allow local paths ("/account"), never another site ("//evil", "https://...")."""
-    if target and target.startswith("/") and not target.startswith("//") and "\\\\" not in target:
+    # Browsers and frameworks drop tabs and newlines, so "/\\t/evil" would become "//evil".
+    if (target and target.startswith("/") and not target.startswith("//")
+            and "\\\\" not in target and target.isprintable()):
         return target
     return default
 '''

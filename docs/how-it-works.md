@@ -54,5 +54,21 @@ verifier's feedback on each failed attempt. A candidate is **VERIFIED** only if:
 2. **security** – re-analysis shows the targeted findings gone and nothing new;
 3. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
    functions behave differently (minimal counterexamples are fed back to the LLM);
-4. **exploit** – every payload variant that worked on the original fails on the patch
-   (stops "fixes" that only strip spaces or block one encoding).
+4. **exploit** – when an attack works on the original, the patch is attacked with every payload
+   variation and with payloads built from the patch's own checks (`verifier/attacks.py`): constants in
+   `startswith`/`endswith`/`in` tests, text matching an unanchored regular expression, and sibling folders
+   of the allowed one. All must fail. A patch that crashes on every input is inconclusive, not safe.
+
+A finding that turns from "attacker input reaches `os.system`" into "`os.system` is called with cleaned
+input" counts as resolved only if this fourth stage passes, because static analysis cannot tell whether the
+cleaning suits the sink.
+
+## Sandbox modes (`aiverify/verifier/sandbox.py`)
+
+| Mode | What it is |
+|---|---|
+| `process` (default) | A separate Python process in a temporary folder with dangerous calls replaced by recorders. Not a security boundary |
+| `docker` | A throwaway container: no network, read-only root, `noexec` scratch folder, no capabilities, `no-new-privileges`, unprivileged user, memory/CPU/process limits |
+
+Choose with `--sandbox docker` or `AIVERIFY_SANDBOX=docker`. If Docker is not available the check fails;
+it never falls back.

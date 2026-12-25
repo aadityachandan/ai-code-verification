@@ -18,7 +18,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
    decide whether the attack survived (e.g. a quote-aware shell tokenizer).
 4. **Verified repair**: rules, then an LLM with structured output and verifier feedback;
    accepted only after syntax, re-analysis, Hypothesis differential testing and exploit
-   replay with bypass variants.
+   replay with bypass variants and payloads built from the patch's own checks.
 
 ## Results
 
@@ -28,7 +28,8 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Held-out false-positive rate | **16.7%** | 33.3% |
 | Real vulnerable apps: found / false positives | **11/11 / 2** | 10/11 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
-| Exploitability vs severity ranking, held-out ROC AUC | **0.798** vs 0.696 | n/a |
+| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings, not conclusive) | 0.762 vs 0.706 | n/a |
+| Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
 | 266 real CVEs: detected / localized / fix-sensitive | **44%** / **32%** / **17%** | 40% / 26% / 11% |
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
@@ -62,6 +63,28 @@ files the fix changed are scanned and the input usually enters elsewhere.
 The three unconfirmed findings are deliberate: when a local command-line user supplies
 the whole file path, reading it is their own privilege, not traversal.
 
+### How trustworthy is "verified"?
+
+Checking a repair with one exploit is known to overstate success, so the verifier was itself tested with
+deliberately bad fixes. `benchmark/badfix` contains 122 plausible but broken fixes and 48 working ones
+across eight classes; each label is proven by running the program against the real interpreter, not by
+aiverify. The first version of the tougher check found a hole in aiverify's own redirect rule (Flask drops
+the tab in `/<tab>/evil.example`), a benchmark case wrongly labelled safe for the same reason, and that
+`ipaddress.ip_address()` accepts shell metacharacters in an IPv6 zone.
+
+| Check | Bad accepted, held out | Good accepted, held out | Bad accepted, development |
+|---|---|---|---|
+| Bandit re-scan | 17/35 | 11/16 | 43/87 |
+| aiverify re-scan | 2/35 | 6/16 | 22/87 |
+| Re-scan + the original exploit | 1/35 | 6/16 | 14/87 |
+| All attacks, no re-scan | 2/35 | 16/16 | 2/87 |
+| **Re-scan + all attacks** | **0/35** | **6/16** | **0/87** |
+
+The two stages miss different things, so together they accept none. The cost is strictness: ten working
+fixes in unfamiliar styles (dictionary lookups, character sets, `Path.name`) survive every attack but are
+still flagged by the re-scan. The fixes and the attacks have the same author, so an independent set could
+do worse; 0 of 35 is compatible with a true rate of up to about 10% (95% Wilson interval).
+
 ## Limitations
 
 - Command injection recall on real CVEs is still below Bandit's (17% vs 24% localized):
@@ -76,7 +99,7 @@ the whole file path, reading it is their own privilege, not traversal.
 - A hardcoded-secret fix is verified on the assumption that the new environment variable is
   set to the old value. The check that the secret is gone covers constants, concatenation,
   joins and any module-level value, but not a value re-assembled or decoded inside a function.
-- The exploit sandbox replaces dangerous calls but is not a security boundary; it is only
-  run on code the user chose to execute.
+- The default sandbox replaces dangerous calls but is not a security boundary; use `--sandbox docker` for
+  code you do not trust. A container still shares the host's kernel.
 - Cross-file analysis resolves direct imports; dynamic dispatch, decorators that wrap
   calls, and class hierarchies across modules are not modelled.

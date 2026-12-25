@@ -80,12 +80,19 @@ SANITIZERS = {
     "shlex.quote", "pipes.quote", "quote", "os.path.basename", "basename",
     "ast.literal_eval", "literal_eval", "html.escape", "escape", "markupsafe.escape",
     "re.escape", "secure_filename", "werkzeug.utils.secure_filename", "uuid.UUID",
-    "json.dumps",
+    "json.dumps", "ipaddress.IPv4Address", "IPv4Address",
 }
 
 # Guard predicates that validate a value when they are true.
 GUARD_METHODS = {"startswith", "endswith", "isdigit", "isdecimal", "isnumeric", "isalnum",
                  "isalpha", "isidentifier", "fullmatch", "match"}
+
+# Calls whose result still identifies the input, so checking the result checks the input:
+# `full = os.path.realpath(os.path.join(BASE, name))`, `parts = urlparse(url)`.
+DERIVING_CALLS = {"abspath", "realpath", "normpath", "join", "resolve", "absolute", "joinpath",
+                  "Path", "PurePath", "urlparse", "urlsplit", "safe_join"}
+HOST_ATTRS = {"hostname", "netloc"}
+SAFE_URL_CHECKS = {"url_has_allowed_host_and_scheme", "is_safe_url"}
 
 SUBPROCESS_FUNCS = {"run", "call", "check_call", "check_output", "Popen"}
 SHELL_FUNCS = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput",
@@ -231,6 +238,7 @@ class SecurityDetector:
         self._return_stack: list[list[int]] = []
         # provenance: which source labels (e.g. "request.args", "input()") reach a name
         self._prov: dict[str, set] = {}
+        self._derived: dict[str, set] = {}  # path/URL variable -> names it was built from
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[_Function] = []
         self._from_imports: dict[str, str] = {}  # local name -> "module.attr"
@@ -687,6 +695,11 @@ class SecurityDetector:
     def _bind(self, target, value, env, rhs=None):
         if isinstance(target, ast.Name):
             env[target.id] = value
+            origins = self._derivation(rhs) - {target.id} if rhs is not None else set()
+            if origins:
+                self._derived[target.id] = origins
+            else:
+                self._derived.pop(target.id, None)
             if rhs is not None and value == TAINTED:
                 self._prov.setdefault(target.id, set()).update(self._expr_sources(rhs))
                 for n in ast.walk(rhs):
@@ -725,8 +738,45 @@ class SecurityDetector:
             self._sink(ret, value, "XSS", "XSSRisk", "HTML response", label="HTML response")
 
     # ---------------------------------------------------------- guards --
+    @staticmethod
+    def _derivation(node) -> set:
+        """Names a path or URL expression is built from, or an empty set."""
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):  # BASE / name
+            return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+        if isinstance(node, ast.Call):
+            short = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+            if short in DERIVING_CALLS:
+                called = {id(n) for c in ast.walk(node) if isinstance(c, ast.Call)
+                          and isinstance(c.func, ast.Name) for n in [c.func]}
+                return {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and id(n) not in called}
+        return set()
+
+    def _origins(self, names) -> set:
+        """`names` plus everything they were derived from."""
+        out, todo = set(), list(names)
+        while todo:
+            n = todo.pop()
+            if n not in out:
+                out.add(n)
+                todo += self._derived.get(n, ())
+        return out
+
+    def _host_of(self, node) -> set:
+        """Names whose URL host `node` is: urlparse(u).hostname, parts.netloc."""
+        while isinstance(node, ast.BoolOp):  # (urlparse(u).hostname or "")
+            node = node.values[0]
+        if isinstance(node, ast.Attribute) and node.attr in HOST_ATTRS:
+            if isinstance(node.value, ast.Name):
+                return {node.value.id} if node.value.id in self._derived else set()
+            return self._derivation(node.value)
+        return set()
+
     def _guards(self, test):
         """Return (names CLEAN when test is true, names CLEAN when test is false)."""
+        pos, neg = self._direct_guards(test)
+        return self._origins(pos), self._origins(neg)
+
+    def _direct_guards(self, test):
         if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
             pos, neg = self._guards(test.operand)
             return neg, pos
@@ -735,6 +785,21 @@ class SecurityDetector:
             if isinstance(test.op, ast.And):
                 return set().union(*(p for p, _ in parts)), set()
             return set(), set().union(*(n for _, n in parts))
+        if isinstance(test, ast.Compare) and len(test.ops) == 1:
+            op, left, right = test.ops[0], test.left, test.comparators[0]
+            host = self._host_of(left)
+            if host and isinstance(op, (ast.In, ast.Eq)):
+                return host, set()
+            if host and isinstance(op, (ast.NotIn, ast.NotEq)) and not (
+                    isinstance(right, ast.Constant) and not right.value):
+                return set(), host
+            for side in (left, right):  # os.path.commonpath([base, full]) == base
+                if isinstance(side, ast.Call) and (dotted(side.func) or "").split(".")[-1] == "commonpath":
+                    names = {n.id for a in side.args for n in ast.walk(a) if isinstance(n, ast.Name)}
+                    if isinstance(op, ast.Eq):
+                        return names, set()
+                    if isinstance(op, ast.NotEq):
+                        return set(), names
         if isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.left, ast.Name):
             op = test.ops[0]
             if isinstance(op, ast.In):
@@ -745,6 +810,13 @@ class SecurityDetector:
                 return {test.left.id}, set()
         if isinstance(test, ast.Call):
             func = test.func
+            if isinstance(func, ast.Attribute) and func.attr == "is_relative_to":
+                if isinstance(func.value, ast.Name):
+                    return {func.value.id}, set()
+                return self._derivation(func.value), set()
+            if (dotted(func) or "").split(".")[-1] in SAFE_URL_CHECKS and test.args \
+                    and isinstance(test.args[0], ast.Name):
+                return {test.args[0].id}, set()
             if isinstance(func, ast.Attribute) and func.attr in GUARD_METHODS:
                 if isinstance(func.value, ast.Name) and func.attr not in ("match", "fullmatch"):
                     return {func.value.id}, set()
