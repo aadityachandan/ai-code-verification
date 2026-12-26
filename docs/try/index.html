@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try aiverify in your browser</title>
+  <meta name="description" content="Paste Python code, see the security bugs in it, watch an attack prove them, and get a checked fix. Runs entirely in your browser.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">aiverify</a>
+    <nav><a href="../how-it-works/">How it works</a><a href="https://github.com/aadityachandan/ai-code-verification">Source on GitHub</a></nav>
+  </header>
+  <main>
+    <h1>Find a security bug, prove it, fix it</h1>
+    <p>Pick an example or paste your own Python code. The scanner runs inside this page, so your code stays on your computer.</p>
+    <div class="columns">
+      <section aria-label="Code">
+        <div class="bar">
+          <label for="example">Example</label>
+          <select id="example"></select>
+          <button id="scan" class="primary" disabled>Scan</button>
+        </div>
+        <div class="editor">
+          <pre id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Python code"></textarea>
+        </div>
+      </section>
+      <section aria-label="Findings">
+        <p id="status" role="status"><span class="spinner"></span>Starting Python in your browser. This downloads about 6 MB the first time.</p>
+        <ol id="findings"></ol>
+      </section>
+    </div>
+    <p class="hint">To prove a finding, the code runs here in your browser with attack text as input, and the dangerous call is
+      replaced by a recorder. The command line does more: it scans whole projects, rules findings out with the Z3 solver and compares
+      the behaviour of a fix. <a href="../getting-started/">Install it</a>.</p>
+  </main>
+  <script src="page.js" type="module"></script>
+</body>
+</html>
