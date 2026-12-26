@@ -14,3 +14,4 @@ benchmark/realworld/.cache/
 benchmark/realapps/.cache/
 flow_graph.html
 site/
+node_modules/

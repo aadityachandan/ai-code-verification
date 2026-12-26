@@ -17,6 +17,7 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - How it works: how-it-works.md
+  - Web platform: platform.md
   - AI coding tools (MCP): mcp.md
   - Unknown libraries: library-rules.md
   - Benchmarks: benchmarks.md

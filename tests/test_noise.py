@@ -16,6 +16,7 @@ SUB = "import shlex, subprocess, sys\nu = input()\n"
     "cmd = ['ls']\ncmd = u\nsubprocess.run(cmd)\n",
     "if u:\n    cmd = u\nelse:\n    cmd = ['ls']\nsubprocess.run(cmd)\n",
     "if u:\n    cmd = ['ls']\nelse:\n    cmd = u\nsubprocess.run(cmd)\n",
+    "if u:\n    cmd = ['bash', '-c', u]\nelse:\n    cmd = ['ls']\nsubprocess.run(cmd)\n",
     "cmd = [u, '-l']\nsubprocess.run(cmd)\n",
     "cmd = ['bash', '-c', 'ls ' + u]\nsubprocess.run(cmd)\n",
     "cmd = ['ls', u]\nsubprocess.run(cmd, shell=True)\n",
@@ -32,6 +33,10 @@ def test_attacker_controls_the_command(code):
 ])
 def test_attacker_controls_only_an_argument(code, kind):
     assert [k for k, _ in found(SUB + code)] == [kind]
+
+
+def test_fixed_program_in_a_variable_is_like_one_in_the_call():
+    assert found(SUB + "if u:\n    cmd = ['nslookup', '--', u]\nelse:\n    cmd = ['dig', '--', u]\nsubprocess.run(cmd)\n") == []
 
 
 WEB = "from flask import Flask, redirect, request, url_for\napp = Flask(__name__)\n@app.route('/<n>')\ndef f(n):\n"

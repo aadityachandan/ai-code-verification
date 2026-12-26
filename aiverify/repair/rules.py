@@ -145,21 +145,55 @@ def resolve(tree, node) -> str:
     return name
 
 
+def scope_of(tree, line: int):
+    """The innermost function around `line`, else the module: a name means something else elsewhere."""
+    around = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+              and _span(n)[0] <= line <= _span(n)[1]]
+    return min(around, key=lambda n: _span(n)[1] - _span(n)[0], default=tree)
+
+
+def _uses(scope, name: str):
+    return [n for n in ast.walk(scope) if isinstance(n, ast.Name) and n.id == name]
+
+
+def assignments(tree, name: str, before_line: int) -> list:
+    """Every plain `name = <expr>` that could reach `before_line` (one per branch of an if), when `name`
+    is read exactly once, so that rewriting them cannot affect other uses. Otherwise empty."""
+    scope = scope_of(tree, before_line)
+    found = [n for n in ast.walk(scope) if isinstance(n, ast.Assign) and n.lineno < before_line
+             and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id == name]
+    uses = _uses(scope, name)
+    reads = sum(isinstance(n.ctx, ast.Load) for n in uses)
+    writes = sum(isinstance(n.ctx, ast.Store) for n in uses)
+    return found if reads == 1 and writes == len(found) else []
+
+
 def single_assignment(tree, name: str, before_line: int):
     """The last plain `name = <expr>` before `before_line` when `name` is read exactly
     once afterwards (so rewriting the assignment cannot affect other uses)."""
-    assigns = [n for n in ast.walk(tree) if isinstance(n, ast.Assign) and n.lineno < before_line
+    scope = scope_of(tree, before_line)
+    assigns = [n for n in ast.walk(scope) if isinstance(n, ast.Assign) and n.lineno < before_line
                and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and n.targets[0].id == name]
     if not assigns:
         return None
     last = max(assigns, key=lambda n: n.lineno)
-    reads = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == name
-             and isinstance(n.ctx, ast.Load) and n.lineno > last.lineno]
-    writes_between = [n for n in ast.walk(tree) if isinstance(n, (ast.Assign, ast.AugAssign))
-                      and last.lineno < n.lineno < before_line and any(
-                          isinstance(t, ast.Name) and t.id == name for t in
-                          (n.targets if isinstance(n, ast.Assign) else [n.target]))]
-    return last if len(reads) == 1 and not writes_between else None
+    later = [n for n in _uses(scope, name) if n.lineno > last.lineno]
+    written = any(isinstance(n.ctx, ast.Store) and n.lineno < before_line for n in later)
+    return last if sum(isinstance(n.ctx, ast.Load) for n in later) == 1 and not written else None
+
+
+def only_value(tree, name: str, before_line: int):
+    """The expression `name` holds at `before_line` when it is assigned once in this function and nothing
+    it is built from changes. Unlike single_assignment() the name may be read elsewhere too."""
+    scope = scope_of(tree, before_line)
+    writes = [n for n in _uses(scope, name) if isinstance(n.ctx, ast.Store)]
+    assign = [n for n in ast.walk(scope) if isinstance(n, ast.Assign) and n.targets == writes and n.lineno < before_line]
+    if len(assign) != 1:
+        return None
+    inputs = {n.id for n in ast.walk(assign[0].value) if isinstance(n, ast.Name)}
+    changed = any(isinstance(n.ctx, ast.Store) and n.lineno >= assign[0].lineno for i in inputs for n in _uses(scope, i))
+    pure = not any(isinstance(n, (ast.Call, ast.Await, ast.NamedExpr)) for n in ast.walk(assign[0].value))
+    return assign[0].value if pure and not changed else None
 
 
 def pieces(expr) -> Optional[list]:
@@ -187,6 +221,21 @@ def pieces(expr) -> Optional[list]:
     if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Mod) and \
             isinstance(expr.left, ast.Constant) and isinstance(expr.left.value, str):
         fmt = expr.left.value
+        if isinstance(expr.right, ast.Dict):
+            named = {k.value: v for k, v in zip(expr.right.keys, expr.right.values) if isinstance(k, ast.Constant)}
+            out = []
+            for p in re.split(r"(%\(\w+\)[sd]|%%)", fmt):
+                if p.startswith("%("):
+                    if p[2:-2] not in named:
+                        return None
+                    out.append(("e", named[p[2:-2]]))
+                elif p == "%%":
+                    out.append(("c", "%"))
+                elif "%" in p:
+                    return None
+                elif p:
+                    out.append(("c", p))
+            return out
         values = expr.right.elts if isinstance(expr.right, ast.Tuple) else [expr.right]
         parts = re.split(r"(%[sd%])", fmt)
         out, vi = [], 0
@@ -339,19 +388,24 @@ def fix_command(tree, line) -> bool:
             continue
         arg = call.args[0]
         argv = argv_from(arg)
-        assign = None
+        assigns = []
         if argv is None and isinstance(arg, ast.Name):
-            assign = single_assignment(tree, arg.id, call.lineno)
-            if assign is not None:
-                argv = argv_from(assign.value)
+            single = single_assignment(tree, arg.id, call.lineno)
+            assigns = assignments(tree, arg.id, call.lineno) or ([single] if single is not None else [])
+            argvs = [argv_from(a.value) for a in assigns]
+            if not argvs or None in argvs:
+                continue  # every branch has to become a list, or the call breaks on the other one
+            argv = argvs[0]
         if argv is None:
             continue
-        add_separator(argv)
         sp = name_for(tree, "subprocess")
-        if assign is not None:
-            assign.value = argv
+        if assigns:
+            for a, value in zip(assigns, argvs):
+                add_separator(value)
+                a.value = value
             new_arg = arg
         else:
+            add_separator(argv)
             new_arg = argv
         if name == "os.system":
             # os.system returns the exit status; subprocess.call returns the return code
@@ -398,7 +452,7 @@ def parameterize(expr, placeholder) -> Optional[tuple]:
     ps = pieces(expr)
     if not ps or not any(k == "e" for k, _ in ps):
         return None
-    query, params = "", []
+    query, params, mark = "", [], "\0"
     i = 0
     while i < len(ps):
         kind, v = ps[i]
@@ -431,15 +485,17 @@ def parameterize(expr, placeholder) -> Optional[tuple]:
                 i += 1
             if not closed:
                 return None
-            query += placeholder
+            query += mark
             params.append(_str_concat(inner))
         else:
-            query += placeholder
+            query += mark
             params.append(v)
             i += 1
     if "'" in query and query.count("'") % 2:
         return None
-    return query, params
+    if placeholder == "%s":  # these drivers use % for parameters, so any other % is doubled
+        query = query.replace("%", "%%")
+    return query.replace(mark, placeholder), params
 
 
 def fix_sql(tree, line) -> bool:
@@ -457,6 +513,9 @@ def fix_sql(tree, line) -> bool:
             assign = single_assignment(tree, q.id, call.lineno)
             if assign is not None:
                 res = parameterize(assign.value, placeholder)
+            else:  # also logged or shown somewhere: leave the variable, change the call
+                value = only_value(tree, q.id, call.lineno)
+                res = parameterize(value, placeholder) if value is not None else None
         if res is None:
             continue
         query, params = res

@@ -363,8 +363,8 @@ class SecurityDetector:
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[_Function] = []
         self.classes: dict[str, _Class] = {}
-        # variable -> the argument list last stored in it, None once it held anything else
-        self._argvs: dict[str, Optional[ast.List]] = {}
+        # variable -> the argument lists stored in it, None once it held anything else
+        self._argvs: dict[str, Optional[list[ast.List]]] = {}
         self._types: dict[str, _Class] = {}  # local variable -> class of the object in it
         self.new_attrs = False  # attacker data was stored in an attribute during this pass
         self._from_imports: dict[str, str] = {}  # local name -> "module.attr"
@@ -950,11 +950,11 @@ class SecurityDetector:
 
     def _bind(self, target, value, env, rhs=None):
         if isinstance(target, ast.Name):
-            argv = self._argv_of(rhs, 1) if isinstance(rhs, (ast.List, ast.Tuple, ast.BinOp, ast.Call)) else None
+            argv = self._argv_of(rhs) if isinstance(rhs, (ast.List, ast.Tuple, ast.BinOp, ast.Call)) else None
             if argv is not None:
-                self._argvs.setdefault(target.id, argv)
-                if self._argvs[target.id] is not None:
-                    self._argvs[target.id] = argv
+                known = self._argvs.setdefault(target.id, [])
+                if known is not None and all(ast.dump(argv) != ast.dump(a) for a in known):
+                    known.append(argv)
             else:  # a list in one branch, a command line in another: not known to be a list
                 self._argvs[target.id] = None
             fixed_host = value == TAINTED and rhs is not None and self._url_host(rhs, env, value) != TAINTED
@@ -1532,12 +1532,15 @@ class SecurityDetector:
             elif cmd_node is not None and not isinstance(cmd_node, ast.Constant):
                 # A command line held in a variable or built by a call: report attacker
                 # data as injection, data of unknown origin as a medium-severity risk.
-                argv = self._argv_of(cmd_node)
-                if argv is not None:
+                argvs = self._argvs_of(cmd_node)
+                if argvs:
                     before = len(self.issues)
-                    self._check_argv(node, name, argv, env)
-                    if len(self.issues) > before:
-                        return
+                    for argv in argvs:  # one per branch that builds the list
+                        self._check_argv(node, name, argv, env)
+                        if len(self.issues) > before:
+                            return
+                    if all(isinstance(a.elts[0], ast.Constant) for a in argvs):
+                        return  # fixed programs, as when the list is written in the call
                     if first == TAINTED:  # no shell and a fixed program: only its arguments
                         first = UNKNOWN
                 self._sink(node, first, "CommandInjection", "OSCommand", f"{name}()",
@@ -1600,16 +1603,22 @@ class SecurityDetector:
                    report_unknown=rule["category"] not in library_rules.TAINTED_ONLY
                    and not rule.get("tainted_only"))
 
-    def _argv_of(self, node, depth=0) -> Optional[ast.List]:
-        """The argument list behind `cmd`, `["git", "log"] + args` or `shlex.split(f"git log {x}")`,
+    def _argvs_of(self, node) -> list[ast.List]:
+        """The argument lists a command may be; empty when it may be something else."""
+        if isinstance(node, ast.Name):
+            return self._argvs.get(node.id) or []
+        argv = self._argv_of(node)
+        return [argv] if argv is not None else []
+
+    def _argv_of(self, node) -> Optional[ast.List]:
+        """The argument list behind `["git", "log"] + args` or `shlex.split(f"git log {x}")`,
         as far as its program is known."""
         if isinstance(node, (ast.List, ast.Tuple)):
             return node if node.elts and not isinstance(node.elts[0], ast.Starred) else None
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-            left = self._argv_of(node.left, depth)
+            known = self._argvs_of(node.left)
+            left = known[0] if len(known) == 1 else None
             return left and ast.copy_location(ast.List(elts=[*left.elts, node.right], ctx=ast.Load()), node)
-        if isinstance(node, ast.Name) and depth < 3:
-            return self._argvs.get(node.id)
         if isinstance(node, ast.Call) and dotted(node.func) in ("shlex.split", "split") and node.args \
                 and isinstance(node.args[0], ast.JoinedStr):
             first = node.args[0].values[0]

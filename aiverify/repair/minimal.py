@@ -107,6 +107,8 @@ class _Patch:
         if not block:
             raise _CannotPatch("nothing to attach the new statements to")
         text = self._render(added, block[0].col_offset) + self.newline
+        if block[0].col_offset == 0 and any(isinstance(s, (ast.FunctionDef, ast.ClassDef)) for s in added):
+            text = self.newline * 2 * bool(index) + text + self.newline
         if index:
             at = self.starts[block[index - 1].end_lineno]
             if self.lines and at and not self.lines[block[index - 1].end_lineno - 1].endswith((b"\n", b"\r")):

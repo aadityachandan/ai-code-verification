@@ -493,6 +493,19 @@ detection to 44%, and following values through objects brought it to 46%. Comman
 Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,
 `python -m benchmark.realapps.evaluate`, `python -m benchmark.repair_eval --mode rules`.
 
+### Web platform
+
+Paste a GitHub address and get a scan of the whole repository, a page for each finding with the path of the attacker's input, a fix that
+is checked by scanning the project again, and a pull request with one click. FastAPI, a background worker and
+React with TypeScript. Repository code is read, never run. See [docs/platform.md](docs/platform.md).
+
+![A finding with its fix](docs/platform-finding.png)
+
+```bash
+pip install "aiverify-scanner[api] @ git+https://github.com/aadityachandan/ai-code-verification"
+aiverify-api   # http://127.0.0.1:8000
+```
+
 ### Large projects and unknown libraries
 
 - **Ten large open-source projects (1.28 million lines)** scan without a crash; the largest, Salt, takes about a minute.

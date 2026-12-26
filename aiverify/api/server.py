@@ -8,6 +8,11 @@ Configuration (environment variables):
                                the sandbox subprocess. Off by default: only enable it when
                                the service runs in an isolated container.
     AIVERIFY_ALLOW_AI          "0" to disable LLM repair even if GEMINI_API_KEY is set
+    AIVERIFY_PLATFORM          "0" to turn off the web platform (/app), which downloads and scans
+                               public GitHub repositories. It never runs their code.
+    AIVERIFY_PLATFORM_DB       SQLite path for its projects (default: platform.db beside AIVERIFY_DB)
+    AIVERIFY_GITHUB_TOKEN      lets the platform open pull requests and read private repositories.
+                               Needs AIVERIFY_API_KEY too, or anyone could use the token.
     HOST / PORT                bind address for `aiverify-api` (default 127.0.0.1:8000)
 
 Run:  aiverify-api      or      uvicorn api.server:app
@@ -42,6 +47,10 @@ class Settings:
         default_factory=lambda: int(os.getenv("AIVERIFY_MAX_CODE_BYTES", "200000")))
     allow_execution: bool = field(default_factory=lambda: _flag("AIVERIFY_ALLOW_EXECUTION"))
     allow_ai: bool = field(default_factory=lambda: _flag("AIVERIFY_ALLOW_AI", "1"))
+    platform: bool = field(default_factory=lambda: _flag("AIVERIFY_PLATFORM", "1"))
+    platform_db: Optional[str] = field(default_factory=lambda: os.getenv("AIVERIFY_PLATFORM_DB") or None)
+    github_token: Optional[str] = field(default_factory=lambda: os.getenv("AIVERIFY_GITHUB_TOKEN") or None)
+    github_api: str = field(default_factory=lambda: os.getenv("AIVERIFY_GITHUB_API", "https://api.github.com"))
 
 
 # ----------------------------------------------------------------- schemas --
@@ -70,10 +79,27 @@ class RepairRequest(ScanRequest):
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or Settings()
     store = ScanStore(settings.db_path)
+    if settings.github_token and not settings.api_key:
+        raise RuntimeError("AIVERIFY_GITHUB_TOKEN needs AIVERIFY_API_KEY: without a key, anyone who can reach "
+                           "this server could use the token.")
+    platform = None
+    if settings.platform:
+        from aiverify.platform.github import GitHub
+        from aiverify.platform.jobs import Worker
+        from aiverify.platform.store import Store
+        projects = Store(settings.platform_db or (":memory:" if settings.db_path == ":memory:" else os.path.join(
+            os.path.dirname(settings.db_path), "platform.db")))
+        github = GitHub(settings.github_token, settings.github_api)
+        platform = projects, github, Worker(projects, github)
 
     @asynccontextmanager
     async def lifespan(_app):
+        if platform:
+            platform[2].start()
         yield
+        if platform:
+            platform[2].stop()
+            platform[0].close()
         store.close()
 
     app = FastAPI(
@@ -128,10 +154,20 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         from fastapi.responses import JSONResponse
         return JSONResponse(status_code=503, content={"detail": f"Sandbox unavailable: {exc}"})
 
+    static = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "platform", "static")
+    has_ui = platform is not None and os.path.isfile(os.path.join(static, "index.html"))
+
     @app.get("/", include_in_schema=False)
     def root():
         from fastapi.responses import RedirectResponse
-        return RedirectResponse("/docs")
+        return RedirectResponse("/app/" if has_ui else "/docs")
+
+    if platform:
+        from aiverify.platform.routes import create_router
+        app.include_router(create_router(*platform), dependencies=[Depends(require_key)])
+    if has_ui:
+        from fastapi.staticfiles import StaticFiles
+        app.mount("/app", StaticFiles(directory=static, html=True), name="app")
 
     @app.get("/health")
     def health():

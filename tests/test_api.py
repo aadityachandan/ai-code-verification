@@ -114,4 +114,6 @@ def test_exploit_confirmation_gated_by_execution_setting(tmp_path):
 
 def test_root_redirects_to_docs(tmp_path):
     r = client(tmp_path).get("/", follow_redirects=False)
-    assert r.status_code in (302, 307) and r.headers["location"] == "/docs"
+    assert r.status_code in (302, 307) and r.headers["location"] == "/app/"
+    assert "<title>aiverify</title>" in client(tmp_path).get("/app/").text
+    assert client(tmp_path, platform=False).get("/", follow_redirects=False).headers["location"] == "/docs"
