@@ -1,7 +1,0 @@
-# ui.py styles the page dark; without this, Streamlit's light theme leaves dark text on it.
-[theme]
-base = "dark"
-primaryColor = "#6366f1"
-backgroundColor = "#020617"
-secondaryBackgroundColor = "#0f172a"
-textColor = "#e5e7eb"

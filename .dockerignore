@@ -1,6 +1,5 @@
 .git
 .github
-.devcontainer
 **/__pycache__
 **/*.pyc
 .pytest_cache
@@ -11,6 +10,4 @@ data/
 benchmark/
 examples/
 tests/
-lib/
-flow_graph.html
 *.sarif

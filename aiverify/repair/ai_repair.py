@@ -49,15 +49,7 @@ class LLMBackend(Protocol):
 
 
 def _get_api_key() -> Optional[str]:
-    key = os.getenv("GEMINI_API_KEY")
-    if key:
-        return key
-    try:  # only available when running under Streamlit with secrets configured
-        import streamlit as st
-
-        return st.secrets.get("GEMINI_API_KEY")
-    except Exception:
-        return None
+    return os.getenv("GEMINI_API_KEY") or None
 
 
 class GeminiBackend:

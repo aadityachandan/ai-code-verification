@@ -3,10 +3,10 @@
 ## Install
 
 ```bash
-pip install "aiverify-scanner[ai,api,ui] @ git+https://github.com/aadityachandan/ai-code-verification"
+pip install "aiverify-scanner[ai,api] @ git+https://github.com/aadityachandan/ai-code-verification"
 ```
 
-Extras: `ai` (Gemini repair), `api` (REST server), `ui` (Streamlit), `xml`, `dev`.
+Extras: `ai` (Gemini repair), `api` (REST server), `xml`, `dev`.
 
 ## Scan
 
@@ -40,10 +40,9 @@ eval(expr)  # aiverify: ignore[EvalUsage]
 os.system(cmd)  # nosec
 ```
 
-## Web UI and API
+## Web platform and API
 
 ```bash
-streamlit run ui.py            # http://localhost:8501
-aiverify-api                   # http://localhost:8000/docs
+aiverify-api                   # http://localhost:8000, API docs at /docs
 docker compose up --build
 ```

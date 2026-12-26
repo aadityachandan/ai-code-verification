@@ -6,8 +6,8 @@ import re
 from typing import Optional
 
 from aiverify.detectors.bug_detector import BugDetector
-from aiverify.detectors.security_detector import CWE as SECURITY_CWE
 from aiverify.detectors.security_detector import Project, SecurityDetector
+from aiverify.detectors.taint.knowledge import CWE as SECURITY_CWE
 
 CWE = {
     **SECURITY_CWE,
