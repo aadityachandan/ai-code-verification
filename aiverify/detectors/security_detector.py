@@ -36,6 +36,8 @@ The engine is split by topic in `aiverify/detectors/taint/`:
     hardcoded_secrets  passwords and keys in the source
     reporting          findings, flow edges, where a value came from
 
+What remains is handed to `aiverify/detectors/proof/`, which rules out findings that no input can exploit.
+
 Public interface (used by analyzer/engine.py):
     det = SecurityDetector(); det.visit(tree); det.issues; det.flow_edges
 """
@@ -47,6 +49,7 @@ from typing import Optional
 
 from aiverify.detectors import library_rules
 from aiverify.detectors.ai_sources import TOOL_ARGUMENT, AISources
+from aiverify.detectors.proof import Prover
 from aiverify.detectors.taint.calls import Calls
 from aiverify.detectors.taint.expressions import Expressions
 from aiverify.detectors.taint.guards import Guards
@@ -76,7 +79,8 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
         self._sql_names: dict[str, int] = {}
         self.issues: list[dict] = []
         self.flow_edges: list[dict] = []
-        self._seen_issues: set = set()
+        self._seen_issues: dict = {}  # (type, line) -> the calls it was reported for
+        self.ruled_out: list[dict] = []  # findings that were proven harmless
         self._seen_edges: set = set()
         self.functions: dict[str, FunctionInfo] = {}  # call targets, by name (first wins)
         self._all_functions: list[FunctionInfo] = []  # every definition, incl. same-named methods
@@ -160,6 +164,8 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
     def finish(self):
         self._report_sql_builds()
         self._drop_shadowed_risks()
+        self._prover = Prover(self._tree)
+        self._rule_out()
         self.issues.sort(key=lambda i: (i["line"], i["type"]))
 
     def _record_import(self, s):

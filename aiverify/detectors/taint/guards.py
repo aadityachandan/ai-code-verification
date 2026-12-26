@@ -71,6 +71,10 @@ class Guards:
                         return names, set()
                     if isinstance(op, ast.NotEq):
                         return set(), names
+            if isinstance(right, ast.Attribute) and right.attr == "parents" and any(
+                    isinstance(n, ast.Attribute) and n.attr in ("resolve", "realpath") for n in walk(right)):
+                names = self._derivation(right.value)  # base in (base / name).resolve().parents
+                return (names, set()) if isinstance(op, ast.In) else (set(), names if isinstance(op, ast.NotIn) else set())
         if isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.left, ast.Name):
             op = test.ops[0]
             if isinstance(op, ast.In):
