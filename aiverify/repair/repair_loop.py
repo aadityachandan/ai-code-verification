@@ -14,9 +14,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
-from aiverify.repair.ai_repair import AIRepair, Patch
-from aiverify.repair.minimal import follow_line, minimal
-from aiverify.repair.repair_generator import RepairGenerator
+from aiverify.repair.ai_repair import AIRepair
+from aiverify.repair.patch import Patch, rule_patch
 from aiverify.verifier.patch_verifier import PARTIAL, REJECTED, VERIFIED, PatchVerifier, VerificationReport
 
 _STATUS_RANK = {VERIFIED: 2, PARTIAL: 1, REJECTED: 0}
@@ -92,18 +91,6 @@ class RepairAgent:
         self.check_behaviour = check_behaviour
         self.check_exploit = check_exploit
 
-    def _rule_patch(self, code: str, issues: list[dict]) -> Patch:
-        gen = RepairGenerator()
-        fixed = code
-        lines = [issue.get("line") or 0 for issue in issues]
-        for n, issue in enumerate(issues):
-            before = fixed
-            fixed = minimal(before, gen.apply_fix(before, {**issue, "line": lines[n]}))
-            if fixed != before:  # the remaining findings have moved with their code
-                lines[n + 1:] = [follow_line(before, fixed, line) for line in lines[n + 1:]]
-        return Patch(code=fixed, explanation="Deterministic AST rewrite rules",
-                     confidence=60, source="rules")
-
     def _verify(self, code: str, patch: Patch, issues: list[dict]) -> VerificationReport:
         return self.verifier.verify(code, patch.code, issues,
                                     check_behaviour=self.check_behaviour,
@@ -117,10 +104,10 @@ class RepairAgent:
 
         # Attempt 0: deterministic rules
         t0 = time.perf_counter()
-        rule_patch = self._rule_patch(code, issues)
-        if rule_patch.code.strip() != code.strip():
-            report = self._verify(code, rule_patch, issues)
-            attempts.append(Attempt(0, "rules", rule_patch, report,
+        by_rules = rule_patch(code, issues)
+        if by_rules.code.strip() != code.strip():
+            report = self._verify(code, by_rules, issues)
+            attempts.append(Attempt(0, "rules", by_rules, report,
                                     seconds=time.perf_counter() - t0))
         else:
             attempts.append(Attempt(0, "rules", None, None,
