@@ -19,6 +19,7 @@ import os
 import sys
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -114,7 +115,12 @@ def main(argv=None) -> int:
     cases = [c for c in split_cases(load_cases(os.path.join(ROOT, "benchmark", "cases")), args.split)
              if c.vulnerable]
     t0 = time.perf_counter()
-    rows = run(cases, args.mode, args.attempts, args.limit)
+    if args.mode == "rules":  # each case mostly waits for its own sandbox processes
+        with ThreadPoolExecutor(8) as ex:
+            rows = [r for rs in ex.map(lambda c: run([c], "rules", args.attempts), cases[:args.limit])
+                    for r in rs]
+    else:  # one at a time: the free Gemini tier is rate-limited
+        rows = run(cases, args.mode, args.attempts, args.limit)
     summary = summarize(rows)
     md = render(summary, args.mode, args.attempts, time.perf_counter() - t0)
     tag = args.mode if args.mode == "rules" else f"ai{args.attempts}"

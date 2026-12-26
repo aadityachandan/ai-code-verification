@@ -10,13 +10,21 @@ theme:
 markdown_extensions:
   - admonition
   - tables
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - toc:
       permalink: true
 nav:
   - Home: index.md
   - Getting started: getting-started.md
   - How it works: how-it-works.md
+  - Architecture: architecture.md
+  - Web platform: platform.md
+  - AI coding tools (MCP): mcp.md
+  - Unknown libraries: library-rules.md
   - Benchmarks: benchmarks.md
   - CI and pull requests: ci.md
   - REST API: api.md

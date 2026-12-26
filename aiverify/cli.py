@@ -1,5 +1,7 @@
 import argparse
 import fnmatch
+import functools
+import hashlib
 import json
 import os
 import sys
@@ -146,7 +148,51 @@ def iter_python_files(paths, excludes=None):
                     yield os.path.join(root, file)
 
 
-def project_analyses(paths, excludes=None):
+def _cache_file(cache_dir, files, root):
+    """Name derived from everything the result depends on: scanner, rules and every file."""
+    from aiverify.detectors.library_rules import rules
+    h = hashlib.sha256(json.dumps([__version__, _engine_id(), rules(), os.path.isfile(
+        os.path.join(root, "__init__.py"))], sort_keys=True).encode())
+    for f in sorted(files):
+        h.update(os.path.relpath(f, root).encode("utf-8", "surrogateescape") + b"\0")
+        h.update(hashlib.sha256(files[f].encode("utf-8", "surrogatepass")).digest())
+    return os.path.join(cache_dir, f"{h.hexdigest()}.json")
+
+
+@functools.lru_cache(maxsize=1)
+def _engine_id():
+    """Changes with the scanner's own code, so a new rule is never hidden by an old result."""
+    here, h = os.path.dirname(os.path.abspath(__file__)), hashlib.sha256()
+    for folder in ("analyzer", "detectors"):
+        for name in sorted(os.listdir(os.path.join(here, folder))):
+            if name.endswith((".py", ".json")):
+                with open(os.path.join(here, folder, name), "rb") as f:
+                    h.update(f.read())
+    return h.hexdigest()
+
+
+def cached_project(files, root, cache_dir=None):
+    """detect_project(), reusing the stored result when neither the code nor the scanner changed.
+    Data flows between files in both directions, so one changed file means a new analysis."""
+    if not cache_dir:
+        return detect_project(files, root)
+    path = _cache_file(cache_dir, files, root)
+    try:
+        with open(path, encoding="utf-8") as f:
+            stored = json.load(f)
+        return {f: stored[os.path.relpath(f, root)] for f in files}
+    except (OSError, ValueError, KeyError):
+        pass
+    result = detect_project(files, root)
+    os.makedirs(cache_dir, exist_ok=True)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({os.path.relpath(k, root): v for k, v in result.items()}, f)
+    os.replace(tmp, path)  # never a half-written result
+    return result
+
+
+def project_analyses(paths, excludes=None, cache_dir=None):
     """Cross-file analysis: every directory argument is analysed as one project, so
     taint flows through imports between its modules. Returns {file: analysis}."""
     out = {}
@@ -159,7 +205,7 @@ def project_analyses(paths, excludes=None):
                 files[f] = read_file(f)
             except UnicodeDecodeError:
                 pass
-        out.update(detect_project(files, path))
+        out.update(cached_project(files, path, cache_dir))
     return out
 
 
@@ -252,6 +298,14 @@ def main(argv=None):
     parser.add_argument("--confirm", action="store_true",
                         help="Replay attack payloads in a sandbox to confirm findings. RUNS the "
                              "analysed code (dangerous calls are replaced by recorders)")
+    parser.add_argument("--sandbox", choices=["process", "docker"], default=None,
+                        help="Where checks that run the code do so: a separate process (default, "
+                             "not a security boundary) or a locked-down Docker container "
+                             "(use it for code you do not trust)")
+    parser.add_argument("--cache", metavar="DIR",
+                        help="Keep scan results here and reuse them while the code is unchanged")
+    parser.add_argument("--rules", metavar="FILE",
+                        help="Extra library rules written by aiverify-learn")
     parser.add_argument("--baseline", metavar="GIT_REF",
                         help="Only report findings that are new since this git revision "
                              "(e.g. origin/main in a pull request)")
@@ -277,12 +331,30 @@ def main(argv=None):
                   check_behaviour=not args.no_behaviour, repair=not args.scan_only,
                   triage=triage, explain_llm=llm, confirm_exploits=args.confirm)
 
+    if args.rules:
+        from aiverify.detectors import library_rules
+        try:
+            library_rules.set_rules(library_rules.load(args.rules))
+        except (OSError, ValueError) as e:
+            print(f"aiverify: cannot read rules: {e}", file=sys.stderr)
+            return 2
+
+    from aiverify.verifier import sandbox
+    try:
+        if args.sandbox:
+            sandbox.set_mode(args.sandbox)
+        if sandbox.mode() == "docker" and (args.confirm or not args.scan_only):
+            sandbox.ensure_image()  # fail now, not halfway through the scan
+    except sandbox.SandboxError as e:
+        print(f"aiverify: {e}", file=sys.stderr)
+        return 2
+
     missing = [p for p in args.paths if not os.path.exists(p)]
     if missing:
         print(f"aiverify: no such file or directory: {', '.join(missing)}", file=sys.stderr)
         return 2
 
-    pre = {} if args.no_cross_file else project_analyses(args.paths, args.exclude)
+    pre = {} if args.no_cross_file else project_analyses(args.paths, args.exclude, args.cache)
     results = []
     for path in iter_python_files(args.paths, args.exclude):
         try:

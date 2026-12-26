@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aiverify-scanner"
-version = "0.6.0"
+version = "0.7.0"
 description = "Taint-analysis security scanner for Python with verified, AI-assisted repair"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,13 +24,16 @@ dependencies = [
 ai = ["google-genai"]
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
 ui = ["streamlit", "pyvis"]
+mcp = ["mcp>=1.2"]
 xml = ["defusedxml"]
 dev = ["pytest>=8", "pytest-cov", "httpx", "bandit>=1.7"]
-all = ["aiverify-scanner[ai,api,ui]"]
+all = ["aiverify-scanner[ai,api,ui,mcp]"]
 
 [project.scripts]
 aiverify = "aiverify.cli:main"
 aiverify-api = "aiverify.api.server:run"
+aiverify-learn = "aiverify.learn:main"
+aiverify-mcp = "aiverify.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/aadityachandan/ai-code-verification"
@@ -40,3 +43,5 @@ include = ["aiverify*"]
 
 [tool.setuptools.package-data]
 "aiverify.triage.kb" = ["knowledge.json"]
+"aiverify.detectors" = ["library_rules.json"]
+"aiverify.platform" = ["static/*", "static/assets/*"]

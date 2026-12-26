@@ -152,6 +152,8 @@ class RepairGenerator:
             fix = "Avoid exec(), refactor code"
         elif issue_type in ("OSCommand", "CommandInjection"):
             fix = "Pass an argument list to subprocess (no shell)"
+        elif issue_type == "ArgumentInjection":
+            fix = 'Put "--" before untrusted values, or reject values that start with "-"'
         elif issue_type in ("SQLInjection", "SQLInjectionRisk"):
             fix = "Use bound query parameters instead of string interpolation"
         elif issue_type in ("UnsafeDeserialization", "UnsafeDeserializationRisk"):

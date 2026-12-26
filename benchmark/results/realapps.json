@@ -1,75 +1,65 @@
 {
  "totals": {
   "This project (all)": {
-   "found": 11,
-   "vulns": 11,
+   "found": 13,
+   "vulns": 13,
    "false_positives": 2
   },
   "Bandit (all)": {
-   "found": 10,
-   "vulns": 11,
+   "found": 11,
+   "vulns": 13,
    "false_positives": 6
   },
   "This project (high)": {
-   "found": 11,
-   "vulns": 11,
+   "found": 13,
+   "vulns": 13,
    "false_positives": 2
   },
   "Bandit (high)": {
-   "found": 10,
-   "vulns": 11,
+   "found": 11,
+   "vulns": 13,
    "false_positives": 2
   }
  },
  "apps": {
   "pygoat": {
    "This project (all)": {
-    "vulns": 7,
-    "found": 7,
+    "vulns": 9,
+    "found": 9,
     "false_positives": 1,
     "debatable": 0,
     "missed": [],
-    "unlabelled": [
-     "dockerized_labs/ssrf_lab/app.py:37 SSRF",
-     "dockerized_labs/xxe_lab/app.py:61 XXE"
-    ]
+    "unlabelled": []
    },
    "Bandit (all)": {
-    "vulns": 7,
-    "found": 6,
+    "vulns": 9,
+    "found": 7,
     "false_positives": 3,
     "debatable": 0,
     "missed": [
-     "dockerized_labs/ssrf_lab/app.py:22"
+     "dockerized_labs/ssrf_lab/app.py:22",
+     "dockerized_labs/ssrf_lab/app.py:37"
     ],
-    "unlabelled": [
-     "dockerized_labs/xxe_lab/app.py:57 B317",
-     "dockerized_labs/xxe_lab/app.py:61 B319"
-    ]
+    "unlabelled": []
    },
    "This project (high)": {
-    "vulns": 7,
-    "found": 7,
+    "vulns": 9,
+    "found": 9,
     "false_positives": 1,
     "debatable": 0,
     "missed": [],
-    "unlabelled": [
-     "dockerized_labs/ssrf_lab/app.py:37 SSRF",
-     "dockerized_labs/xxe_lab/app.py:61 XXE"
-    ]
+    "unlabelled": []
    },
    "Bandit (high)": {
-    "vulns": 7,
-    "found": 6,
+    "vulns": 9,
+    "found": 7,
     "false_positives": 0,
     "debatable": 0,
     "missed": [
-     "dockerized_labs/ssrf_lab/app.py:22"
+     "dockerized_labs/ssrf_lab/app.py:22",
+     "dockerized_labs/ssrf_lab/app.py:37"
     ],
-    "unlabelled": [
-     "dockerized_labs/xxe_lab/app.py:57 B317",
-     "dockerized_labs/xxe_lab/app.py:61 B319"
-    ]
+    "unlabelled": []
    }
   },
   "dvpwa": {

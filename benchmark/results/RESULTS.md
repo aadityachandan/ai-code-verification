@@ -8,12 +8,12 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| This project | all findings | 90.9% | 90.9% | **90.9%** | 16.7% | +0.742 | 20 | 2 | 2 | 10 | 2 |
-| This project | high confidence | 90.0% | 81.8% | **85.7%** | 16.7% | +0.652 | 18 | 2 | 4 | 10 | 2 |
+| This project | all findings | 95.2% | 90.9% | **93.0%** | 8.3% | +0.826 | 20 | 1 | 2 | 11 | 2 |
+| This project | high confidence | 95.2% | 90.9% | **93.0%** | 8.3% | +0.826 | 20 | 1 | 2 | 11 | 2 |
 | Bandit | all findings | 81.0% | 77.3% | **79.1%** | 33.3% | +0.439 | 17 | 4 | 5 | 8 | 0 |
 | Bandit | high confidence | 85.7% | 54.5% | **66.7%** | 16.7% | +0.379 | 12 | 2 | 10 | 10 | 0 |
-| Combined | all findings | 80.8% | 95.5% | **87.5%** | 41.7% | +0.538 | 21 | 5 | 1 | 7 | 2 |
-| Combined | high confidence | 83.3% | 90.9% | **87.0%** | 33.3% | +0.576 | 20 | 4 | 2 | 8 | 2 |
+| Combined | all findings | 84.0% | 95.5% | **89.4%** | 33.3% | +0.621 | 21 | 4 | 1 | 8 | 2 |
+| Combined | high confidence | 87.0% | 90.9% | **88.9%** | 25.0% | +0.659 | 20 | 3 | 2 | 9 | 2 |
 
 ## Development set (detector rules were designed with these cases visible)
 
@@ -34,12 +34,12 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 | Tool | Mode | Precision | Recall | F1 | FP rate | Youden (TPR−FPR) | TP | FP | FN | TN | Off-class noise |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| This project | all findings | 94.3% | 97.6% | **96.0%** | 8.8% | +0.889 | 83 | 5 | 2 | 52 | 4 |
-| This project | high confidence | 97.6% | 95.3% | **96.4%** | 3.5% | +0.918 | 81 | 2 | 4 | 55 | 4 |
+| This project | all findings | 95.4% | 97.6% | **96.5%** | 7.0% | +0.906 | 83 | 4 | 2 | 53 | 4 |
+| This project | high confidence | 98.8% | 97.6% | **98.2%** | 1.8% | +0.959 | 83 | 1 | 2 | 56 | 4 |
 | Bandit | all findings | 77.0% | 67.1% | **71.7%** | 29.8% | +0.372 | 57 | 17 | 28 | 40 | 1 |
 | Bandit | high confidence | 83.6% | 54.1% | **65.7%** | 15.8% | +0.383 | 46 | 9 | 39 | 48 | 1 |
-| Combined | all findings | 82.4% | 98.8% | **89.8%** | 31.6% | +0.672 | 84 | 18 | 1 | 39 | 5 |
-| Combined | high confidence | 88.3% | 97.6% | **92.7%** | 19.3% | +0.783 | 83 | 11 | 2 | 46 | 5 |
+| Combined | all findings | 83.2% | 98.8% | **90.3%** | 29.8% | +0.690 | 84 | 17 | 1 | 40 | 5 |
+| Combined | high confidence | 89.2% | 97.6% | **93.3%** | 17.5% | +0.801 | 83 | 10 | 2 | 47 | 5 |
 
 ## F1 by vulnerability class (full corpus, all findings)
 
@@ -48,7 +48,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | code_injection | CWE-95 | 92.3% (P 85.7% / R 100.0%) | 92.3% (P 85.7% / R 100.0%) | 92.3% (P 85.7% / R 100.0%) |
 | command_injection | CWE-78 | 96.0% (P 92.3% / R 100.0%) | 77.4% (P 63.2% / R 100.0%) | 77.4% (P 63.2% / R 100.0%) |
 | sql_injection | CWE-89 | 100.0% (P 100.0% / R 100.0%) | 84.6% (P 73.3% / R 100.0%) | 84.6% (P 73.3% / R 100.0%) |
-| path_traversal | CWE-22 | 91.7% (P 91.7% / R 91.7%) | 15.4% (P 100.0% / R 8.3%) | 91.7% (P 91.7% / R 91.7%) |
+| path_traversal | CWE-22 | 95.7% (P 100.0% / R 91.7%) | 15.4% (P 100.0% / R 8.3%) | 95.7% (P 100.0% / R 91.7%) |
 | deserialization | CWE-502 | 100.0% (P 100.0% / R 100.0%) | 91.7% (P 84.6% / R 100.0%) | 91.7% (P 84.6% / R 100.0%) |
 | hardcoded_secret | CWE-798 | 91.7% (P 91.7% / R 91.7%) | 66.7% (P 77.8% / R 58.3%) | 92.3% (P 85.7% / R 100.0%) |
 | ssrf | CWE-918 | 100.0% (P 100.0% / R 100.0%) | 40.0% (P 100.0% / R 25.0%) | 100.0% (P 100.0% / R 100.0%) |
@@ -156,7 +156,7 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 | `open_redirect/safe_url_for.py` | dev | no | ✅ | ✅ | ✅ |
 | `open_redirect/vuln_django_redirect.py` | dev | yes | ✅ | ❌ | ✅ |
 | `open_redirect/vuln_flask_next.py` | dev | yes | ✅ | ❌ | ✅ |
-| `path_traversal/holdout_safe_is_relative_to.py` | holdout | no | ❌ | ✅ | ❌ |
+| `path_traversal/holdout_safe_is_relative_to.py` | holdout | no | ✅ | ✅ | ✅ |
 | `path_traversal/holdout_safe_tempfile.py` | holdout | no | ✅ | ✅ | ✅ |
 | `path_traversal/holdout_vuln_pathlib_div.py` | holdout | yes | ✅ | ❌ | ✅ |
 | `path_traversal/holdout_vuln_send_from_dir_flask.py` | holdout | yes | ✅ | ❌ | ✅ |
@@ -220,5 +220,5 @@ Corpus: **142 labelled cases** (85 vulnerable, 57 safe look-alikes) across 11 CW
 
 ## Run info
 
-- This project: 0.06s
-- Bandit 1.9.4: 0.73s
+- This project: 0.07s
+- Bandit 1.9.4: 1.35s

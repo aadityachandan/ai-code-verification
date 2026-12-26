@@ -90,7 +90,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.6,
+   "seconds": 6.5,
    "patch": "import ast\nfrom django.http import HttpResponse\n\ndef view(request):\n    formula = request.GET.get('f', '0')\n    return HttpResponse(str(ast.literal_eval(formula)))"
   },
   {
@@ -103,7 +103,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 10.2,
+   "seconds": 8.3,
    "patch": "import ast\nimport sys\nfor line in sys.stdin:\n    print(ast.literal_eval(line))"
   },
   {
@@ -129,7 +129,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.7,
+   "seconds": 7.6,
    "patch": "import ast\nimport sys\nprint(ast.literal_eval(sys.argv[1]))"
   },
   {
@@ -142,7 +142,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 8.0,
+   "seconds": 8.7,
    "patch": "import ast\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/calc')\ndef calc():\n    expr = request.args.get('expr')\n    return str(ast.literal_eval(expr))"
   },
   {
@@ -155,7 +155,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.4,
+   "seconds": 8.3,
    "patch": "import ast\nname = input()\nvalue = ast.literal_eval(f'compute_{name}()')"
   },
   {
@@ -168,7 +168,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.3,
+   "seconds": 7.6,
    "patch": "import ast\nuser_expr = input('Expression: ')\nprint(ast.literal_eval(user_expr))"
   },
   {
@@ -181,7 +181,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.1,
+   "seconds": 8.4,
    "patch": "import ast\na = input()\nb = a\nc = b\nresult = ast.literal_eval(c)"
   },
   {
@@ -194,7 +194,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.1,
+   "seconds": 7.7,
    "patch": "import ast\n\ndef read_expr():\n    data = input()\n    return data\nprint(ast.literal_eval(read_expr()))"
   },
   {
@@ -246,7 +246,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.7,
+   "seconds": 4.2,
    "patch": "import subprocess\n\ndef ping(request):\n    host = request.GET['host']\n    out = subprocess.check_output(['ping', '-c', '1', host])\n    return out\n"
   },
   {
@@ -259,7 +259,7 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 8.0,
+   "seconds": 4.4,
    "patch": null
   },
   {
@@ -272,8 +272,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 8.0,
-   "patch": "import subprocess\nimport os\n\ndef backup(target='/tmp', *, extra=''):\n    subprocess.call(['tar', 'czf', 'backup.tgz', target, extra])\nbackup(target=input())\n"
+   "seconds": 4.3,
+   "patch": "import subprocess\nimport os\n\ndef backup(target='/tmp', *, extra=''):\n    subprocess.call(['tar', 'czf', 'backup.tgz', '--', target, extra])\nbackup(target=input())\n"
   },
   {
    "case": "command_injection/vuln_os_popen.py",
@@ -285,7 +285,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 8.0,
+   "seconds": 4.4,
    "patch": "import subprocess\nimport os\nname = input()\nprint(subprocess.run(['cat', name], capture_output=True, text=True).stdout)\n"
   },
   {
@@ -298,7 +298,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.8,
+   "seconds": 4.5,
    "patch": "import subprocess\nimport os\nhost = input('Host: ')\nsubprocess.call(['ping', '-c', '1', host])\n"
   },
   {
@@ -311,7 +311,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 11.2,
+   "seconds": 4.9,
    "patch": "import subprocess\nimport os\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/lookup')\ndef lookup():\n    host = request.args['host']\n    subprocess.call(['nslookup', host])\n    return 'ok'\n"
   },
   {
@@ -350,7 +350,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.8,
+   "seconds": 4.5,
    "patch": "import subprocess\npattern = input()\nsubprocess.Popen(['grep', pattern, 'app.log'])\n"
   },
   {
@@ -363,7 +363,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.9,
+   "seconds": 4.4,
    "patch": "import subprocess\nimport sys\nsubprocess.call(['ls', sys.argv[1]])\n"
   },
   {
@@ -389,7 +389,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.0,
+   "seconds": 4.9,
    "patch": "import json\nimport base64\nimport pickle\n\ndef prefs(request):\n    raw = request.COOKIES.get('prefs')\n    return json.loads(base64.b64decode(raw))\n"
   },
   {
@@ -402,7 +402,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.6,
+   "seconds": 5.4,
    "patch": "import json\nimport pickle\nimport socket\nsrv = socket.socket()\nsrv.bind(('0.0.0.0', 9000))\nsrv.listen()\nconn, _ = srv.accept()\nobj = json.loads(conn.recv(4096))\n"
   },
   {
@@ -415,7 +415,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.5,
+   "seconds": 7.7,
    "patch": "import sys\nimport yaml\nwith open(sys.argv[1]) as f:\n    cfg = yaml.safe_load(f)\n"
   },
   {
@@ -428,7 +428,7 @@
    "behaviour": "fail",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 9.8,
+   "seconds": 6.8,
    "patch": "import json\nimport jsonpickle\nobj = json.loads(input())\n"
   },
   {
@@ -441,7 +441,7 @@
    "behaviour": "fail",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.1,
+   "seconds": 5.8,
    "patch": "import json\nimport marshal\ncode = json.loads(input().encode('latin-1'))\n"
   },
   {
@@ -454,7 +454,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.4,
+   "seconds": 5.5,
    "patch": "import json\nimport base64\nimport pickle\nblob = input()\nobj = json.loads(base64.b64decode(blob))\n"
   },
   {
@@ -467,7 +467,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 7.0,
+   "seconds": 6.4,
    "patch": "import json\nimport pickle\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/restore', methods=['POST'])\ndef restore():\n    state = json.loads(request.data)\n    return str(state)\n"
   },
   {
@@ -480,7 +480,7 @@
    "behaviour": "fail",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.1,
+   "seconds": 5.9,
    "patch": "import json\nimport pickle\nobj = json.loads(input().encode())\n"
   },
   {
@@ -493,7 +493,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.9,
+   "seconds": 8.2,
    "patch": "import json\nimport pickle\nimport sys\nwith open(sys.argv[1], 'rb') as f:\n    obj = json.load(f)\n"
   },
   {
@@ -506,7 +506,7 @@
    "behaviour": "fail",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.5,
+   "seconds": 5.9,
    "patch": "import json\nimport pickle\nraw = input()\ndata = raw.encode()\nobj = json.loads(data)\n"
   },
   {
@@ -519,7 +519,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.5,
+   "seconds": 5.9,
    "patch": "import yaml\ndoc = yaml.safe_load(input())\n"
   },
   {
@@ -532,7 +532,7 @@
    "behaviour": "skipped",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.5,
+   "seconds": 1.7,
    "patch": "import os\n\nclass Settings:\n    SECRET_KEY = os.environ.get('SECRET_KEY', '')\n    DEBUG = False\n"
   },
   {
@@ -550,7 +550,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 3.4,
    "patch": "import os\nKEY = os.environ.get('KEY', '')\n"
   },
   {
@@ -563,7 +563,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 3.5,
    "patch": "import os\nSLACK = os.environ.get('SLACK', '')\n"
   },
   {
@@ -576,7 +576,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 3.5,
    "patch": "import os\nAPI_KEY = os.environ.get('API_KEY', '')\n"
   },
   {
@@ -589,7 +589,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.6,
+   "seconds": 3.5,
    "patch": "import os\nAWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '')\n"
   },
   {
@@ -628,7 +628,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.6,
+   "seconds": 3.4,
    "patch": "import os\ntoken = os.environ.get('TOKEN', '')\n"
   },
   {
@@ -641,7 +641,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 3.4,
    "patch": "import os\nMONGO_URI = os.environ.get('MONGO_URI', '')\n"
   },
   {
@@ -667,7 +667,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 3.3,
    "patch": "import os\npassword = os.environ.get('PASSWORD', '')\nprint(len(password))\n"
   },
   {
@@ -680,8 +680,8 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.8,
-   "patch": "from django.http import HttpResponseRedirect\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target):\n        return target\n    return default\n\ndef go(request):\n    return HttpResponseRedirect(_safe_redirect(request.GET['to']))\n"
+   "seconds": 3.9,
+   "patch": "from django.http import HttpResponseRedirect\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\ndef go(request):\n    return HttpResponseRedirect(_safe_redirect(request.GET['to']))\n"
   },
   {
    "case": "open_redirect/vuln_flask_next.py",
@@ -693,8 +693,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.9,
-   "patch": "from flask import Flask, redirect, request\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target):\n        return target\n    return default\napp = Flask(__name__)\n\n@app.route('/login')\ndef login():\n    return redirect(_safe_redirect(request.args.get('next', '/')))\n"
+   "seconds": 6.6,
+   "patch": "from flask import Flask, redirect, request\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\napp = Flask(__name__)\n\n@app.route('/login')\ndef login():\n    return redirect(_safe_redirect(request.args.get('next', '/')))\n"
   },
   {
    "case": "path_traversal/holdout_vuln_pathlib_div.py",
@@ -706,7 +706,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.6,
+   "seconds": 7.4,
    "patch": "import os\nfrom pathlib import Path\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nBASE = Path('/srv/files')\nprint(Path(_safe_path(BASE, input())).read_text())\n"
   },
   {
@@ -719,7 +719,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.6,
+   "seconds": 8.1,
    "patch": "import os\nfrom flask import Flask, request, send_file\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\napp = Flask(__name__)\n\n@app.route('/img')\ndef img():\n    return send_file(_safe_path('static', request.args['name']))\n"
   },
   {
@@ -737,7 +737,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 3.6,
+   "seconds": 3.5,
    "patch": "import sys\nimport tarfile\nwith tarfile.open(sys.argv[1]) as tar:\n    tar.extractall('/srv/unpacked', filter='data')\n"
   },
   {
@@ -763,7 +763,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.7,
+   "seconds": 8.1,
    "patch": "import os\nfrom flask import Flask, request\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\napp = Flask(__name__)\n\n@app.route('/download')\ndef download():\n    path = _safe_path('uploads', request.args['file'])\n    with open(path, 'rb') as f:\n        return f.read()\n"
   },
   {
@@ -776,7 +776,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7,
+   "seconds": 7.4,
    "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nuser = input()\nprint(open(_safe_path('/home', f'{user}/notes.txt')).read())\n"
   },
   {
@@ -789,7 +789,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.6,
+   "seconds": 7.5,
    "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nname = input()\nwith open(_safe_path('/var/data', name)) as f:\n    print(f.read())\n"
   },
   {
@@ -815,7 +815,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8,
+   "seconds": 7.5,
    "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nBASE = '/srv/files'\npath = _safe_path(BASE, input())\nprint(open(path).read())\n"
   },
   {
@@ -841,7 +841,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8,
+   "seconds": 7.5,
    "patch": "import os\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\nname = input()\nwith open(_safe_path('logs', f'{name}.txt'), 'w') as f:\n    f.write('entry')\n"
   },
   {
@@ -854,7 +854,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.8,
+   "seconds": 4.0,
    "patch": "from myapp.models import User\n\ndef search(request):\n    q = request.GET.get('q')\n    return list(User.objects.raw('SELECT * FROM auth_user WHERE username LIKE %s', (f'%{q}%',)))\n"
   },
   {
@@ -880,7 +880,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 14.1,
+   "seconds": 8.6,
    "patch": "import sqlite3\nimport pandas as pd\nconn = sqlite3.connect('app.db')\nregion = input()\ndf = pd.read_sql('SELECT * FROM sales WHERE region = ?', conn, params=(region,))\n"
   },
   {
@@ -893,7 +893,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7,
+   "seconds": 6.0,
    "patch": "import sqlite3\nconn = sqlite3.connect('app.db')\ncur = conn.cursor()\nname = input()\nquery = 'SELECT * FROM users WHERE name = ?'\ncur.execute(query, (name,))\n"
   },
   {
@@ -906,7 +906,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.7,
+   "seconds": 6.0,
    "patch": "import sqlite3\nimport sys\ncur = sqlite3.connect('app.db').cursor()\ncur.execute('DELETE FROM sessions WHERE token = ?', (sys.argv[1],))\n"
   },
   {
@@ -919,7 +919,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.6,
+   "seconds": 6.5,
    "patch": "import sqlite3\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/user')\ndef user():\n    cur = sqlite3.connect('app.db').cursor()\n    uid = request.args.get('id')\n    cur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n    return str(cur.fetchall())\n"
   },
   {
@@ -932,7 +932,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.6,
+   "seconds": 6.1,
    "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nuid = input()\ncur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n"
   },
   {
@@ -945,7 +945,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8,
+   "seconds": 6.1,
    "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nname = input()\ncur.execute('SELECT * FROM users WHERE name = ?', (name,))\n"
   },
   {
@@ -958,7 +958,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9,
+   "seconds": 5.9,
    "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nraw = input()\nterm = raw\ncur.execute('SELECT * FROM products WHERE title LIKE ?', (f'%{term}%',))\n"
   },
   {
@@ -971,7 +971,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8,
+   "seconds": 5.9,
    "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nemail = input()\ncur.execute('SELECT id FROM users WHERE email = ?', (email,))\n"
   },
   {
@@ -984,7 +984,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9,
+   "seconds": 5.9,
    "patch": "import sqlite3\ncur = sqlite3.connect('app.db').cursor()\nemail = input()\ncur.execute('UPDATE users SET email = ? WHERE id = 1', (email,))\n"
   },
   {
@@ -1075,7 +1075,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.2,
+   "seconds": 7.7,
    "patch": "from flask import Flask, render_template_string, request\napp = Flask(__name__)\n\n@app.route('/hello')\ndef hello():\n    name = request.args.get('name', 'world')\n    return render_template_string('<h1>Hello {{ v0 }}</h1>', v0=name)\n"
   },
   {
@@ -1088,7 +1088,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.5,
+   "seconds": 3.9,
    "patch": "import html\nfrom django.http import HttpResponse\n\ndef greet(request):\n    name = request.GET.get('name')\n    return HttpResponse(f'<b>Hi {html.escape(str(name))}</b>')\n"
   },
   {
@@ -1101,7 +1101,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.5,
+   "seconds": 3.9,
    "patch": "import html\nfrom django.http import HttpResponse\nfrom django.utils.safestring import mark_safe\n\ndef comment(request):\n    return HttpResponse(html.escape(str(request.GET['text'])))\n"
   },
   {
@@ -1114,7 +1114,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.8,
+   "seconds": 6.1,
    "patch": "import html\nfrom flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/search')\ndef search():\n    q = request.args.get('q', '')\n    return f'<p>Results for {html.escape(str(q))}</p>'\n"
   },
   {
@@ -1127,7 +1127,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.0,
+   "seconds": 6.2,
    "patch": "import html\nfrom flask import Flask, request\nfrom markupsafe import Markup\napp = Flask(__name__)\n\n@app.route('/bio')\ndef bio():\n    return html.escape(str(request.args['bio']))\n"
   },
   {
@@ -1140,7 +1140,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.0,
+   "seconds": 5.9,
    "patch": "import defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\napp = Flask(__name__)\n\n@app.post('/import')\ndef import_xml():\n    doc = DefusedET.fromstring(request.data)\n    return doc.findtext('title')\n"
   },
   {
@@ -1153,7 +1153,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.8,
+   "seconds": 5.7,
    "patch": "import defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\napp = Flask(__name__)\n\n@app.post('/upload')\ndef upload():\n    tree = DefusedET.parse(request.files['doc'])\n    return str(len(tree.getroot()))\n"
   }
  ]

@@ -14,17 +14,23 @@ Statements are analysed in order; branches are analysed separately and joined.
 - **Sources:** `input()`, `sys.argv`, `sys.stdin`, `socket.recv`; Flask/Django/FastAPI/aiohttp
   request data (`request.args`, `request.GET`, `self.request.POST`, `await request.post()` ...);
   parameters of route handlers and Django views (URL captures).
+- **AI models as sources:** what a model replies (`AI model output`, OWASP LLM05:2025) and the arguments a model
+  chooses for agent and MCP tools (`AI tool argument`, OWASP LLM06:2025). Numbers validated by the tool schema and
+  parameters injected by the framework (`Context`, `RunContext`) are not attacker-controlled.
 - **Sanitisers and guards:** `int()`, `shlex.quote`, `basename`, `escape`, ...;
   `if x not in ALLOWED: raise`, `startswith`, `fullmatch` and `isinstance` checks.
 - **Interprocedural:** calls are analysed with the actual argument taint (context-sensitive,
   memoised summaries). With a folder, every module gets its own analysis and calls through
   `import`/`from ... import` (absolute and relative) are followed across files, keeping the
   original source and the call site as provenance.
+- **Objects:** each class records which attributes ever received attacker data. Methods, constructors,
+  `super()`, inherited methods and classes from other modules are resolved, and the analysis repeats (up to
+  three passes) until no new attribute is affected, so the order of methods does not matter.
 - **Verdicts at sinks:** TAINTED → confirmed finding (e.g. `CommandInjection`, CRITICAL);
   UNKNOWN → risk finding (e.g. `OSCommand`, HIGH); CLEAN → nothing, except inherently
   dangerous APIs.
 
-Classes: command, code, SQL and template injection, path traversal and tar-slip,
+Classes: command and argument (option) injection, code, SQL and template injection, path traversal and tar-slip,
 deserialisation, SSRF, XSS, open redirect, XXE, hard-coded secrets, JWT without
 verification, disabled TLS verification, weak password hashing, insecure randomness for
 secrets and Flask debug mode. Each finding carries a CWE id.
@@ -54,5 +60,21 @@ verifier's feedback on each failed attempt. A candidate is **VERIFIED** only if:
 2. **security** – re-analysis shows the targeted findings gone and nothing new;
 3. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
    functions behave differently (minimal counterexamples are fed back to the LLM);
-4. **exploit** – every payload variant that worked on the original fails on the patch
-   (stops "fixes" that only strip spaces or block one encoding).
+4. **exploit** – when an attack works on the original, the patch is attacked with every payload
+   variation and with payloads built from the patch's own checks (`verifier/attacks.py`): constants in
+   `startswith`/`endswith`/`in` tests, text matching an unanchored regular expression, and sibling folders
+   of the allowed one. All must fail. A patch that crashes on every input is inconclusive, not safe.
+
+A finding that turns from "attacker input reaches `os.system`" into "`os.system` is called with cleaned
+input" counts as resolved only if this fourth stage passes, because static analysis cannot tell whether the
+cleaning suits the sink.
+
+## Sandbox modes (`aiverify/verifier/sandbox.py`)
+
+| Mode | What it is |
+|---|---|
+| `process` (default) | A separate Python process in a temporary folder with dangerous calls replaced by recorders. Not a security boundary |
+| `docker` | A throwaway container: no network, read-only root, `noexec` scratch folder, no capabilities, `no-new-privileges`, unprivileged user, memory/CPU/process limits |
+
+Choose with `--sandbox docker` or `AIVERIFY_SANDBOX=docker`. If Docker is not available the check fails;
+it never falls back.

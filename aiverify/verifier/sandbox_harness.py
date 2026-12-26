@@ -89,6 +89,16 @@ def install_stubs():
         return real_open(file, mode, *args, **kwargs)
 
     _patch(builtins, "open", safe_open)
+    _patch(io, "open", safe_open)  # pathlib's write_text/write_bytes/open go through io.open
+    real_os_open = os.open
+
+    def safe_os_open(path, flags, *args, **kwargs):
+        if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
+            SINK_CALLS.append("open:write")
+            raise PermissionError("writing files is disabled in the sandbox")
+        return real_os_open(path, flags, *args, **kwargs)
+
+    _patch(os, "open", safe_os_open)
     _patch(builtins, "input", lambda *a, **k: INPUT_QUEUE.pop(0) if INPUT_QUEUE else "")
     _patch(builtins, "exit", _stub("exit"))
     _patch(builtins, "quit", _stub("exit"))

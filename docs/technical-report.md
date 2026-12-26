@@ -18,18 +18,43 @@ reach this?* and *does the fix really remove the attack without changing behavio
    decide whether the attack survived (e.g. a quote-aware shell tokenizer).
 4. **Verified repair**: rules, then an LLM with structured output and verifier feedback;
    accepted only after syntax, re-analysis, Hypothesis differential testing and exploit
-   replay with bypass variants.
+   replay with bypass variants and payloads built from the patch's own checks.
 
 ## Results
 
 | Evaluation | aiverify | Bandit |
 |---|---|---|
+| **194 unseen CVEs**, localized, scored once (p = 0.15) | **40%** | 36% |
 | Held-out F1 (22 vulnerable / 12 safe) | **90.9%** | 79.1% |
 | Held-out false-positive rate | **16.7%** | 33.3% |
-| Real vulnerable apps: found / false positives | **11/11 / 2** | 10/11 / 6 |
+| Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
-| Exploitability vs severity ranking, held-out ROC AUC | **0.798** vs 0.696 | n/a |
-| 266 real CVEs: detected / localized / fix-sensitive | **44%** / **32%** / **17%** | 40% / 26% / 11% |
+| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings; severity is now better) | 0.849 vs 0.929 | n/a |
+| Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
+| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **35%** / **18%** | 40% / 26% / 11% |
+
+### CVEs never used in development
+
+The 266 CVEs above guided the scanner, so a second set was needed. 354 other advisories, the measure and the statistics were
+[fixed and committed](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/realworld/UNSEEN.md) before the work on objects, AI agents and libraries began. They were scored once, at the end; 343 could
+be scored, 194 of them in the six core classes that form the main comparison.
+
+| Localized | aiverify | version 0.6.0 | Bandit | Semgrep |
+|---|---|---|---|---|
+| **Six core classes (194), the main measure** | **40%** (34 to 47) | 37% | 36% | 22% |
+| Only projects never seen in development (104) | **47%** | 43% | 37% | 24% |
+| All eleven classes (343) | **28%** | 26% | 24% | 16% |
+| Findings per advisory, six classes | 3.6 | 3.5 | 2.2 | 1.3 |
+
+- **Against Bandit** the main difference is not significant (exact McNemar p = 0.15). It is on the 104 advisories from new projects
+  (p = 0.007), but that is a secondary measure, and several were tested.
+- **Against Semgrep** it is clear (p < 0.001). Semgrep ran with two free rule packs on single files, not with its commercial cross-file engine.
+- **The work after 0.6.0** helped less than on the development set: 6 more of 194 (p = 0.07). Its other goal, fewer false alarms on
+  large projects, is not measured by this test.
+- **By class:** ahead on path traversal (31% against 8%), behind Bandit on command injection (39% against 51%) and XSS (11% against 19%).
+  SSRF is almost never localized by any tool (1 of 40).
+
+### CVEs used in development
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
 detected 32% against Bandit's 40%, far behind on command (13% vs 44%) and SQL injection
@@ -46,11 +71,18 @@ first of several same-named methods in a file was analysed (so a second class's 
 origin when read in another method. Fixing both added 335 findings (7%) over the 947 CVE
 file revisions, about half of them broad-exception warnings.
 
-| Real CVEs, localized | first run | sinks modelled | methods and attributes | Bandit |
-|---|---|---|---|---|
-| All classes | 24% | 30% | **32%** | 26% |
-| SQL injection | 20% | 42% | **45%** | 40% |
-| Command injection | 6% | 14% | 17% | **24%** |
+A third step made the engine follow values through objects (constructors, attributes, inheritance, classes in
+other modules), added sinks such as `asyncio.create_subprocess_shell`, `np.load(allow_pickle=True)` and SymPy's
+`parse_expr`, and reports option injection. It localized 5 more of the 266 fixes and lost none, for 6% more findings.
+
+| Real CVEs, localized | first run | sinks modelled | methods and attributes | objects | Bandit |
+|---|---|---|---|---|---|
+| All classes | 24% | 30% | 32% | **34%** | 26% |
+| SQL injection | 20% | 42% | 45% | **45%** | 40% |
+| Command injection | 6% | 14% | 17% | 18% | **24%** |
+
+The rules for unknown libraries, labelled by a language model (see [Unknown libraries](library-rules.md)), and the fixes below
+brought the total to 92 of 266 (35%).
 
 These changes were guided by misses in this same CVE set, so the later columns are not
 results on unseen CVEs.
@@ -62,11 +94,68 @@ files the fix changed are scanned and the input usually enters elsewhere.
 The three unconfirmed findings are deliberate: when a local command-line user supplies
 the whole file path, reading it is their own privilege, not traversal.
 
+### Large projects
+
+Ten mature open-source projects (1.28 million lines) scan without a crash. The first scan reported 93 critical findings.
+Reading them led to general fixes and left 20, reviewed one by one: 14 are false alarms, and in 6 the flow is
+real but the input comes from the operator running the tool. None is a vulnerability. The projects guided the fixes, so this is not
+a result on unseen code, and high and medium findings were not reviewed.
+
+### AI agents
+
+Code that calls language models adds two entry points that ordinary scanners do not know. Whoever can put text in
+front of the model can steer what it says, and what it passes to its tools. aiverify treats both as
+attacker-controlled and follows them with the same taint engine. The replay then plays the hijacked
+model: AI libraries are replaced by a fake that answers with the attack (in a Markdown block when the code looks
+for one), while the program's own inputs stay harmless, so an attack that arrives can only have come from the model.
+
+| 25 held-out programs (15 vulnerable, 10 safe) | Found | False alarms |
+|---|---|---|
+| **aiverify** | **15/15** | **0/10** |
+| Bandit | 11/15 | 4/10 |
+| Semgrep (`p/python`, `p/security-audit`) | 8/15 | 2/10 |
+
+13 of the 15 were also proven by replay. The programs were written after the scanner was frozen and scored
+once, but by the same author and in the same style as the scanner's own examples; a perfect score on 25 short programs
+says that common patterns are covered, not that agents in the wild are. On real MCP servers in the development CVE set it
+also reported requests whose attacker-controlled part was only the path, which led to a rule (applied to all
+sources) that SSRF needs control over the host.
+
+### How trustworthy is "verified"?
+
+Checking a repair with one exploit is known to overstate success, so the verifier was itself tested with
+deliberately bad fixes. `benchmark/badfix` contains 122 plausible but broken fixes and 48 working ones
+across eight classes; each label is proven by running the program against the real interpreter, not by
+aiverify. The first version of the tougher check found a hole in aiverify's own redirect rule (Flask drops
+the tab in `/<tab>/evil.example`), a benchmark case wrongly labelled safe for the same reason, and that
+`ipaddress.ip_address()` accepts shell metacharacters in an IPv6 zone.
+
+| Check | Bad accepted, held out | Good accepted, held out | Bad accepted, development |
+|---|---|---|---|
+| Bandit re-scan | 17/35 | 11/16 | 43/87 |
+| aiverify re-scan | 2/35 | 6/16 | 22/87 |
+| Re-scan + the original exploit | 1/35 | 6/16 | 14/87 |
+| All attacks, no re-scan | 2/35 | 16/16 | 2/87 |
+| **Re-scan + all attacks** | **0/35** | **6/16** | **0/87** |
+
+The two stages miss different things, so together they accept none. The cost is strictness: ten working
+fixes in unfamiliar styles (dictionary lookups, character sets, `Path.name`) survive every attack but are
+still flagged by the re-scan. The fixes and the attacks have the same author, so an independent set could
+do worse; 0 of 35 is compatible with a true rate of up to about 10% (95% Wilson interval).
+
+The table is the first and only untouched run. The object-aware engine added later recognises lookups in
+constant dictionaries, an improvement suggested by these very rejections: it accepts 9 of the 16 good fixes and
+still none of the bad ones, but that is no longer a held-out result. The same engine also rejected a repair that
+had been counted as verified: `["tar", "czf", "backup.tgz", value]` has no shell, yet `tar` executes commands given
+in options such as `--checkpoint-action`. The repair rule now puts `--` before untrusted values.
+
 ## Limitations
 
-- Command injection recall on real CVEs is still below Bandit's (17% vs 24% localized):
-  aiverify does not report fixed programs with parameter-derived arguments
-  (`["git", "clone", url]`), where option injection is possible.
+- On mature projects most critical findings are false alarms. The scanner does not understand permission
+  checks, project-specific validation, or that a name comes from a database schema.
+- Command injection recall on real CVEs is still below Bandit's (39% vs 51% localized on the unseen set).
+  Many remaining misses are fixes to deny-lists, option filters or permission checks, which have no
+  dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
 - Rule-only repair verifies 55 of 85 cases. On the 22 held-out cases, rules alone verify 14
@@ -76,7 +165,7 @@ the whole file path, reading it is their own privilege, not traversal.
 - A hardcoded-secret fix is verified on the assumption that the new environment variable is
   set to the old value. The check that the secret is gone covers constants, concatenation,
   joins and any module-level value, but not a value re-assembled or decoded inside a function.
-- The exploit sandbox replaces dangerous calls but is not a security boundary; it is only
-  run on code the user chose to execute.
+- The default sandbox replaces dangerous calls but is not a security boundary; use `--sandbox docker` for
+  code you do not trust. A container still shares the host's kernel.
 - Cross-file analysis resolves direct imports; dynamic dispatch, decorators that wrap
-  calls, and class hierarchies across modules are not modelled.
+  calls and values passed through containers of objects are not modelled.

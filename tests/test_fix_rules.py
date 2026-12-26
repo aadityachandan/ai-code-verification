@@ -135,3 +135,28 @@ def test_safe_redirect_helper_behaviour():
     f = ns["_safe_redirect"]
     assert f("/account") == "/account"
     assert f("//evil.example") == "/" and f("https://evil.example") == "/" and f("/\\evil") == "/"
+
+
+@pytest.mark.parametrize("before, after", [
+    ('["tar", "czf", "b.tgz", x]', "['tar', 'czf', 'b.tgz', '--', x]"),
+    ('["git", "clone", x, "dest"]', "['git', 'clone', '--', x, 'dest']"),
+    ('["ssh", x, "uptime"]', "['ssh', '--', x, 'uptime']"),
+])
+def test_untrusted_values_are_kept_from_becoming_options(before, after):
+    fixed = fix_all(f"import subprocess\nx = input()\nsubprocess.run({before})\n")
+    assert after in fixed
+
+
+@pytest.mark.parametrize("argv", [
+    '["git", "checkout", x]',       # `--` would turn the branch into a file name
+    '["tar", "czf", x]',            # x is the archive name
+    '["curl", "-o", x]',            # x belongs to -o
+])
+def test_no_separator_where_it_would_change_the_command(argv):
+    code = f"import subprocess\nx = input()\nsubprocess.run({argv})\n"
+    assert "'--'" not in fix_all(code)
+
+
+def test_shell_string_becomes_an_argument_list_with_separator():
+    fixed = fix_all('import os\nx = input()\nos.system("tar czf b.tgz " + x)\n')
+    assert "subprocess.call(['tar', 'czf', 'b.tgz', '--', x])" in fixed

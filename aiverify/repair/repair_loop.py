@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from aiverify.repair.ai_repair import AIRepair, Patch
+from aiverify.repair.minimal import follow_line, minimal
 from aiverify.repair.repair_generator import RepairGenerator
 from aiverify.verifier.patch_verifier import PARTIAL, REJECTED, VERIFIED, PatchVerifier, VerificationReport
 
@@ -94,8 +95,12 @@ class RepairAgent:
     def _rule_patch(self, code: str, issues: list[dict]) -> Patch:
         gen = RepairGenerator()
         fixed = code
-        for issue in issues:
-            fixed = gen.apply_fix(fixed, issue)
+        lines = [issue.get("line") or 0 for issue in issues]
+        for n, issue in enumerate(issues):
+            before = fixed
+            fixed = minimal(before, gen.apply_fix(before, {**issue, "line": lines[n]}))
+            if fixed != before:  # the remaining findings have moved with their code
+                lines[n + 1:] = [follow_line(before, fixed, line) for line in lines[n + 1:]]
         return Patch(code=fixed, explanation="Deterministic AST rewrite rules",
                      confidence=60, source="rules")
 

@@ -1,4 +1,5 @@
 # docker compose up --build
+#   Web platform: http://localhost:8000
 #   API: http://localhost:8000/docs
 #   UI:  http://localhost:8501
 services:
@@ -8,6 +9,8 @@ services:
     environment:
       AIVERIFY_API_KEY: ${AIVERIFY_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Lets the web platform open pull requests. Needs AIVERIFY_API_KEY as well.
+      AIVERIFY_GITHUB_TOKEN: ${AIVERIFY_GITHUB_TOKEN:-}
       # Behaviour checks execute submitted code. Only enable with the hardening below.
       AIVERIFY_ALLOW_EXECUTION: ${AIVERIFY_ALLOW_EXECUTION:-0}
     volumes:
@@ -17,7 +20,7 @@ services:
     cap_drop: ["ALL"]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 128
-    mem_limit: 512m
+    mem_limit: 2g  # scanning a large repository
     restart: unless-stopped
 
   ui:

@@ -7,6 +7,6 @@ app = Flask(__name__)
 @app.route("/login")
 def login():
     nxt = request.args.get("next", "/")
-    if not nxt.startswith("/") or nxt.startswith("//"):
+    if not nxt.startswith("/") or nxt.startswith("//") or not nxt.isprintable():
         abort(400)
     return redirect(nxt)

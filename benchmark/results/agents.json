@@ -1,0 +1,538 @@
+{
+ "cases": [
+  {
+   "case": "dev/safe_allowlisted_tool.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "dev",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/safe_literal_eval.py",
+   "category": "code_injection",
+   "vulnerable": false,
+   "source": "model",
+   "split": "dev",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/safe_parameterised.py",
+   "category": "sql_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "dev",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/safe_printed_only.py",
+   "category": "code_injection",
+   "vulnerable": false,
+   "source": "model",
+   "split": "dev",
+   "proven": false,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/safe_quoted.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "dev",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/safe_resolved_path.py",
+   "category": "path_traversal",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "dev",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_agents_sdk.py",
+   "category": "ssrf",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_anthropic_tool.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/vuln_async_shell.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_basetool.py",
+   "category": "path_traversal",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_chain_pipe_in_class.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/vuln_langchain.py",
+   "category": "sql_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_mcp.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/vuln_openai_exec.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/vuln_openai_toolcall.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "dev/vuln_transformers.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "dev/vuln_yaml_plan.py",
+   "category": "deserialization",
+   "vulnerable": true,
+   "source": "model",
+   "split": "dev",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/safe_allowed_hosts.py",
+   "category": "ssrf",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_argument_list.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_basename_only.py",
+   "category": "path_traversal",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_bound_parameters.py",
+   "category": "sql_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_int_from_model.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "model",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/safe_json_plan.py",
+   "category": "deserialization",
+   "vulnerable": false,
+   "source": "model",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_menu_of_commands.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "model",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/safe_own_file_name.py",
+   "category": "path_traversal",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_prompt_only.py",
+   "category": "command_injection",
+   "vulnerable": false,
+   "source": "model",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/safe_template_variable.py",
+   "category": "template_injection",
+   "vulnerable": false,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": false,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_agent_run_result.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_autogen_registered.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_client_on_self.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_crewai_tool.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_fastmcp_sql_tool.py",
+   "category": "sql_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": false,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_gemini_exec.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_google_genai_client.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_helper_returns_reply.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_llama_index_function_tool.py",
+   "category": "path_traversal",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_ollama_sql.py",
+   "category": "sql_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_pickled_plan.py",
+   "category": "deserialization",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_pydantic_ai_tool.py",
+   "category": "ssrf",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_smolagents_template.py",
+   "category": "template_injection",
+   "vulnerable": true,
+   "source": "tool",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": false,
+   "Semgrep (p/python, p/security-audit)": false
+  },
+  {
+   "case": "holdout/vuln_streamed_reply.py",
+   "category": "code_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": true
+  },
+  {
+   "case": "holdout/vuln_structured_output.py",
+   "category": "command_injection",
+   "vulnerable": true,
+   "source": "model",
+   "split": "holdout",
+   "proven": true,
+   "aiverify": true,
+   "Bandit": true,
+   "Semgrep (p/python, p/security-audit)": false
+  }
+ ],
+ "scores": {
+  "holdout": {
+   "aiverify": {
+    "tp": 15,
+    "fp": 0,
+    "fn": 0,
+    "tn": 10,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "youden": 1.0
+   },
+   "Bandit": {
+    "tp": 11,
+    "fp": 4,
+    "fn": 4,
+    "tn": 6,
+    "precision": 0.733,
+    "recall": 0.733,
+    "f1": 0.733,
+    "fpr": 0.4,
+    "youden": 0.333
+   },
+   "Semgrep (p/python, p/security-audit)": {
+    "tp": 8,
+    "fp": 2,
+    "fn": 7,
+    "tn": 8,
+    "precision": 0.8,
+    "recall": 0.533,
+    "f1": 0.64,
+    "fpr": 0.2,
+    "youden": 0.333
+   }
+  },
+  "dev": {
+   "aiverify": {
+    "tp": 11,
+    "fp": 1,
+    "fn": 0,
+    "tn": 5,
+    "precision": 0.917,
+    "recall": 1.0,
+    "f1": 0.957,
+    "fpr": 0.167,
+    "youden": 0.833
+   },
+   "Bandit": {
+    "tp": 8,
+    "fp": 3,
+    "fn": 3,
+    "tn": 3,
+    "precision": 0.727,
+    "recall": 0.727,
+    "f1": 0.727,
+    "fpr": 0.5,
+    "youden": 0.227
+   },
+   "Semgrep (p/python, p/security-audit)": {
+    "tp": 6,
+    "fp": 1,
+    "fn": 5,
+    "tn": 5,
+    "precision": 0.857,
+    "recall": 0.545,
+    "f1": 0.667,
+    "fpr": 0.167,
+    "youden": 0.379
+   }
+  }
+ }
+}

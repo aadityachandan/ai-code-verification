@@ -55,6 +55,7 @@ OURS_MAP = {
     "PathTraversal": "path_traversal", "PathTraversalRisk": "path_traversal",
     "TarSlip": "path_traversal",
     "UnsafeDeserialization": "deserialization", "UnsafeDeserializationRisk": "deserialization",
+    "ArgumentInjection": "command_injection",
     "HardcodedSecret": "hardcoded_secret", "MongoURI": "hardcoded_secret",
     "SSRF": "ssrf",
     "TemplateInjection": "template_injection", "TemplateInjectionRisk": "template_injection",

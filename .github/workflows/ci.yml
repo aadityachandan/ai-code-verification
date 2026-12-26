@@ -62,6 +62,24 @@ jobs:
             echo "expected a failing exit code"; exit 1
           fi
 
+  web:
+    name: web platform frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: The committed build is up to date
+        run: git diff --exit-code --stat -- ../aiverify/platform/static
+
   self-scan:
     name: scan this repo with its own action
     runs-on: ubuntu-latest
@@ -97,6 +115,7 @@ jobs:
             -H 'content-type: application/json' \
             -d '{"code": "import os\nos.system(input())\n"}' | tee scan.json
           grep -q CommandInjection scan.json
+          curl -fsL http://127.0.0.1:8000/ | grep -q '<title>aiverify</title>'
       - name: Logs
         if: always()
         run: docker logs api || true

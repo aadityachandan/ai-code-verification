@@ -27,6 +27,24 @@
   "source": "OWASP OS Command Injection Defense Cheat Sheet"
  },
  {
+  "id": "CWE-88:definition:0",
+  "cwe": "CWE-88",
+  "title": "Argument Injection",
+  "section": "definition",
+  "text": "A program is started without a shell, but untrusted input becomes one of its arguments. If the value starts with a dash the program reads it as an option instead of data, and some options run commands or write files (git --upload-pack, ssh -oProxyCommand, tar --to-command).",
+  "url": "https://cwe.mitre.org/data/definitions/88.html",
+  "source": "MITRE CWE-88"
+ },
+ {
+  "id": "CWE-88:fix:1",
+  "cwe": "CWE-88",
+  "title": "Argument Injection",
+  "section": "fix",
+  "text": "Put \"--\" before untrusted operands where the program supports it, reject values that start with a dash, or check the value against an allowlist or strict pattern. An argument list instead of a shell string stops command injection but not argument injection.",
+  "url": "https://cwe.mitre.org/data/definitions/88.html",
+  "source": "MITRE CWE-88"
+ },
+ {
   "id": "CWE-95:definition:0",
   "cwe": "CWE-95",
   "title": "Eval Injection",
