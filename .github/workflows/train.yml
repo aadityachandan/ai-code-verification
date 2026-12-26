@@ -1,0 +1,116 @@
+name: train the fix-writing model
+
+# Runs when training/run.json changes: it holds the sizes of the run. Takes several hours at full size.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["training/run.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: train-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP: pip install --quiet torch transformers peft --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  TOKENIZERS_PARALLELISM: "false"
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.run.outputs.run }}
+      parts: ${{ steps.run.outputs.parts }}
+      exam: ${{ steps.run.outputs.exam }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: run
+        run: |
+          echo "run=$(jq -c . training/run.json)" >> "$GITHUB_OUTPUT"
+          echo "parts=$(jq -c '[range(.parts)]' training/run.json)" >> "$GITHUB_OUTPUT"
+          echo "exam=$(jq -c '[range(.exam_parts)]' training/run.json)" >> "$GITHUB_OUTPUT"
+      - run: python training/make_data.py ${{ fromJSON(steps.run.outputs.run).pairs }}
+      - uses: actions/upload-artifact@v4
+        with: { name: pairs, path: training/data/pairs.jsonl }
+
+  first:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: $PIP
+      - uses: actions/download-artifact@v4
+        with: { name: pairs }
+      - run: python training/train.py --data pairs.jsonl --out adapter --minutes ${{ fromJSON(needs.data.outputs.run).minutes }}
+      - uses: actions/upload-artifact@v4
+        with: { name: adapter-first, path: adapter }
+
+  practise:
+    needs: [data, first]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.data.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: $PIP
+      - uses: actions/download-artifact@v4
+        with: { name: adapter-first, path: adapter }
+      - run: >
+          python training/practise.py --adapter adapter --part ${{ matrix.part }} --parts ${{ fromJSON(needs.data.outputs.run).parts }}
+          --tasks ${{ fromJSON(needs.data.outputs.run).tasks }} --out own-${{ matrix.part }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: "own-${{ matrix.part }}", path: "own-${{ matrix.part }}.jsonl" }
+
+  second:
+    needs: [data, practise]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: $PIP
+      - uses: actions/download-artifact@v4
+        with: { name: adapter-first, path: adapter }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "own-*", merge-multiple: true }
+      - run: python training/train.py --data own-*.jsonl --start adapter --rate 1e-4 --epochs 2 --out adapter2 --minutes ${{ fromJSON(needs.data.outputs.run).minutes_again }}
+      - uses: actions/upload-artifact@v4
+        with: { name: adapter-second, path: adapter2 }
+
+  exam:
+    needs: [data, second]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [base, first, second]
+        part: ${{ fromJSON(needs.data.outputs.exam) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: $PIP
+      - if: matrix.name != 'base'
+        uses: actions/download-artifact@v4
+        with: { name: "adapter-${{ matrix.name }}", path: adapter }
+      - run: >
+          python training/exam.py --name ${{ matrix.name }} --part ${{ matrix.part }} --parts ${{ fromJSON(needs.data.outputs.run).exam_parts }}
+          --limit ${{ fromJSON(needs.data.outputs.run).exam_limit }} --out exam-${{ matrix.name }}-${{ matrix.part }}.json
+          ${{ matrix.name != 'base' && '--adapter adapter' || '' }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "exam-${{ matrix.name }}-${{ matrix.part }}", path: "exam-${{ matrix.name }}-${{ matrix.part }}.json" }

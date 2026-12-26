@@ -16,3 +16,7 @@ node_modules/
 # built by tools/docs_hooks.py
 docs/try/aiverify.zip
 docs/try/pyodide/
+
+# made by training/
+training/data/
+training/models/
