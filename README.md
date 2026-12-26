@@ -441,14 +441,14 @@ aiverify app/ --scan-only --triage --explain-ai    # LLM wording, citations enfo
 
 | Held-out split | ROC AUC | Average precision |
 |---|---|---|
-| Ranking by severity + confidence | 0.802 | 96.4% |
+| Ranking by severity + confidence | **0.929** | **98.4%** |
 | Ranking by exploitability | 0.849 | 96.4% |
 
 BM25 retrieves a passage for the correct CWE first for 96% of the distinct finding texts, with the
 CWE id withheld from the query. Caveats: the corpus is small and the detector is already precise,
-so there is little noise to rank away (3 noise findings on the held-out split, 8 overall), which is
-too few to say that either ranking is better: over all cases severity is slightly ahead (0.836 vs
-0.818). What the score adds is the written reasons. The model also deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
+so there is little noise to rank away (3 noise findings on the held-out split, 8 overall). **Severity now ranks
+better than the exploitability score**, here and over all cases (0.839 vs 0.818): as the engine learned to give uncertain
+findings a lower severity, the score lost its early advantage. What it still adds is the written reasons. The model also deliberately rates local `input()`/`argv` flows below remote HTTP flows, so the 7+ "likely
 exploitable" band keeps only web-reachable findings.
 
 ---

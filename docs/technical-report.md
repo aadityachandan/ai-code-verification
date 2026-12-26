@@ -28,7 +28,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Held-out false-positive rate | **16.7%** | 33.3% |
 | Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
-| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings, not conclusive) | 0.849 vs 0.802 | n/a |
+| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings; severity is now better) | 0.849 vs 0.929 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
 | 266 real CVEs: detected / localized / fix-sensitive | **47%** / **35%** / **18%** | 40% / 26% / 11% |
 
@@ -144,4 +144,4 @@ in options such as `--checkpoint-action`. The repair rule now puts `--` before u
 - The default sandbox replaces dangerous calls but is not a security boundary; use `--sandbox docker` for
   code you do not trust. A container still shares the host's kernel.
 - Cross-file analysis resolves direct imports; dynamic dispatch, decorators that wrap
-  calls, and class hierarchies across modules are not modelled.
+  calls and values passed through containers of objects are not modelled.

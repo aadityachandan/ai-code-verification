@@ -3,7 +3,7 @@
   "all": {
    "advisories": 266,
    "This project (all)": {
-    "detected": 125,
+    "detected": 123,
     "localized": 92,
     "fix_sensitive": 47
    },
@@ -39,7 +39,7 @@
   "command_injection": {
    "advisories": 78,
    "This project (all)": {
-    "detected": 27,
+    "detected": 25,
     "localized": 14,
     "fix_sensitive": 3
    },
@@ -2495,8 +2495,8 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 3,
-     "fixed_n": 2,
+     "vuln_n": 1,
+     "fixed_n": 0,
      "fix_sensitive": true
     },
     "This project (confirmed taint)": {
@@ -2524,10 +2524,10 @@
    "parsed": true,
    "tools": {
     "This project (all)": {
-     "detected": true,
+     "detected": false,
      "localized": false,
-     "vuln_n": 2,
-     "fixed_n": 2,
+     "vuln_n": 0,
+     "fixed_n": 0,
      "fix_sensitive": false
     },
     "This project (confirmed taint)": {
@@ -2555,10 +2555,10 @@
    "parsed": true,
    "tools": {
     "This project (all)": {
-     "detected": true,
+     "detected": false,
      "localized": false,
-     "vuln_n": 2,
-     "fixed_n": 2,
+     "vuln_n": 0,
+     "fixed_n": 0,
      "fix_sensitive": false
     },
     "This project (confirmed taint)": {
