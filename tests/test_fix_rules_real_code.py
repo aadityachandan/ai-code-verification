@@ -47,3 +47,24 @@ def test_named_format_and_percent_signs():
     code = ("import psycopg2\ncur = psycopg2.connect('').cursor()\nn = input()\n"
             "cur.execute(\"SELECT * FROM t WHERE a LIKE 'x%%' AND n = '%(n)s'\" % {'n': n})\n")
     assert "cur.execute(\"SELECT * FROM t WHERE a LIKE 'x%%' AND n = %s\", (n,))" in fixed(code, "SQLInjection")
+
+
+def test_eval_with_variables_is_left_alone():
+    # literal_eval() takes one argument and knows no variables; found on code written by a language model
+    code = "def f(formula, x):\n    return eval(formula, {'__builtins__': {}}, {'x': x})\n"
+    from aiverify.analyzer.engine import detect_issues
+    assert rule_patch(code, detect_issues(code)["issues"]).code == code
+    plain = "def f(text):\n    return eval(text, {'__builtins__': {}}, {})\n"
+    assert "ast.literal_eval(text)" in rule_patch(plain, detect_issues(plain)["issues"]).code
+
+
+def test_a_file_can_still_read_what_it_writes():
+    import json
+    from aiverify.analyzer.engine import detect_issues
+    code = "import pickle\n\ndef save(data):\n    return pickle.dumps(data)\n\ndef load(raw):\n    return pickle.loads(raw)\n"
+    fixed = rule_patch(code, detect_issues(code)["issues"]).code
+    space = {}
+    exec(fixed, space)
+    assert space["load"](space["save"]({"a": [1, 2]})) == {"a": [1, 2]} and json.loads(space["save"](3)) == 3
+    to_file = "import pickle\n\ndef save(data, f):\n    pickle.dump(data, f)\n\ndef load(raw):\n    return pickle.loads(raw)\n"
+    assert rule_patch(to_file, detect_issues(to_file)["issues"]).code == to_file

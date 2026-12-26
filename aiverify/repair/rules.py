@@ -542,10 +542,26 @@ TO_JSON = {"pickle.loads": "loads", "cPickle.loads": "loads", "_pickle.loads": "
            "pickle.load": "load", "cPickle.load": "load", "marshal.load": "load", "dill.load": "load"}
 
 
+def _write_json_too(tree, module) -> bool:
+    """Data that this file writes with pickle.dumps() must become JSON as well, or the file could no
+    longer read what it wrote. False when it writes in a way that is not understood."""
+    writers = [c for c in ast.walk(tree) if isinstance(c, ast.Call)
+               and (resolve(tree, c.func) or "").split(".")[0] == module
+               and (resolve(tree, c.func) or "").split(".")[-1] in ("dump", "dumps", "encode", "Pickler")]
+    if any(resolve(tree, c.func).split(".")[-1] != "dumps" or not c.args for c in writers):
+        return False
+    for c in writers:  # pickle.dumps(x) -> json.dumps(x).encode()
+        text = ast.Call(ast.Attribute(ast.Name(name_for(tree, "json"), ast.Load()), "dumps", ast.Load()), c.args[:1], [])
+        c.func, c.args, c.keywords = ast.Attribute(text, "encode", ast.Load()), [], []
+    return True
+
+
 def fix_deserialization(tree, line) -> bool:
     for call in calls_at(tree, line, lambda c: True):
         name = resolve(tree, call.func)
         if name in TO_JSON:
+            if not _write_json_too(tree, name.split(".")[0]):
+                return False
             call.func = ast.Attribute(value=ast.Name(name_for(tree, "json"), ast.Load()),
                                       attr=TO_JSON[name], ctx=ast.Load())
             call.keywords = []
