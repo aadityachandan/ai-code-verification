@@ -1,0 +1,863 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Taint-analysis security scanner for Python with exploit-confirmed findings and verified repair">
+      
+      
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>How it works - aiverify</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#how-it-works" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="aiverify" class="md-header__button md-logo" aria-label="aiverify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            aiverify
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              How it works
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/aadityachandan/ai-code-verification" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="aiverify" class="md-nav__button md-logo" aria-label="aiverify" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    aiverify
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/aadityachandan/ai-code-verification" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-taint-engine-aiverifydetectorstaint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Taint engine (aiverify/detectors/taint/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-triage-aiverifytriage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Triage (aiverify/triage/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-exploit-confirmation-aiverifyverifierexploitpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Exploit confirmation (aiverify/verifier/exploit*.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-verified-repair-aiverifyrepair-aiverifyverifierpatch_verifierpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Verified repair (aiverify/repair/, aiverify/verifier/patch_verifier.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sandbox-modes-aiverifyverifiersandboxpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sandbox modes (aiverify/verifier/sandbox.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI coding tools (MCP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unknown libraries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI and pull requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REST API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../technical-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-taint-engine-aiverifydetectorstaint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Taint engine (aiverify/detectors/taint/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-triage-aiverifytriage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Triage (aiverify/triage/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-exploit-confirmation-aiverifyverifierexploitpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Exploit confirmation (aiverify/verifier/exploit*.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-verified-repair-aiverifyrepair-aiverifyverifierpatch_verifierpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Verified repair (aiverify/repair/, aiverify/verifier/patch_verifier.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sandbox-modes-aiverifyverifiersandboxpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sandbox modes (aiverify/verifier/sandbox.py)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h1>
+<div class="highlight"><pre><span></span><code>source code ──► taint engine ──► findings ──► triage ──► exploit replay ──► repair loop
+               (cross-file)      (CWE)       (score,     (sandbox,          (rules → LLM,
+                                              citations)  payloads)          4-stage verifier)
+</code></pre></div>
+<h2 id="1-taint-engine-aiverifydetectorstaint">1. Taint engine (<code>aiverify/detectors/taint/</code>)<a class="headerlink" href="#1-taint-engine-aiverifydetectorstaint" title="Permanent link">&para;</a></h2>
+<p>Each expression gets a value in the lattice <code>CLEAN &lt; UNKNOWN &lt; TAINTED</code>.
+Statements are analysed in order; branches are analysed separately and joined.</p>
+<ul>
+<li><strong>Sources:</strong> <code>input()</code>, <code>sys.argv</code>, <code>sys.stdin</code>, <code>socket.recv</code>; Flask/Django/FastAPI/aiohttp
+  request data (<code>request.args</code>, <code>request.GET</code>, <code>self.request.POST</code>, <code>await request.post()</code> ...);
+  parameters of route handlers and Django views (URL captures).</li>
+<li><strong>AI models as sources:</strong> what a model replies (<code>AI model output</code>, OWASP LLM05:2025) and the arguments a model
+  chooses for agent and MCP tools (<code>AI tool argument</code>, OWASP LLM06:2025). Numbers validated by the tool schema and
+  parameters injected by the framework (<code>Context</code>, <code>RunContext</code>) are not attacker-controlled.</li>
+<li><strong>Sanitisers and guards:</strong> <code>int()</code>, <code>shlex.quote</code>, <code>basename</code>, <code>escape</code>, ...;
+  <code>if x not in ALLOWED: raise</code>, <code>startswith</code>, <code>fullmatch</code> and <code>isinstance</code> checks.</li>
+<li><strong>Interprocedural:</strong> calls are analysed with the actual argument taint (context-sensitive,
+  memoised summaries). With a folder, every module gets its own analysis and calls through
+  <code>import</code>/<code>from ... import</code> (absolute and relative) are followed across files, keeping the
+  original source and the call site as provenance.</li>
+<li><strong>Objects:</strong> each class records which attributes ever received attacker data. Methods, constructors,
+  <code>super()</code>, inherited methods and classes from other modules are resolved, and the analysis repeats (up to
+  three passes) until no new attribute is affected, so the order of methods does not matter.</li>
+<li><strong>Verdicts at sinks:</strong> TAINTED → confirmed finding (e.g. <code>CommandInjection</code>, CRITICAL);
+  UNKNOWN → risk finding (e.g. <code>OSCommand</code>, HIGH); CLEAN → nothing, except inherently
+  dangerous APIs.</li>
+</ul>
+<p>Classes: command and argument (option) injection, code, SQL and template injection, path traversal and tar-slip,
+deserialisation, SSRF, XSS, open redirect, XXE, hard-coded secrets, JWT without
+verification, disabled TLS verification, weak password hashing, insecure randomness for
+secrets and Flask debug mode. Each finding carries a CWE id.</p>
+<h2 id="2-triage-aiverifytriage">2. Triage (<code>aiverify/triage/</code>)<a class="headerlink" href="#2-triage-aiverifytriage" title="Permanent link">&para;</a></h2>
+<p><code>score = CWE impact × source reachability × path factor</code>, each factor explained in a
+rationale. Explanations are retrieved with BM25 from a CWE/OWASP knowledge base and every
+citation is checked against the retrieved passages (an LLM may only reword them).</p>
+<h2 id="3-exploit-confirmation-aiverifyverifierexploitpy">3. Exploit confirmation (<code>aiverify/verifier/exploit*.py</code>)<a class="headerlink" href="#3-exploit-confirmation-aiverifyverifierexploitpy" title="Permanent link">&para;</a></h2>
+<p>The code runs in a subprocess where sources return attack payloads and sinks are
+recorders, so nothing dangerous happens. A finding is <strong>CONFIRMED</strong> only when the recorded
+argument proves the attack survived: the shell would run an injected command (a
+quote-aware tokenizer decides), the SQL text contains the tautology, the path escapes its
+base directory, the outbound URL points at the cloud metadata host, the template source
+contains <code>{{ 7*7 }}</code>, the HTML response contains <code>&lt;script&gt;</code> unescaped, and so on.
+Payloads only passed into a function directly give <strong>CONDITIONAL</strong>.</p>
+<h2 id="4-verified-repair-aiverifyrepair-aiverifyverifierpatch_verifierpy">4. Verified repair (<code>aiverify/repair/</code>, <code>aiverify/verifier/patch_verifier.py</code>)<a class="headerlink" href="#4-verified-repair-aiverifyrepair-aiverifyverifierpatch_verifierpy" title="Permanent link">&para;</a></h2>
+<p>Rule-based fixes are tried first, then an LLM with structured JSON output and the
+verifier's feedback on each failed attempt. A candidate is <strong>VERIFIED</strong> only if:</p>
+<ol>
+<li><strong>syntax</strong> – it parses;</li>
+<li><strong>security</strong> – re-analysis shows the targeted findings gone and nothing new;</li>
+<li><strong>behaviour</strong> – Hypothesis-driven differential testing finds no input where the patched
+   functions behave differently (minimal counterexamples are fed back to the LLM);</li>
+<li><strong>exploit</strong> – when an attack works on the original, the patch is attacked with every payload
+   variation and with payloads built from the patch's own checks (<code>verifier/attacks.py</code>): constants in
+   <code>startswith</code>/<code>endswith</code>/<code>in</code> tests, text matching an unanchored regular expression, and sibling folders
+   of the allowed one. All must fail. A patch that crashes on every input is inconclusive, not safe.</li>
+</ol>
+<p>A finding that turns from "attacker input reaches <code>os.system</code>" into "<code>os.system</code> is called with cleaned
+input" counts as resolved only if this fourth stage passes, because static analysis cannot tell whether the
+cleaning suits the sink.</p>
+<h2 id="sandbox-modes-aiverifyverifiersandboxpy">Sandbox modes (<code>aiverify/verifier/sandbox.py</code>)<a class="headerlink" href="#sandbox-modes-aiverifyverifiersandboxpy" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>process</code> (default)</td>
+<td>A separate Python process in a temporary folder with dangerous calls replaced by recorders. Not a security boundary</td>
+</tr>
+<tr>
+<td><code>docker</code></td>
+<td>A throwaway container: no network, read-only root, <code>noexec</code> scratch folder, no capabilities, <code>no-new-privileges</code>, unprivileged user, memory/CPU/process limits</td>
+</tr>
+</tbody>
+</table>
+<p>Choose with <code>--sandbox docker</code> or <code>AIVERIFY_SANDBOX=docker</code>. If Docker is not available the check fails;
+it never falls back.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
