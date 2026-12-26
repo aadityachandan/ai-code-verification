@@ -60,7 +60,8 @@ fixed before any model was asked. The lead over Bandit there is significant (p =
 - **False alarms:** on ten large projects (1.28 million lines), 14 of the 20 critical findings were false alarms and [none was a real vulnerability](benchmark/results/LARGE.md).
 - **Fetching addresses chosen by a user (SSRF):** all 8 AI-written programs that do this were vulnerable, and no tool reported any of them.
 - **Command injection:** Bandit finds more of it in real projects (51% against 39%).
-- **Ranking:** the exploitability score orders findings [less well than plain severity](benchmark/results/TRIAGE.md).
+- **Ranking:** on real projects the exploitability score puts real bugs first [better than severity does](experiments/ranking/RESULTS.md) (AUC 0.62 against 0.46),
+  but that is still far from reliable.
 
 ## Documentation
 
@@ -80,3 +81,4 @@ pytest
 ```
 
 `aiverify/` is the scanner, verifier, repair and server. `web/` is the frontend, `benchmark/` the test sets and results.
+[`experiments/`](experiments/README.md) holds ideas that were built, measured and not good enough to ship.

@@ -1,0 +1,506 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "requests": 69,
+ "rows": [
+  {
+   "id": "scitokens/scitokens/src/scitokens/utils/keycache.py:140",
+   "label": "real",
+   "type": "SQLInjectionRisk",
+   "verdict": "false_alarm",
+   "reason": "The values passed to `_delete_cache_entry` come from the internal database rows (`kid`, `row['issuer']`, `row['key_id']`), not from direct unverified remote user input.",
+   "evidence": [
+    "self._delete_cache_entry(issuer, kid)",
+    "self._delete_cache_entry(row['issuer'], row['key_id'])"
+   ],
+   "steps": [
+    "callers _delete_cache_entry"
+   ]
+  },
+  {
+   "id": "jupyterhub/examples/service-whoami-flask/whoami-flask.py:73",
+   "label": "harmless",
+   "type": "OpenRedirect",
+   "verdict": "false_alarm",
+   "reason": "The next_url is retrieved from a decoded OAuth state associated with the validated state parameter, preventing arbitrary open redirection.",
+   "evidence": [
+    "next_url = auth.get_next_url(cookie_state) or prefix"
+   ],
+   "steps": [
+    "definition get_next_url"
+   ]
+  },
+  {
+   "id": "erpnext/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:1285",
+   "label": "harmless",
+   "type": "PathTraversal",
+   "verdict": "false_alarm",
+   "reason": "The file path is validated to prevent '..' traversal, verified to belong to the specific Document via database lookup, checked for a .csv extension, and restricted to files attached to the current Transaction Deletion Record.",
+   "evidence": [
+    "if not file_url or \"..\" in file_url:",
+    "file_doc = frappe.get_doc(\"File\", {\"file_url\": file_url})",
+    "if not file_doc.file_name or not file_doc.file_name.lower().endswith(\".csv\"):"
+   ],
+   "steps": []
+  },
+  {
+   "id": "buildbot/master/contrib/run_maxq.py:41",
+   "label": "harmless",
+   "type": "ExecTainted",
+   "verdict": "real",
+   "reason": "The script executes arbitrary Python code read from files whose names are supplied via sys.argv, allowing local command execution if an attacker can control the input file paths.",
+   "evidence": [
+    "exec(f.read(), globals().copy())"
+   ],
+   "steps": []
+  },
+  {
+   "id": "geopandas/geopandas/geopandas/io/sql.py:433",
+   "label": "real",
+   "type": "SQLInjectionRisk",
+   "verdict": "false_alarm",
+   "reason": "The variables used in the SQL query are identifiers (schema, table name, and geometry column name) derived from local parameters and the internal GeoDataFrame structure, not unescaped user-supplied SQL payload data, and they are passed via SQLAlchemy's text construct.",
+   "evidence": [
+    "text(f\"SELECT Find_SRID('{schema_name}', '{name}', '{geom_name}');\")"
+   ],
+   "steps": []
+  },
+  {
+   "id": "aio-libs/aiohttp/aiohttp/cookiejar.py:122",
+   "label": "real",
+   "type": "UnsafeDeserializationRisk",
+   "verdict": "false_alarm",
+   "reason": "The load method is designed to load cookies from a local file path provided by the application operator, which is a standard persistence mechanism rather than an injection vulnerability.",
+   "evidence": [
+    "self._cookies = pickle.load(f)"
+   ],
+   "steps": [
+    "callers load"
+   ]
+  },
+  {
+   "id": "redash/redash/query_runner/query_results.py:147",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The table_name and column_list are derived from sanitized internal column definitions, and the insert values are securely parameterized using placeholders.",
+   "evidence": [
+    "connection.execute(insert_template, values)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "erpnext/erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:123",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The doctype parameter is passed to frappe.desk.reportview.execute, which is the standard Frappe framework method for handling query building and uses parameterized queries safely against SQL injection.",
+   "evidence": [
+    "return frappe.desk.reportview.execute("
+   ],
+   "steps": []
+  },
+  {
+   "id": "salt/salt/utils/thin.py:322",
+   "label": "harmless",
+   "type": "CommandInjection",
+   "verdict": "false_alarm",
+   "reason": "The parameter py_ver is checked using salt.utils.path.which(py_ver) before being used as the executable in subprocess.Popen, ensuring it points to a valid system binary rather than arbitrary shell commands.",
+   "evidence": [
+    "if not salt.utils.path.which(py_ver):",
+    "py_shell_cmd = [py_ver, \"-c\", \"import {0}; print({0}.__file__)\".format(mod)]",
+    "cmd = subprocess.Popen(py_shell_cmd, stdout=subprocess.PIPE)"
+   ],
+   "steps": [
+    "callers get_tops_python",
+    "callers thin_custom"
+   ]
+  },
+  {
+   "id": "agno-agi/agno/libs/agno/agno/models/base.py:2034",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "real",
+   "reason": "An attacker controlling the LLM's function call arguments can supply arbitrary Python expressions via `field_type`, which are then directly executed by `eval()`.",
+   "evidence": [
+    "python_type = eval(field_type) if isinstance(field_type, str) else field_type"
+   ],
+   "steps": []
+  },
+  {
+   "id": "senaite/senaite.core/src/senaite/core/browser/fields/records.py:140",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "real",
+   "reason": "The method uses eval() on an arbitrary string value provided as input, allowing remote code execution if an attacker can control the input string.",
+   "evidence": [
+    "value = eval(value.replace('}\\n', '},'))"
+   ],
+   "steps": []
+  },
+  {
+   "id": "DIRACGrid/DIRAC/src/DIRAC/RequestManagementSystem/DB/RequestDB.py:668",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "real",
+   "reason": "User-controlled inputs selectDict and sortList are passed directly into eval() statements, allowing remote code execution via SQL query construction.",
+   "evidence": [
+    "summaryQuery = summaryQuery.filter(eval(f\"{tableName}.{key}.in_({value})\"))",
+    "summaryQuery = summaryQuery.order_by(eval(f\"Request.{sortList[0][0]}.{sortList[0][1].lower()}()\"))"
+   ],
+   "steps": []
+  },
+  {
+   "id": "blacklanternsecurity/bbot/bbot/modules/internal/extract.py:172",
+   "label": "real",
+   "type": "PathTraversalRisk",
+   "verdict": "false_alarm",
+   "reason": "The path parameter comes from internal file processing during scans and is not directly controllable by a remote attacker for arbitrary path traversal.",
+   "evidence": [
+    "with open(path, \"rb\") as file:"
+   ],
+   "steps": [
+    "callers extract_zstd_file",
+    "callers extract_bz2_file"
+   ]
+  },
+  {
+   "id": "mar10/wsgidav/wsgidav/samples/mysql_dav_provider.py:443",
+   "label": "real",
+   "type": "SQLInjectionRisk",
+   "verdict": "unclear",
+   "reason": "The model gave no line of the project that supports its verdict. It said: The method constructs a SQL query by directly concatenating table names, field names, and the primary key value without using parameterized queries, leading to SQL injection if any of these parameters are attacker-controlled.",
+   "evidence": [],
+   "steps": []
+  },
+  {
+   "id": "nicolargo/glances/glances/exports/glances_timescaledb/__init__.py:194",
+   "label": "real",
+   "type": "SQLInjectionRisk",
+   "verdict": "false_alarm",
+   "reason": "The parameters plugin, creation_list, segmented_by, and values_list originate from Glances' internal monitoring plugins and system stats, not from external user input or remote web requests.",
+   "evidence": [
+    "cur.execute(f\"select exists(select * from information_schema.tables where table_name='{plugin}')\")",
+    "create_query = f\"",
+    "cur.execute(create_query)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "djunekz/termux-sync/termux-sync.py:1023",
+   "label": "real",
+   "type": "PathTraversalRisk",
+   "verdict": "false_alarm",
+   "reason": "The variable tmp_dir being deleted by shutil.rmtree() is a temporary directory created locally by the program for handling the sync process, not an attacker-controlled path.",
+   "evidence": [
+    "shutil.rmtree(tmp_dir, ignore_errors=True)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "erpnext/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py:57",
+   "label": "harmless",
+   "type": "TemplateInjection",
+   "verdict": "false_alarm",
+   "reason": "The template source comes from a database-stored 'Terms and Conditions' document retrieved via cached ID with permission checks, not directly from the 'template_name' URL parameter, and is additionally protected by a safe render environment and a blocklist check.",
+   "evidence": [
+    "tnc = frappe.get_cached_doc(\"Terms and Conditions\", template_name)",
+    "tnc.check_permission()",
+    "return get_terms_environment(tnc.modified_by).from_string(tnc.terms).render(doc)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "langflow-ai/langflow/src/lfx/src/lfx/custom/validate.py:67",
+   "label": "real",
+   "type": "ExecUsage",
+   "verdict": "unclear",
+   "reason": "It cannot be determined from the available code whether the 'code' parameter passed to validate_code originates from an untrusted remote user or a trusted source.",
+   "evidence": [
+    "def validate_code(code):"
+   ],
+   "steps": [
+    "callers validate_code"
+   ]
+  },
+  {
+   "id": "salt/salt/utils/timed_subprocess.py:53",
+   "label": "harmless",
+   "type": "CommandInjection",
+   "verdict": "false_alarm",
+   "reason": "This is a utility class for executing subprocesses within SaltStack. The CLI interface by design allows the local operator to execute commands, which is the core functionality of a management tool like Salt.",
+   "evidence": [
+    "self.process = subprocess.Popen(args, **kwargs)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "nltk/nltk/nltk/classify/maxent.py:1600",
+   "label": "real",
+   "type": "PathTraversalRisk",
+   "verdict": "false_alarm",
+   "reason": "The `tab_dir` parameter defaults to a safe temporary directory ('/tmp') and the function is a utility to save model parameters, meaning path traversal via `tab_dir` would require local file system access by the operator running the script.",
+   "evidence": [
+    "def save_maxent_params(wgt, mpg, lab, aon, tab_dir=\"/tmp\"):",
+    "with open(f\"{tab_dir}/labels.txt\", \"w\") as f:"
+   ],
+   "steps": []
+  },
+  {
+   "id": "stanfordnlp/stanza/stanza/models/lemma/trainer.py:59",
+   "label": "real",
+   "type": "UnsafeDeserializationRisk",
+   "verdict": "false_alarm",
+   "reason": "The input to _unpack_pos_dict comes from a local model checkpoint file loaded by the program, not from an untrusted remote user.",
+   "evidence": [
+    "self.pos_dict = _unpack_pos_dict(checkpoint['dicts'])"
+   ],
+   "steps": [
+    "callers _unpack_pos_dict"
+   ]
+  },
+  {
+   "id": "erpnext/erpnext/stock/report/stock_balance/stock_balance_snapshot.py:244",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The parameter is passed separately to the SQL execution method as a dictionary, preventing SQL injection.",
+   "evidence": [
+    "return [code for (code,) in self.conn.execute(sql, params).fetchall()]"
+   ],
+   "steps": []
+  },
+  {
+   "id": "Project-MONAI/MONAI/monai/auto3dseg/utils.py:321",
+   "label": "real",
+   "type": "UnsafeDeserializationRisk",
+   "verdict": "false_alarm",
+   "reason": "The function loads models/algorithms from local pickle files generated internally by the application's automated workflow (Auto3DSeg), not directly from untrusted external users.",
+   "evidence": [
+    "with open(pkl_filename, \"rb\") as f_pi:"
+   ],
+   "steps": [
+    "callers algo_from_pickle"
+   ]
+  },
+  {
+   "id": "salt/salt/utils/timed_subprocess.py:74",
+   "label": "harmless",
+   "type": "CommandInjection",
+   "verdict": "false_alarm",
+   "reason": "This is a utility wrapper for subprocess.Popen used across Salt Stack to execute administrative commands that are intentionally run by the operator/user of the CLI.",
+   "evidence": [
+    "self.process = subprocess.Popen(args, **kwargs)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "erpnext/erpnext/stock/report/stock_balance/stock_balance_snapshot.py:213",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The SQL query conditions are built using predefined column names and parametrized values via DuckDB/Frappe query execution, preventing SQL injection.",
+   "evidence": [
+    "sql = LEDGER_SQL.format(",
+    "self.conn.execute("
+   ],
+   "steps": [
+    "definition get_conditions",
+    "definition StockBalanceSnapshot",
+    "definition StockBalanceSnapshotReport"
+   ]
+  },
+  {
+   "id": "erpnext/erpnext/setup/utils.py:184",
+   "label": "harmless",
+   "type": "SSRF",
+   "verdict": "false_alarm",
+   "reason": "The requests.get() URL comes from the configured 'Currency Exchange Settings' api_endpoint (an administrator-controlled setting), and access to this code path is explicitly restricted to system users.",
+   "evidence": [
+    "settings = frappe.get_cached_doc(\"Currency Exchange Settings\")",
+    "response = requests.get(",
+    "if not is_system_user():"
+   ],
+   "steps": []
+  },
+  {
+   "id": "buildbot/master/contrib/generate_changelog.py:63",
+   "label": "harmless",
+   "type": "CommandInjection",
+   "verdict": "real",
+   "reason": "Command line arguments from sys.argv are directly concatenated into a shell command executed via os.popen without sanitization, allowing command injection.",
+   "evidence": [
+    "pipe = os.popen(git_bin + ' log --pretty=\"format:%ad %ae%n * %s\" ' + since + '..')"
+   ],
+   "steps": []
+  },
+  {
+   "id": "salt/salt/spm/__init__.py:847",
+   "label": "harmless",
+   "type": "PathTraversal",
+   "verdict": "false_alarm",
+   "reason": "The file paths processed in shutil.move() are derived from filenames found inside the local directory being scanned via os_walk, representing package filenames, and not directly from unvalidated external attacker input.",
+   "evidence": [
+    "shutil.move(file_, \"./archive\")"
+   ],
+   "steps": []
+  },
+  {
+   "id": "jupyterhub/jupyterhub/dbutil.py:272",
+   "label": "harmless",
+   "type": "ExecTainted",
+   "verdict": "false_alarm",
+   "reason": "The function intentionally executes Python code from standard input when explicitly directed to do so via the command line interface, which is the intended utility of a database administration script runner.",
+   "evidence": [
+    "if fname == \"-\":",
+    "script = sys.stdin.read()",
+    "exec(script, ns)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "erpnext/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:136",
+   "label": "harmless",
+   "type": "PathTraversal",
+   "verdict": "false_alarm",
+   "reason": "The file path is retrieved using frappe's `find_file_by_url` and `get_full_path()` on a retrieved File document, which safely resolves the file within the allowed storage boundaries and checks permissions.",
+   "evidence": [
+    "file_doc = find_file_by_url(file_name)",
+    "with open(file_doc.get_full_path()) as in_file:"
+   ],
+   "steps": [
+    "callers generate_data_from_csv",
+    "definition get_file"
+   ]
+  },
+  {
+   "id": "IBM/mcp-context-forge/mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py:559",
+   "label": "real",
+   "type": "EvalTainted",
+   "verdict": "false_alarm",
+   "reason": "The code is intentionally implementing a python sandbox server that executes code via eval/exec using RestrictedPython with safe globals and custom builtins to handle AI tool arguments safely.",
+   "evidence": [
+    "if self.restricted_python_available:",
+    "compiled = compile_restricted_eval(code, \"<sandbox>\")",
+    "expression_result = eval(compiled.code, safe_globals, local_vars)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "python-pillow/Pillow/src/PIL/ImageShow.py:146",
+   "label": "real",
+   "type": "OSCommand",
+   "verdict": "real",
+   "reason": "The `path` parameter comes from an image path passed to `show()`, which can be controlled by a user opening a malicious filename. This filename is then directly interpolated into a shell command in `get_command`, leading to OS command injection via `subprocess.Popen(shell=True)`.",
+   "evidence": [
+    "subprocess.Popen(",
+    "self.get_command(path, **options),",
+    "shell=True,"
+   ],
+   "steps": [
+    "definition get_command"
+   ]
+  },
+  {
+   "id": "openstack/vitrage/vitrage/graph/query.py:70",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "unclear",
+   "reason": "It cannot be determined from the provided code whether query_dict comes from an untrusted remote source or internal safe constants.",
+   "evidence": [
+    "expression = 'lambda item: ' + expression",
+    "return eval(expression)"
+   ],
+   "steps": [
+    "callers create_predicate",
+    "callers _create_query_expression",
+    "callers _create_query_expression"
+   ]
+  },
+  {
+   "id": "mindsdb/mindsdb/mindsdb/integrations/handlers/sharepoint_handler/sharepoint_api.py:255",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "real",
+   "reason": "The function `create_a_list` uses `eval()` on parameters (`column` and `list_template`) derived directly from user-controlled input (`data` passed to `create_lists`), allowing remote code execution.",
+   "evidence": [
+    "column = eval(column)",
+    "payload[\"list\"] = eval(list_template)"
+   ],
+   "steps": [
+    "callers create_a_list",
+    "lines mindsdb/integrations/handlers/sharepoint_handler/sharepoint_api.py 210 235"
+   ]
+  },
+  {
+   "id": "xorbitsai/inference/xinference/model/llm/utils.py:753",
+   "label": "real",
+   "type": "EvalUsage",
+   "verdict": "real",
+   "reason": "The code uses `eval()` on text extracted directly from model generation choices (`c[\"choices\"][0][\"text\"]`), which could allow arbitrary code execution if an attacker controls or influences the LLM output.",
+   "evidence": [
+    "text = c[\"choices\"][0][\"text\"]",
+    "data = eval(text, {}, {})"
+   ],
+   "steps": []
+  },
+  {
+   "id": "erpnext/erpnext/accounts/doctype/pricing_rule/utils.py:189",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The apply_on parameter is scrubbed and validated, and values are passed via parameterized queries or properly escaped.",
+   "evidence": [
+    "apply_on_field = frappe.scrub(apply_on)",
+    "frappe.db.sql("
+   ],
+   "steps": []
+  },
+  {
+   "id": "salt/salt/spm/__init__.py:853",
+   "label": "harmless",
+   "type": "PathTraversal",
+   "verdict": "false_alarm",
+   "reason": "The file name passed to os.remove comes from the scanned directory's filenames rather than direct external user input, and managing local repository files is the intended purpose of the command.",
+   "evidence": [
+    "os.remove(file_)"
+   ],
+   "steps": []
+  },
+  {
+   "id": "redash/redash/query_runner/query_results.py:135",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "false_alarm",
+   "reason": "The table_name parameter is constructed securely from internal values like query IDs and hashes rather than attacker-controlled input directly concatenated into the SQL statement.",
+   "evidence": [
+    "table_name = \"query_{query_id}_{param_hash}\".format(query_id=query[0], param_hash=table_hash)"
+   ],
+   "steps": [
+    "callers create_table"
+   ]
+  },
+  {
+   "id": "Agenta-AI/agenta/api/oss/src/dbs/postgres/tracing/utils.py:681",
+   "label": "real",
+   "type": "SQLInjectionRisk",
+   "verdict": "real",
+   "reason": "Unsanitized user input from `condition.value` is formatted directly into a SQL string via `text()` and executed as part of full-text search queries.",
+   "evidence": [
+    "value = condition.value",
+    "ts_query = func.websearch_to_tsquery(text(\"'simple'\"), text(f\"'{value}'\"))"
+   ],
+   "steps": [
+    "callers _handle_fts_field"
+   ]
+  },
+  {
+   "id": "erpnext/erpnext/accounts/utils.py:337",
+   "label": "harmless",
+   "type": "SQLInjection",
+   "verdict": "unclear",
+   "reason": "The model did not reach a verdict.",
+   "evidence": [],
+   "steps": []
+  }
+ ]
+}
