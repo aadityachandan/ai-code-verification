@@ -12,12 +12,16 @@ class OutOfTime(Exception):
 
 
 class Solver:
-    def __init__(self, question_ms: int = 1000, seconds: float = 2.5):
+    def __init__(self, question_ms: int = 1000, seconds: float = 2.0):
         self.question_ms, self.deadline = question_ms, time.monotonic() + seconds
 
-    def _check(self, formulas):
+    def tick(self):
+        """Called for every statement that is followed, so that no function takes for ever."""
         if time.monotonic() > self.deadline:
             raise OutOfTime
+
+    def _check(self, formulas):
+        self.tick()
         solver = z3.Solver()
         solver.set("timeout", self.question_ms)
         solver.add(*formulas)

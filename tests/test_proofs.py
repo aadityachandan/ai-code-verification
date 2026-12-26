@@ -144,6 +144,15 @@ def test_one_safe_call_does_not_hide_an_unsafe_one_on_the_same_line():
     assert any(i["type"] == "CommandInjection" for i in detect_issues(code)["issues"])
 
 
+def test_large_functions_do_not_take_for_ever():
+    import time
+    body = "".join(f"    if v == '{i}' or len(v) > {i}:\n        w{i % 9} = v.replace('{i}', w{(i + 1) % 9})\n" for i in range(400))
+    code = "import os\ndef f(v: str):\n    w0 = w1 = w2 = w3 = w4 = w5 = w6 = w7 = w8 = v\n" + body + "    os.system('x ' + w1)\n"
+    start = time.monotonic()
+    assert detect_issues(code)["ruled_out"] == []
+    assert time.monotonic() - start < 20
+
+
 def test_scanning_works_without_z3(monkeypatch):
     monkeypatch.setattr(proof, "AVAILABLE", False)
     result = detect_issues(HEADER + SHELL.format("if set(v) - set('abc.'):\n    exit()"))
