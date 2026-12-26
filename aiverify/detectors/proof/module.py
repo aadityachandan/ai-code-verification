@@ -14,6 +14,48 @@ READERS = {"set", "frozenset", "sorted", "len", "tuple", "list", "any", "all", "
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
+CHECKS = {"isalnum", "isalpha", "isdigit", "isdecimal", "isnumeric", "isidentifier", "isprintable", "isascii", "islower", "isupper",
+          "startswith", "endswith", "replace", "translate", "split", "rsplit", "partition", "splitlines", "join", "strip",
+          "match", "fullmatch", "search", "sub", "findall", "group", "groups", "issubset", "issuperset", "isdisjoint", "get",
+          "hexdigest", "basename", "quote", "escape", "secure_filename", "set", "all", "any", "int", "isinstance", "frozenset", "UUID",
+          "uuid4", "uuid1", "token_hex", "getpid", "IPv4Address"}
+
+
+def is_checked(body, target, functions) -> bool:
+    """Does anything look at, or change, a string that ends up in `target`? If not, no proof is possible
+    and the paths need not be followed."""
+    nodes = [n for statement in body for n in walk(statement)]
+    names, before = {n.id for n in walk(target) if isinstance(n, ast.Name)}, None
+    while before != len(names):  # and everything these names are made of
+        before = len(names)
+        for n in nodes:
+            targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(
+                n, (ast.AugAssign, ast.AnnAssign, ast.For, ast.AsyncFor, ast.NamedExpr, ast.comprehension)) else []
+            if any(isinstance(t, ast.Name) and t.id in names for x in targets for t in walk(x)):
+                source = n.iter if isinstance(n, (ast.For, ast.AsyncFor, ast.comprehension)) else n.value
+                names.update(t.id for t in walk(source or target) if isinstance(t, ast.Name))
+    inside = {id(n) for n in walk(target)}
+    for n in nodes:
+        if isinstance(n, ast.Call):
+            name = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+            looks = name in CHECKS or name in functions
+        elif isinstance(n, ast.Compare):
+            looks = isinstance(n.ops[0], (ast.In, ast.NotIn, ast.Eq, ast.NotEq))
+        elif isinstance(n, (ast.For, ast.AsyncFor)):  # for c in name: ...
+            if any(isinstance(x, ast.Name) and x.id in names for x in walk(n.iter)):
+                return True
+            continue
+        elif isinstance(n, ast.Attribute):  # Path(x).name
+            looks = n.attr in ("name", "stem", "suffix")
+        elif isinstance(n, ast.BinOp):
+            looks = isinstance(n.op, ast.Mod) and isinstance(n.left, ast.Constant) and "%d" in str(n.left.value)
+        else:
+            looks = isinstance(n, (ast.Subscript, ast.IfExp)) and not isinstance(getattr(n, "slice", None), ast.Constant)
+        if looks and (id(n) in inside or any(isinstance(x, ast.Name) and x.id in names for x in walk(n))):
+            return True
+    return False
+
+
 class Module:
     def __init__(self, tree: ast.Module):
         self.tree = tree

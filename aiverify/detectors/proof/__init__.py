@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import ast
 import threading
+import time
 
 from aiverify.detectors.taint.syntax import annotation_name, decorator_name, walk
 from aiverify.detectors.taint.knowledge import ROUTE_DECORATORS
@@ -44,8 +45,9 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 class Prover:
     """Proofs for the findings of one file."""
 
-    def __init__(self, tree: ast.Module):
+    def __init__(self, tree: ast.Module, seconds: float = 12):
         self.tree, self._module = tree, None
+        self.seconds = seconds  # for all findings of the file together
 
     def prove(self, node, kind: str, sink: str = "") -> str | None:
         """Why the call at `node` cannot be exploited, or None if that could not be proven."""
@@ -57,11 +59,17 @@ class Prover:
         target = argument(node, kind, sink)
         if target is None:
             return None
-        with _LOCK:
-            return self._prove(node, target, PLACES[kind], sink)
+        if self.seconds <= 0:
+            return None
+        start = time.monotonic()
+        try:
+            with _LOCK:
+                return self._prove(node, target, PLACES[kind], sink)
+        finally:
+            self.seconds -= time.monotonic() - start
 
     def _prove(self, node, target, place, sink):
-        from aiverify.detectors.proof.module import Module
+        from aiverify.detectors.proof.module import Module, is_checked
         from aiverify.detectors.proof.paths import Paths, names_in_functions
         from aiverify.detectors.proof.places import Unclear, not_
         from aiverify.detectors.proof.reader import GiveUp, Reader
@@ -74,6 +82,8 @@ class Prover:
             return None
         solver = Solver()
         body = (function or self.tree).body
+        if not is_checked(body, target, self._module.functions):
+            return None
         shared = names_in_functions(body)
         if function is None:  # names the module never changes are safe to share
             shared -= self._module.constants().keys()

@@ -88,6 +88,7 @@ class Paths:
                       frozenset.intersection(*(s.ours for s in states)), limits)]
 
     def statement(self, s, state) -> list[State]:
+        self.solver.tick()
         method = getattr(self, f"_{type(s).__name__.lower()}", None)
         if method:
             return method(s, state)
