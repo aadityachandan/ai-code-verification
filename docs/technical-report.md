@@ -24,13 +24,37 @@ reach this?* and *does the fix really remove the attack without changing behavio
 
 | Evaluation | aiverify | Bandit |
 |---|---|---|
+| **194 unseen CVEs**, localized, scored once (p = 0.15) | **40%** | 36% |
 | Held-out F1 (22 vulnerable / 12 safe) | **90.9%** | 79.1% |
 | Held-out false-positive rate | **16.7%** | 33.3% |
 | Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
 | Exploitability vs severity ranking, held-out ROC AUC (3 noise findings; severity is now better) | 0.849 vs 0.929 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
-| 266 real CVEs: detected / localized / fix-sensitive | **47%** / **35%** / **18%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **35%** / **18%** | 40% / 26% / 11% |
+
+### CVEs never used in development
+
+The 266 CVEs above guided the scanner, so a second set was needed. 354 other advisories, the measure and the statistics were
+[fixed and committed](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/realworld/UNSEEN.md) before the work on objects, AI agents and libraries began. They were scored once, at the end; 343 could
+be scored, 194 of them in the six core classes that form the main comparison.
+
+| Localized | aiverify | version 0.6.0 | Bandit | Semgrep |
+|---|---|---|---|---|
+| **Six core classes (194), the main measure** | **40%** (34 to 47) | 37% | 36% | 22% |
+| Only projects never seen in development (104) | **47%** | 43% | 37% | 24% |
+| All eleven classes (343) | **28%** | 26% | 24% | 16% |
+| Findings per advisory, six classes | 3.6 | 3.5 | 2.2 | 1.3 |
+
+- **Against Bandit** the main difference is not significant (exact McNemar p = 0.15). It is on the 104 advisories from new projects
+  (p = 0.007), but that is a secondary measure, and several were tested.
+- **Against Semgrep** it is clear (p < 0.001). Semgrep ran with two free rule packs on single files, not with its commercial cross-file engine.
+- **The work after 0.6.0** helped less than on the development set: 6 more of 194 (p = 0.07). Its other goal, fewer false alarms on
+  large projects, is not measured by this test.
+- **By class:** ahead on path traversal (31% against 8%), behind Bandit on command injection (39% against 51%) and XSS (11% against 19%).
+  SSRF is almost never localized by any tool (1 of 40).
+
+### CVEs used in development
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
 detected 32% against Bandit's 40%, far behind on command (13% vs 44%) and SQL injection
@@ -73,7 +97,7 @@ the whole file path, reading it is their own privilege, not traversal.
 ### Large projects
 
 Ten mature open-source projects (1.28 million lines) scan without a crash. The first scan reported 93 critical findings.
-Reading them led to general fixes and left 20, all read by hand: 14 are false alarms, and in 6 the flow is
+Reading them led to general fixes and left 20, reviewed one by one: 14 are false alarms, and in 6 the flow is
 real but the input comes from the operator running the tool. None is a vulnerability. The projects guided the fixes, so this is not
 a result on unseen code, and high and medium findings were not reviewed.
 
@@ -129,7 +153,7 @@ in options such as `--checkpoint-action`. The repair rule now puts `--` before u
 
 - On mature projects most critical findings are false alarms. The scanner does not understand permission
   checks, project-specific validation, or that a name comes from a database schema.
-- Command injection recall on real CVEs is still below Bandit's (18% vs 24% localized).
+- Command injection recall on real CVEs is still below Bandit's (39% vs 51% localized on the unseen set).
   Many remaining misses are fixes to deny-lists, option filters or permission checks, which have no
   dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
