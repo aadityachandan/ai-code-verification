@@ -23,11 +23,10 @@ dependencies = [
 [project.optional-dependencies]
 ai = ["google-genai"]
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
-ui = ["streamlit", "pyvis"]
 mcp = ["mcp>=1.2"]
 xml = ["defusedxml"]
 dev = ["pytest>=8", "pytest-cov", "httpx", "bandit>=1.7"]
-all = ["aiverify-scanner[ai,api,ui,mcp]"]
+all = ["aiverify-scanner[ai,api,mcp]"]
 
 [project.scripts]
 aiverify = "aiverify.cli:main"
@@ -37,6 +36,10 @@ aiverify-mcp = "aiverify.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/aadityachandan/ai-code-verification"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.setuptools.packages.find]
 include = ["aiverify*"]

@@ -23,7 +23,7 @@ def _git_show(ref: str, path: str) -> str | None:
 
 
 def _raw(i):
-    """Accept raw detector issues and app.py result rows ({"issue": {...}, ...})."""
+    """Accept raw detector issues and CLI result rows ({"issue": {...}, ...})."""
     return i["issue"] if "issue" in i else i
 
 

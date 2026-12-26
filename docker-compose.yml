@@ -1,7 +1,6 @@
 # docker compose up --build
 #   Web platform: http://localhost:8000
 #   API: http://localhost:8000/docs
-#   UI:  http://localhost:8501
 services:
   api:
     build: .
@@ -22,18 +21,6 @@ services:
     pids_limit: 128
     mem_limit: 2g  # scanning a large repository
     restart: unless-stopped
-
-  ui:
-    image: python:3.12-slim
-    working_dir: /app
-    volumes: [".:/app:ro"]
-    command: >
-      sh -c "pip install -q -r requirements.txt pyvis &&
-             streamlit run ui.py --server.address 0.0.0.0 --server.headless true"
-    environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    ports: ["8501:8501"]
-    profiles: ["ui"]
 
 volumes:
   aiverify-data:

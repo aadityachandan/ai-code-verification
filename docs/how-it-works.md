@@ -6,7 +6,7 @@ source code ──► taint engine ──► findings ──► triage ──►
                                               citations)  payloads)          4-stage verifier)
 ```
 
-## 1. Taint engine (`aiverify/detectors/security_detector.py`)
+## 1. Taint engine (`aiverify/detectors/taint/`)
 
 Each expression gets a value in the lattice `CLEAN < UNKNOWN < TAINTED`.
 Statements are analysed in order; branches are analysed separately and joined.

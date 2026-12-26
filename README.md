@@ -3,115 +3,71 @@
 [![CI](https://github.com/aadityachandan/ai-code-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/aadityachandan/ai-code-verification/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-online-0f5c55)](https://aadityachandan.github.io/ai-code-verification/)
 
-A security scanner for Python that **follows attacker input to dangerous calls**, **replays the attack** to prove a finding, and
-**writes fixes that have to survive that attack** before it calls them verified.
+**Finds security bugs in Python, proves them by replaying the attack, and checks that the fix really works.**
 
-![Demo: a SQL injection is found, the exploit is confirmed in the sandbox, and the fix is verified](https://raw.githubusercontent.com/aadityachandan/ai-code-verification/main/docs/demo.gif)
+![Demo: a repository is scanned, a SQL injection is traced from the request to the query, and a checked fix becomes a pull request](https://raw.githubusercontent.com/aadityachandan/ai-code-verification/main/docs/demo.gif)
 
-```bash
-pip install "git+https://github.com/aadityachandan/ai-code-verification"
-aiverify src/ --scan-only            # find problems
-aiverify app.py --no-ai --confirm    # prove them and write verified fixes (runs the code in a sandbox)
-```
+<sub>Recorded on a small demo shop with a simulated GitHub.</sub>
 
-## What it does
-
-- **Taint analysis** through functions, objects and files, with models for Flask, Django, FastAPI and aiohttp. Covers injection
-  (commands, SQL, code, templates), path traversal, deserialization, SSRF, XSS, open redirects, XXE, secrets and unsafe settings.
-- **AI agents:** what a language model replies, and what it passes to tools, counts as attacker-controlled, because a prompt injection can steer both.
-- **Exploit replay:** the code runs with attack input and dangerous calls replaced by recorders, as a process or in Docker.
-- **Verified repair:** rules first, then optionally Gemini. A fix must parse, pass a new scan, behave the same on generated inputs, and stop every variation of the attack.
-- **Where you work:** command line, [web platform](#web-platform), REST API, GitHub Action with SARIF and comments, pre-commit, and an
-  [MCP server](https://aadityachandan.github.io/ai-code-verification/mcp/) for AI coding tools.
-
-## Results
-
-| Test | aiverify | Bandit | Semgrep |
-|---|---|---|---|
-| **194 real CVEs never used in development:** tool points at the function the fix changed | **40%** | 36% | 22% |
-| The same, only the 104 from projects never used in development | **47%** | 37% | 24% |
-| 142 labelled cases, held-out part, F1 | **90.9%** | 79.1% | not run |
-| Three deliberately vulnerable apps: found / false alarms | **13 of 13** / 2 | 11 of 13 / 6 | not run |
-| 25 held-out AI agent programs: found / false alarms | **15 of 15** / 0 | 11 of 15 / 4 | 8 of 15 / 2 |
-| 35 wrong fixes, held out: accepted | **0** | 17 (by re-scanning) | not run |
-
-**The CVE test is the one to trust.** Its list and rules were [committed](benchmark/realworld/UNSEEN.md) before the scanner was improved, and it was
-[scored once](benchmark/results/UNSEEN.md). The lead over Semgrep's free rules is clear. The lead over Bandit is **not statistically significant** in the main
-comparison (p = 0.15), and aiverify reports more: 3.6 findings per CVE against 2.2. Bandit is better at command injection (51% against 39%);
-aiverify is far better at path traversal (31% against 8%).
-
-**Read these with care.** Except for the CVEs and the three apps, the test programs were written by the author of the tool.
-Two of the 13 bugs in the apps were labelled after aiverify found them.
-
-More numbers: 69 of 72 findings proven by replay with no false confirmation; 55 of 85 vulnerable cases repaired and verified by rules alone.
-Every number can be [regenerated](https://aadityachandan.github.io/ai-code-verification/benchmarks/), and the
-[technical report](https://aadityachandan.github.io/ai-code-verification/technical-report/) explains how each was measured.
-
-### What it is not good at
-
-- **False alarms on large projects.** On ten big open-source projects (1.28 million lines), 14 of the 20 critical findings were
-  false alarms and [none of the 20 was a real vulnerability](benchmark/results/LARGE.md). It does not understand permission checks or project-specific validation.
-- **Command injection in real projects,** where Bandit points at more of the known bugs (51% against 39% on the unseen CVEs).
-- **Ranking:** its exploitability score currently orders findings [less well than plain severity](benchmark/results/TRIAGE.md). Use it for the written reasons.
-- **Fixes on real code:** 7 of 12 critical findings in the three vulnerable apps get a fix that passes a new scan, after the rules were extended for them.
-
-## Web platform
-
-Paste a GitHub address and get a scan of the whole repository, the path of the attacker's input for each finding, a fix that is
-checked by scanning the project again, and a pull request with one click. Repository code is read, never run.
-
-![A finding with its fix](https://raw.githubusercontent.com/aadityachandan/ai-code-verification/main/docs/platform-finding.png)
+## Try it
 
 ```bash
 pip install "aiverify-scanner[api] @ git+https://github.com/aadityachandan/ai-code-verification"
-aiverify-api                         # http://127.0.0.1:8000, or: docker compose up --build
+
+aiverify src/ --scan-only                  # find: only reads your code
+aiverify src/ --scan-only --confirm        # prove: runs it with harmless recorders in place of dangerous calls
+aiverify file.py --no-ai                   # fix: every fix is scanned, tested and attacked again
+aiverify-api                               # web platform on http://127.0.0.1:8000
 ```
-
-[Settings and safety](https://aadityachandan.github.io/ai-code-verification/platform/)
-
-## Use it in CI
-
-```yaml
-- uses: aadityachandan/ai-code-verification@main
-  id: aiverify
-  with:
-    path: src
-    fail-on: high
-- uses: github/codeql-action/upload-sarif@v3     # findings appear in the Security tab
-  if: always()
-  with:
-    sarif_file: ${{ steps.aiverify.outputs.sarif-file }}
-```
-
-It can also report [only what a pull request adds, and comment on it](https://aadityachandan.github.io/ai-code-verification/ci/).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Source code] --> B[Taint engine]
-  B --> C[Findings with CWE]
-  C --> D[Exploit replay]
-  C --> E[Repair: rules, then a model]
-  E --> F{Parses? Clean scan?<br>Same behaviour? Attacks fail?}
-  F -->|yes| G[Verified fix]
-  F -->|no| E
+  A[Python code] --> B[Find<br>follow attacker input to dangerous calls]
+  B --> C[Prove<br>replay the attack in a sandbox]
+  C --> D[Fix<br>rules, then optionally a language model]
+  D --> E{Parses? Clean scan?<br>Same behaviour? Attacks fail?}
+  E -->|yes| F[Verified fix]
+  E -->|no| D
 ```
 
-[How it works](https://aadityachandan.github.io/ai-code-verification/how-it-works/) and
-[architecture and design decisions](https://aadityachandan.github.io/ai-code-verification/architecture/)
+It covers injection (commands, SQL, code, templates), path traversal, deserialization, SSRF, XSS, open redirects, XXE, hardcoded
+secrets and unsafe settings, including [code written for AI agents](https://aadityachandan.github.io/ai-code-verification/how-it-works/).
+
+## Results
+
+| Test | aiverify | Bandit | Semgrep (free rules) |
+|---|---|---|---|
+| **194 real CVEs never used in development:** points at the function the fix changed | **40%** | 36% | 22% |
+| Three deliberately vulnerable apps: found / false alarms | **13 of 13** / 2 | 11 of 13 / 6 | not run |
+| 35 wrong fixes: accepted | **0** | 17 (by re-scanning) | not run |
+
+The CVE test was [fixed in advance](benchmark/realworld/UNSEEN.md) and [scored once](benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
+significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 against 2.2). The wrong fixes were written by the author of the tool.
+[All results and how to reproduce them](https://aadityachandan.github.io/ai-code-verification/benchmarks/)
+
+**Known weak spots**
+
+- **False alarms:** on ten large projects (1.28 million lines), 14 of the 20 critical findings were false alarms and [none was a real vulnerability](benchmark/results/LARGE.md).
+- **Command injection:** Bandit finds more of it in real projects (51% against 39%).
+- **Ranking:** the exploitability score orders findings [less well than plain severity](benchmark/results/TRIAGE.md).
+
+## Documentation
+
+[Getting started](https://aadityachandan.github.io/ai-code-verification/getting-started/) ·
+[Web platform](https://aadityachandan.github.io/ai-code-verification/platform/) ·
+[GitHub Action](https://aadityachandan.github.io/ai-code-verification/ci/) ·
+[MCP server](https://aadityachandan.github.io/ai-code-verification/mcp/) ·
+[REST API](https://aadityachandan.github.io/ai-code-verification/api/) ·
+[Architecture](https://aadityachandan.github.io/ai-code-verification/architecture/) ·
+[Technical report](https://aadityachandan.github.io/ai-code-verification/technical-report/)
 
 ## Develop
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e ".[all,dev]"
 pytest
-cd web && npm ci && npm run build    # only after changing the frontend
 ```
 
-| Folder | Contents |
-|---|---|
-| `aiverify/` | Scanner, verifier, repair, API, platform, MCP server |
-| `web/` | React frontend of the platform |
-| `benchmark/` | Test sets, scoring scripts and results |
-| `ui.py` | Streamlit demo for a single file |
+`aiverify/` is the scanner, verifier, repair and server. `web/` is the frontend, `benchmark/` the test sets and results.

@@ -1,4 +1,4 @@
-"""Unit tests for the flow-sensitive taint engine (detectors/security_detector.py)."""
+"""Unit tests for the flow-sensitive taint engine (detectors/taint/)."""
 import textwrap
 
 import pytest
