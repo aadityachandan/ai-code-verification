@@ -25,7 +25,7 @@ aiverify-api                               # web platform on http://127.0.0.1:80
 ```mermaid
 flowchart LR
   A[Python code] --> B[Find<br>follow attacker input to dangerous calls]
-  B --> C[Prove<br>replay the attack in a sandbox]
+  B --> Z[Rule out<br>Z3 proves that a check holds] --> C[Prove<br>replay the attack in a sandbox]
   C --> D[Fix<br>rules, then optionally a language model]
   D --> E{Parses? Clean scan?<br>Same behaviour? Attacks fail?}
   E -->|yes| F[Verified fix]
@@ -42,6 +42,7 @@ secrets and unsafe settings, including [code written for AI agents](https://aadi
 | **194 real CVEs never used in development:** points at the function the fix changed | **40%** | 36% | 22% |
 | Three deliberately vulnerable apps: found / false alarms | **13 of 13** / 2 | 11 of 13 / 6 | not run |
 | 35 wrong fixes: accepted | **0** | 17 (by re-scanning) | not run |
+| 94 fixes written by Gemini: broken ones accepted / working ones accepted | **0 of 52** / 37 of 42 | not run | not run |
 
 The CVE test was [fixed in advance](benchmark/realworld/UNSEEN.md) and [scored once](benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
 significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 against 2.2). The wrong fixes were written by the author of the tool.

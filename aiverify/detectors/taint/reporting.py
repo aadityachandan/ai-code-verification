@@ -9,13 +9,16 @@ from aiverify.detectors.taint.knowledge import CWE, LOCAL_IS_NORMAL, LOCAL_SOURC
 from aiverify.detectors.taint.syntax import dotted, walk
 from aiverify.utils.scorer import compute_confidence
 
+RISKY_ANYWAY = {"os.system()": "OSCommand", "os.popen()": "OSCommand", "eval()": "EvalUsage", "exec()": "ExecUsage"}
+
 
 class Reporting:
     def _add_issue(self, kind, node, message, severity, value_depth=1, **extra):
         key = (kind, node.lineno)
         if key in self._seen_issues:
+            self._seen_issues[key].append(node)  # the same finding for another call on the line
             return
-        self._seen_issues.add(key)
+        self._seen_issues[key] = [node]
         self.issues.append({
             "type": kind,
             "line": node.lineno,
@@ -56,6 +59,27 @@ class Reporting:
         elif always_risky:
             self._add_issue(risk, node, f"Use of {what} is dangerous; prefer a safer API", "HIGH",
                             taint="clean", sources=[], sink=sink)
+
+    def _rule_out(self):
+        """Move the findings that Z3 proves harmless from `issues` to `ruled_out`."""
+        kept = []
+        for issue in self.issues:
+            sink = issue.get("sink") or ""
+            why = None
+            if issue.get("taint") in ("tainted", "unknown"):
+                nodes = self._seen_issues[issue["type"], issue["line"]]
+                reasons = [self._prover.prove(n, issue["type"], sink) for n in {id(n): n for n in nodes}.values()]
+                why = reasons[0] if all(reasons) else None
+            if why is None:
+                kept.append(issue)
+                continue
+            self.ruled_out.append({"type": issue["type"], "line": issue["line"], "sink": sink, "why": why})
+            note = RISKY_ANYWAY.get(sink.split(" (line")[0])
+            if note:  # os.system() and eval() stay worth a note, whatever reaches them
+                kept.append({**issue, "type": note, "taint": "clean", "sources": [], "severity": "HIGH",
+                             "confidence": compute_confidence(note, 1), "cwe": CWE.get(note),
+                             "message": f"Use of {sink.split(' (line')[0]} is dangerous; prefer a safer API"})
+        self.issues = kept
 
     def _drop_shadowed_risks(self):
         confirmed = {(CWE[i["type"]], i["line"]) for i in self.issues

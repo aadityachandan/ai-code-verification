@@ -34,8 +34,8 @@ def _suppressions(code: str) -> dict[int, Optional[set]]:
     return out
 
 
-def _finish(code, bugs, security_issues, flow_edges) -> dict:
-    issues = bugs + security_issues
+def _finish(code, bugs, security: SecurityDetector) -> dict:
+    issues = bugs + security.issues
     for issue in issues:
         issue.setdefault("cwe", CWE.get(issue["type"]))
     rules = _suppressions(code)
@@ -44,7 +44,8 @@ def _finish(code, bugs, security_issues, flow_edges) -> dict:
         rule = rules.get(issue.get("line"), False)
         if rule is False or (rule is not None and issue["type"] not in rule):
             kept.append(issue)
-    return {"issues": kept, "flow_edges": flow_edges, "suppressed": len(issues) - len(kept)}
+    return {"issues": kept, "flow_edges": security.flow_edges, "suppressed": len(issues) - len(kept),
+            "ruled_out": security.ruled_out}
 
 
 def module_name(path: str, root: str, root_is_package: Optional[bool] = None) -> str:
@@ -82,13 +83,13 @@ def detect_project(files: dict[str, str], root: str) -> dict[str, Optional[dict]
         path = names[name]
         bugs = BugDetector()
         bugs.visit(trees[name])
-        out[path] = _finish(files[path], bugs.bugs, det.issues, det.flow_edges)
+        out[path] = _finish(files[path], bugs.bugs, det)
     return out
 
 
 def detect_issues(code: str) -> Optional[dict]:
-    """Return {"issues": [...], "flow_edges": [...], "suppressed": n}, or None if the code
-    does not parse."""
+    """Return {"issues": [...], "flow_edges": [...], "suppressed": n, "ruled_out": [...]}, or None if
+    the code does not parse. "ruled_out" holds findings that Z3 proved harmless."""
     try:
         tree = ast.parse(code)
     except SyntaxError:
@@ -100,4 +101,4 @@ def detect_issues(code: str) -> Optional[dict]:
     security = SecurityDetector()
     security.visit(tree)
 
-    return _finish(code, bugs.bugs, security.issues, security.flow_edges)
+    return _finish(code, bugs.bugs, security)
