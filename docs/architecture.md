@@ -45,6 +45,7 @@ sequenceDiagram
 |---|---|---|
 | **Taint tracking on the syntax tree**, not text patterns | Knows whether an attacker controls a value, so `run(["git", "status"])` is quiet | Slower than patterns, and blind where a call cannot be resolved |
 | **Three values** (clean, unknown, tainted) instead of two | "Attacker input reaches this" and "I cannot tell where this comes from" deserve different severities | Unknown findings are still the largest source of noise |
+| **Prove a check with Z3** instead of listing known-good patterns | Works for checks nobody has written before, and "ruled out" means every input, not a sample | About 0.1 s per finding that has checks, and only for text whose path can be followed |
 | **Replay the attack** to confirm a finding | A recorded `rm` argument is evidence; a pattern match is an opinion | Needs to run code, so it is off for code from strangers |
 | **Four independent checks** before a fix is VERIFIED | Measured: a re-scan alone accepts wrong fixes, and so does one exploit | Rejects many correct fixes written in unfamiliar styles |
 | **Rules before a language model** for fixes | Free, instant, repeatable, and reviewable | Covers only known shapes of code |
@@ -58,7 +59,7 @@ sequenceDiagram
 
 | Folder | Contents |
 |---|---|
-| `aiverify/detectors/` | Taint engine, AI-agent sources, rules for unknown libraries |
+| `aiverify/detectors/` | Taint engine, Z3 proofs, AI-agent sources, rules for unknown libraries |
 | `aiverify/triage/` | Exploitability score, explanations with sources |
 | `aiverify/verifier/` | Exploit replay, attack variations, behaviour testing, sandbox |
 | `aiverify/repair/` | Fix rules, language-model fixes, minimal edits |

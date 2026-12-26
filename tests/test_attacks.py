@@ -115,3 +115,11 @@ def test_published_bad_fix_results_are_clean():
         rows = json.load(fh)
     assert len(rows) == len(FIXES)
     assert not [r["name"] for r in rows if not r["good"] and r["adversarial"]]
+
+
+def test_a_fix_that_calls_abort_stops_the_attack():
+    from aiverify.verifier.exploit import still_exploitable
+    code = ("import os\nfrom flask import Flask, abort, request\napp = Flask(__name__)\n@app.route('/')\ndef view():\n"
+            "    v = request.args['v']\n    %s\n    os.system('ping ' + v)\n")
+    assert still_exploitable(code % "pass", "command_injection")
+    assert not still_exploitable(code % "if not v.isalnum(): abort(400)", "command_injection")

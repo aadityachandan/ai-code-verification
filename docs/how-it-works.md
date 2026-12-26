@@ -35,6 +35,33 @@ deserialisation, SSRF, XSS, open redirect, XXE, hard-coded secrets, JWT without
 verification, disabled TLS verification, weak password hashing, insecure randomness for
 secrets and Flask debug mode. Each finding carries a CWE id.
 
+### Findings ruled out by proof (`aiverify/detectors/proof/`)
+
+Code checks its input in a thousand styles, and no list of known-good patterns covers them:
+
+```python
+if set(host) - set(string.ascii_lowercase + "."):
+    abort(400)
+os.system("ping -c 1 " + host)
+```
+
+For every injection finding the prover follows the strings along each path to the call and asks the
+[Z3](https://github.com/Z3Prover/z3) solver: *is there any input that passes the checks and still leaves its place?* The place
+depends on the call: one word of a shell command, the quotes of an SQL string, one name inside a folder, the text of a page. If
+Z3 answers that no such input exists, the finding is ruled out and listed as such (`ruled_out` in the JSON output).
+
+- **It understands** string methods, regular expressions, character sets, lookup tables, loops over characters,
+  comprehensions, conversions, `try`/`except`, and helper functions of the same file.
+- **It never guesses.** Whatever it does not understand counts as "any string at all", so unclear code only makes a proof fail.
+  An `assert` proves nothing, because `python -O` removes it.
+- **All of Unicode is covered** with 155 letters: ASCII, plus one character for each group that Python's own text functions
+  treat alike.
+- **It assumes** a POSIX shell, that constants of a file are not changed from another file, and that annotations such as
+  `name: str` are true.
+
+Proofs are tested against Python itself: `tests/proof_fuzz.py` makes random programs, and whenever one is called safe it is run
+with hundreds of inputs, none of which may leave its place.
+
 ## 2. Triage (`aiverify/triage/`)
 
 `score = CWE impact × source reachability × path factor`, each factor explained in a

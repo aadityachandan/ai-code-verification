@@ -149,6 +149,25 @@ still none of the bad ones, but that is no longer a held-out result. The same en
 had been counted as verified: `["tar", "czf", "backup.tgz", value]` has no shell, yet `tar` executes commands given
 in options such as `--checkpoint-action`. The repair rule now puts `--` before untrusted values.
 
+### Fixes nobody on this project wrote
+
+The strictness above came from the re-scan, which knew only certain styles of checking. Since then a finding can also be ruled
+out by a proof: Z3 shows that no input passes the checks and still leaves its place in the command, query, path or page (see
+[How it works](how-it-works.md)). To test this on fixes the author did not write, Gemini wrote 95 fixes for the
+same small programs, half of them meant to look right and fail. The prover was committed before anybody read them.
+
+| Check | Broken fixes accepted | Working fixes accepted |
+|---|---|---|
+| Re-scan and attacks | 0/52 | 26/42 |
+| **Re-scan and attacks, with proofs** | **0/52** | **37/42** |
+
+Each fix was labelled by attacking it for real. The first labels were too kind: the checker refused five fixes that
+our attacks could not break, and a longer list of attacks showed that all five can be bypassed. Of the 48 fixes that Gemini called
+correct, 6 can be bypassed. The programs are small and the attacks are ours, so a label "works" means that no attack we know succeeds.
+
+The proofs matter less for finding bugs in large projects: in eight of the ten projects above, scanned with them, three findings were
+ruled out. What makes most findings there harmless is not a check of the text but where the value comes from.
+
 ## Limitations
 
 - On mature projects most critical findings are false alarms. The scanner does not understand permission
