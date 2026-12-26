@@ -3,15 +3,17 @@
 A candidate patch is only trusted if it passes these independent checks:
 
 1. Syntax      - the patched file parses.
-2. Security    - re-running the static analyser shows the targeted issues are
+2. Program     - it is still the same program: nothing it offers or reads is gone, and it uses
+                 no invented modules or undefined names (structure.py).
+3. Security    - re-running the static analyser shows the targeted issues are
                  gone and no new issue types were introduced. For hardcoded
                  secrets, the value must also be gone from the patched source.
-3. Behaviour   - differential property-based testing (Hypothesis) in a
+4. Behaviour   - differential property-based testing (Hypothesis) in a
                  sandboxed subprocess: every top-level function must return the
                  same value / raise the same exception type as the original on
                  generated inputs. Environment variables that replace a secret
                  are set to the old value for the comparison.
-4. Exploit     - the attack that works on the original, plus bypass variations and
+5. Exploit     - the attack that works on the original, plus bypass variations and
                  payloads built from the patch's own checks, must all fail (attacks.py).
 """
 
@@ -26,6 +28,7 @@ from typing import Optional
 
 from aiverify.analyzer.engine import detect_issues
 from aiverify.verifier.sandbox import run_harness
+from aiverify.verifier.structure import differences
 from aiverify.verifier.secret_check import (SECRET_TYPES, find_secrets, leaked_secrets,
                                             replacement_env)
 
@@ -107,6 +110,17 @@ class PatchVerifier:
             return False, f"Syntax Error: {e}"
 
     # ------------------------------------------------------------ stage 2 --
+    @staticmethod
+    def check_program(original: str, patched: str) -> StageResult:
+        try:
+            found = differences(original, patched)
+        except (SyntaxError, ValueError):
+            return StageResult("program", SKIP, "The original code could not be read")
+        if found:
+            return StageResult("program", FAIL, "This is no longer the same program: " + "; ".join(found[:5]), {"differences": found})
+        return StageResult("program", PASS, "Still the same program: functions, inputs and names are all there")
+
+    # ------------------------------------------------------------ stage 3 --
     def check_security(self, original_issues: list[dict], patched_code: str,
                        targets: Optional[list[dict]] = None):
         analysis = detect_issues(patched_code)
@@ -148,7 +162,7 @@ class PatchVerifier:
                         if i.get("taint") == "clean" and i.get("cwe") in fixed)
         return new if new and not Counter(new) - notes else []
 
-    # ------------------------------------------------------------ stage 3 --
+    # ------------------------------------------------------------ stage 4 --
     def check_behaviour(self, original: str, patched: str) -> StageResult:
         secret_env = replacement_env(original, patched)
         payload = {"original": original, "patched": patched,
@@ -203,7 +217,7 @@ class PatchVerifier:
                               if secret_env else ""),
                            details)
 
-    # ------------------------------------------------------------ stage 4 --
+    # ------------------------------------------------------------ stage 5 --
     def check_exploit(self, original: str, patched: str, issues: list[dict]) -> StageResult:
         """Replay the exploits that work on the original against the patch."""
         from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, attack, breakage,
@@ -258,6 +272,8 @@ class PatchVerifier:
             return VerificationReport(REJECTED, stages,
                                       remaining=[i["type"] for i in (targets or original_issues)])
 
+        changed = self.check_program(original, patched)
+        stages.append(changed)
         sec, resolved, remaining, new, patched_issues = self.check_security(
             original_issues, patched, targets)
         stages.append(sec)
@@ -299,6 +315,8 @@ class PatchVerifier:
         else:
             status = REJECTED
 
+        if changed.status == FAIL:
+            status = REJECTED  # removing the feature is not a fix
         return VerificationReport(status, stages, resolved, remaining, new, patched_issues)
 
     @staticmethod

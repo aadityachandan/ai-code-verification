@@ -20,7 +20,7 @@ def test_scan_prove_and_fix():
     assert json.loads(browser.prove(CODE, 0))["status"] == "CONFIRMED"
     fixed = json.loads(browser.fix(CODE, 0))
     assert fixed["status"] == "VERIFIED" and "subprocess" in fixed["code"]
-    assert [c["name"] for c in fixed["checks"]] == ["syntax", "security", "exploit"]
+    assert [c["name"] for c in fixed["checks"]] == ["syntax", "program", "security", "exploit"]
 
 
 def test_code_that_does_not_parse():
