@@ -3,7 +3,7 @@
 ```
 source code ──► taint engine ──► findings ──► triage ──► exploit replay ──► repair loop
                (cross-file)      (CWE)       (score,     (sandbox,          (rules → LLM,
-                                              citations)  payloads)          4-stage verifier)
+                                              citations)  payloads)          5-stage verifier)
 ```
 
 ## 1. Taint engine (`aiverify/detectors/taint/`)
@@ -84,16 +84,18 @@ Rule-based fixes are tried first, then an LLM with structured JSON output and th
 verifier's feedback on each failed attempt. A candidate is **VERIFIED** only if:
 
 1. **syntax** – it parses;
-2. **security** – re-analysis shows the targeted findings gone and nothing new;
-3. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
+2. **program** – it is still the same program: no function, web address or input is gone, and it uses no invented
+   module or undefined name;
+3. **security** – re-analysis shows the targeted findings gone and nothing new;
+4. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
    functions behave differently (minimal counterexamples are fed back to the LLM);
-4. **exploit** – when an attack works on the original, the patch is attacked with every payload
+5. **exploit** – when an attack works on the original, the patch is attacked with every payload
    variation and with payloads built from the patch's own checks (`verifier/attacks.py`): constants in
    `startswith`/`endswith`/`in` tests, text matching an unanchored regular expression, and sibling folders
    of the allowed one. All must fail. A patch that crashes on every input is inconclusive, not safe.
 
 A finding that turns from "attacker input reaches `os.system`" into "`os.system` is called with cleaned
-input" counts as resolved only if this fourth stage passes, because static analysis cannot tell whether the
+input" counts as resolved only if this last stage passes, because static analysis cannot tell whether the
 cleaning suits the sink.
 
 ## Sandbox modes (`aiverify/verifier/sandbox.py`)
