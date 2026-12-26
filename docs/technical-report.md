@@ -121,6 +121,32 @@ says that common patterns are covered, not that agents in the wild are. On real 
 also reported requests whose attacker-controlled part was only the path, which led to a rule (applied to all
 sources) that SSRF needs control over the host.
 
+### Code written by AI models
+
+The project is about checking AI-written code, so it was tested on some. Four Gemini models got the same 29 ordinary
+requests (database queries, commands, files, data formats, small web pages) that never mention security. Each program was
+run in a locked container with a test that it works and attacks with a visible effect. No scanner decides what counts as
+vulnerable. Tasks and rules were committed before any model was asked ([protocol](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/aicode/PROTOCOL.md)).
+
+Of 114 working programs, **24 are vulnerable (21%, 95% interval 15–29%)**, from 14% for the two newest models to 38% for the smallest.
+
+| Tool | Vulnerable programs reported | False alarms on the other 90 |
+|---|---|---|
+| **aiverify** | **15/24** | 12 |
+| Bandit | 7/24 | 28 |
+| Semgrep (`p/python`, `p/security-audit`) | 5/24 | 11 |
+
+The difference is significant against both (exact McNemar p = 0.02 and 0.002). Eight of the nine misses are one class: every
+program that downloads an address given by a user can be pointed at an internal server (SSRF), and no tool said so. aiverify reports SSRF only when it sees
+where the address comes from, and here it is a function's parameter. The models never wrote a command injection or a page
+that runs a visitor's script.
+
+For 9 of the 15 a rule wrote a fix that passed the checks. Run for real, all 9 stop the attacks, but 3 no longer do their job, which
+the static checks cannot see. This is why a fix is called VERIFIED only after its behaviour was compared as well.
+
+The author of the scanner chose the tasks from classes it covers, so the comparison favours it. While the models were answering, a
+time limit was added to the prover; no rule was changed.
+
 ### How trustworthy is "verified"?
 
 Checking a repair with one exploit is known to overstate success, so the verifier was itself tested with
