@@ -2,7 +2,7 @@
 
 A security scanner for Python that **follows attacker input to dangerous calls**,
 **proves findings by replaying exploits in a sandbox**, and **repairs them with patches
-that must pass four independent checks** before they are accepted.
+that must pass five independent checks** before they are accepted.
 
 | | |
 |---|---|
