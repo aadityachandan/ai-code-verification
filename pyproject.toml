@@ -32,6 +32,7 @@ all = ["aiverify-scanner[ai,api,ui,mcp]"]
 [project.scripts]
 aiverify = "aiverify.cli:main"
 aiverify-api = "aiverify.api.server:run"
+aiverify-learn = "aiverify.learn:main"
 aiverify-mcp = "aiverify.mcp_server:main"
 
 [project.urls]
@@ -42,3 +43,4 @@ include = ["aiverify*"]
 
 [tool.setuptools.package-data]
 "aiverify.triage.kb" = ["knowledge.json"]
+"aiverify.detectors" = ["library_rules.json"]

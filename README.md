@@ -464,7 +464,7 @@ exploitable" band keeps only web-reachable findings.
 | Plausible but wrong fixes accepted as VERIFIED (35 held out) | **0/35**, vs 17/35 when trusting a Bandit re-scan; 6/16 good fixes accepted |
 | Verified repair, rules only (no LLM) | **55/85 verified (65%)**; exploit eliminated in 52/52 replayable cases |
 | Verified repair, rules then Gemini (held-out split, up to 3 attempts) | **16/22 verified**, vs 14/22 with rules alone ([how this was counted](benchmark/results/REPAIR_ai3.md)) |
-| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **46%** vs Bandit 40%; localized **34%** vs 26%; fix-sensitive **18%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (18% vs 24% localized). Development set: its misses guided the scanner |
+| Known CVEs from the GitHub Advisory Database (266 advisories, files changed by the fix) | detected **47%** vs Bandit 40%; localized **35%** vs 26%; fix-sensitive **18%** vs 11%; path traversal **62% vs 2%**, SQL localized **45% vs 40%**; command injection still behind (18% vs 24% localized). Development set: its misses guided the scanner |
 
 New in this phase:
 
@@ -492,6 +492,15 @@ detection to 44%, and following values through objects brought it to 46%. Comman
 
 Reproduce: `python -m benchmark.run`, `python -m benchmark.exploit_eval`,
 `python -m benchmark.realapps.evaluate`, `python -m benchmark.repair_eval --mode rules`.
+
+### Large projects and unknown libraries
+
+- **Ten large open-source projects (1.28 million lines)** scan without a crash; the largest, Salt, takes about a minute.
+  I read all 20 critical findings by hand: **none is a real vulnerability**, and 14 are plain false alarms. These projects also guided the
+  noise fixes (93 critical findings before), so treat it as a volume check, not an accuracy claim: [LARGE.md](benchmark/results/LARGE.md).
+- **`aiverify-learn`** asks a language model to label risky functions in libraries the scanner does not know. Only function
+  names are sent, and a label can add a warning but never silence one. Use the result with `--rules FILE`: [docs/library-rules.md](docs/library-rules.md).
+- **`--cache DIR`** makes repeat scans of an unchanged project about ten times faster.
 
 ## 🧪 Tests
 

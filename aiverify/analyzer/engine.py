@@ -47,7 +47,7 @@ def _finish(code, bugs, security_issues, flow_edges) -> dict:
     return {"issues": kept, "flow_edges": flow_edges, "suppressed": len(issues) - len(kept)}
 
 
-def module_name(path: str, root: str) -> str:
+def module_name(path: str, root: str, root_is_package: Optional[bool] = None) -> str:
     """`root/pkg/sub/mod.py` -> "pkg.sub.mod"; `pkg/__init__.py` -> "pkg". The root
     folder's own name is kept as a prefix when it is a package, so imports written as
     `from root.mod import f` resolve too."""
@@ -55,7 +55,9 @@ def module_name(path: str, root: str) -> str:
     parts = [p for p in rel.split("/") if p not in ("", ".")]
     if parts and parts[-1] == "__init__":
         parts = parts[:-1]
-    if os.path.isfile(os.path.join(root, "__init__.py")):
+    if root_is_package is None:
+        root_is_package = os.path.isfile(os.path.join(root, "__init__.py"))
+    if root_is_package:
         parts = [os.path.basename(os.path.abspath(root))] + parts
     return ".".join(parts) or os.path.basename(path)[:-3]
 
@@ -64,13 +66,14 @@ def detect_project(files: dict[str, str], root: str) -> dict[str, Optional[dict]
     """Analyse many files together so taint flows across imports between them.
     files: {path: source}. Returns {path: same shape as detect_issues(), or None}."""
     trees, names, out = {}, {}, {}
+    package = os.path.isfile(os.path.join(root, "__init__.py"))
     for path, code in files.items():
         try:
             tree = ast.parse(code)
         except SyntaxError:
             out[path] = None
             continue
-        name = module_name(path, root)
+        name = module_name(path, root, package)
         while name in trees:  # duplicate module names in odd layouts: keep both
             name += "_"
         trees[name], names[name] = tree, path

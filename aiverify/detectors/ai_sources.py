@@ -90,11 +90,14 @@ class AISources:
                     if is_ai_module(n.module) or is_ai_module(f"{n.module}.{a.name}"):
                         self.imported[a.asname or a.name] = f"{n.module}.{a.name}"
         self.active = bool(self.imported)
+        self._settled = False
+        self._replies: dict[int, bool] = {}  # id(call) -> answer; the tree outlives this object
         self.objects: set[str] = set()  # variables and attributes holding AI library objects
         self.tools: set[int] = set()    # id() of function definitions a model can call
         if self.active:
             self._find_objects(tree)
             self._find_tools(tree)
+        self._settled = True
 
     def _from_ai(self, node) -> bool:
         """Is this expression built by, or out of, something from an AI library?"""
@@ -152,6 +155,14 @@ class AISources:
 
     def is_reply(self, node) -> bool:
         """Does this call return what a model said?"""
+        key = id(node)
+        if not self._settled:  # still collecting the AI objects of this file
+            return self._is_reply(node)
+        if key not in self._replies:
+            self._replies[key] = self._is_reply(node)
+        return self._replies[key]
+
+    def _is_reply(self, node) -> bool:
         if isinstance(node, ast.Await):
             return self.is_reply(node.value)
         if not isinstance(node, ast.Call):

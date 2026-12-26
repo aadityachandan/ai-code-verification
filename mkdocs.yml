@@ -18,6 +18,7 @@ nav:
   - Getting started: getting-started.md
   - How it works: how-it-works.md
   - AI coding tools (MCP): mcp.md
+  - Unknown libraries: library-rules.md
   - Benchmarks: benchmarks.md
   - CI and pull requests: ci.md
   - REST API: api.md

@@ -30,7 +30,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Findings confirmed by exploit replay | **69/72** | n/a |
 | Exploitability vs severity ranking, held-out ROC AUC (3 noise findings, not conclusive) | 0.849 vs 0.802 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
-| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **34%** / **18%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **47%** / **35%** / **18%** | 40% / 26% / 11% |
 
 The first real-CVE run told a different story from the labelled corpus: aiverify
 detected 32% against Bandit's 40%, far behind on command (13% vs 44%) and SQL injection
@@ -57,6 +57,9 @@ other modules), added sinks such as `asyncio.create_subprocess_shell`, `np.load(
 | SQL injection | 20% | 42% | 45% | **45%** | 40% |
 | Command injection | 6% | 14% | 17% | 18% | **24%** |
 
+The rules for unknown libraries, labelled by a language model (see [Unknown libraries](library-rules.md)), and the fixes below
+brought the total to 92 of 266 (35%).
+
 These changes were guided by misses in this same CVE set, so the later columns are not
 results on unseen CVEs.
 
@@ -66,6 +69,13 @@ files the fix changed are scanned and the input usually enters elsewhere.
 
 The three unconfirmed findings are deliberate: when a local command-line user supplies
 the whole file path, reading it is their own privilege, not traversal.
+
+### Large projects
+
+Ten mature open-source projects (1.28 million lines) scan without a crash. The first scan reported 93 critical findings.
+Reading them led to general fixes and left 20, all read by hand: 14 are false alarms, and in 6 the flow is
+real but the input comes from the operator running the tool. None is a vulnerability. The projects guided the fixes, so this is not
+a result on unseen code, and high and medium findings were not reviewed.
 
 ### AI agents
 
@@ -117,6 +127,8 @@ in options such as `--checkpoint-action`. The repair rule now puts `--` before u
 
 ## Limitations
 
+- On mature projects most critical findings are false alarms. The scanner does not understand permission
+  checks, project-specific validation, or that a name comes from a database schema.
 - Command injection recall on real CVEs is still below Bandit's (18% vs 24% localized).
   Many remaining misses are fixes to deny-lists, option filters or permission checks, which have no
   dangerous call in the changed code.

@@ -1,0 +1,327 @@
+{
+ "PIL.Image.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "fp"
+ },
+ "aiofiles.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "file"
+ },
+ "anyio.open_process": {
+  "kind": "sink",
+  "category": "command_injection",
+  "arg": 0,
+  "name": "command"
+ },
+ "anyio.run_process": {
+  "kind": "sink",
+  "category": "command_injection",
+  "arg": 0,
+  "name": "command"
+ },
+ "asyncio.open_connection": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "host"
+ },
+ "bottle.request.body.read": {
+  "kind": "source"
+ },
+ "bottle.request.forms.get": {
+  "kind": "source"
+ },
+ "bottle.request.get_cookie": {
+  "kind": "source"
+ },
+ "bottle.request.json.get": {
+  "kind": "source"
+ },
+ "bottle.template": {
+  "kind": "sink",
+  "category": "template_injection",
+  "arg": 0,
+  "name": "tpl"
+ },
+ "bz2.BZ2File": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "filename"
+ },
+ "cassandra.cluster.Cluster().connect().execute": {
+  "kind": "sink",
+  "category": "sql_injection",
+  "arg": 0,
+  "name": "query"
+ },
+ "chevron.render": {
+  "kind": "sink",
+  "category": "template_injection",
+  "arg": 0,
+  "name": "template"
+ },
+ "django.core.files.storage.default_storage.delete": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "name"
+ },
+ "django.core.files.storage.default_storage.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "name"
+ },
+ "django.db.connection.cursor().execute": {
+  "kind": "sink",
+  "category": "sql_injection",
+  "arg": 0,
+  "name": "sql"
+ },
+ "duckdb.connect().sql": {
+  "kind": "sink",
+  "category": "sql_injection",
+  "arg": 0,
+  "name": "query"
+ },
+ "fastapi.Request().body": {
+  "kind": "source"
+ },
+ "fastapi.Request().form": {
+  "kind": "source"
+ },
+ "fastapi.Request().form().get": {
+  "kind": "source"
+ },
+ "fastapi.Request().headers.get": {
+  "kind": "source"
+ },
+ "fastapi.Request().headers.items": {
+  "kind": "source"
+ },
+ "fastapi.Request().json": {
+  "kind": "source"
+ },
+ "fastapi.responses.FileResponse": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "path"
+ },
+ "fastapi.responses.HTMLResponse": {
+  "kind": "sink",
+  "category": "xss",
+  "arg": 0,
+  "name": "content"
+ },
+ "fileinput.FileInput": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "files"
+ },
+ "flask.request.args.get": {
+  "kind": "source"
+ },
+ "flask.request.args.to_dict": {
+  "kind": "source"
+ },
+ "flask.request.cookies.get": {
+  "kind": "source"
+ },
+ "flask.request.form.get": {
+  "kind": "source"
+ },
+ "flask.request.get_json": {
+  "kind": "source"
+ },
+ "flask.request.json.get": {
+  "kind": "source"
+ },
+ "flask.request.stream.read": {
+  "kind": "source"
+ },
+ "gevent.subprocess.Popen": {
+  "kind": "sink",
+  "category": "command_injection",
+  "arg": 0,
+  "name": "args"
+ },
+ "gevent.subprocess.call": {
+  "kind": "sink",
+  "category": "command_injection",
+  "arg": 0,
+  "name": "args"
+ },
+ "gzip.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "filename"
+ },
+ "http.client.HTTPSConnection": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "host"
+ },
+ "httpx.AsyncClient().post": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "url"
+ },
+ "importlib.import_module": {
+  "kind": "sink",
+  "category": "code_injection",
+  "arg": 0,
+  "name": "name",
+  "tainted_only": true
+ },
+ "jinja2.Environment().from_string": {
+  "kind": "sink",
+  "category": "template_injection",
+  "arg": 0,
+  "name": "source"
+ },
+ "kombu.serialization.loads": {
+  "kind": "sink",
+  "category": "deserialization",
+  "arg": 0,
+  "name": "data"
+ },
+ "langchain_experimental.utilities.PythonREPL().run": {
+  "kind": "sink",
+  "category": "code_injection",
+  "arg": 0,
+  "name": "command"
+ },
+ "lz4.frame.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "filename"
+ },
+ "lzma.open": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "filename"
+ },
+ "pdf2image.convert_from_path": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "pdf_path"
+ },
+ "pooch.retrieve": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "url"
+ },
+ "py7zr.SevenZipFile().extractall": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "path"
+ },
+ "quart.request.headers.get": {
+  "kind": "source"
+ },
+ "quart.request.json.get": {
+  "kind": "source"
+ },
+ "redis.asyncio.from_url": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "url"
+ },
+ "shutil.copy": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "src"
+ },
+ "shutil.copy2": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "src"
+ },
+ "shutil.copyfile": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "src"
+ },
+ "shutil.copytree": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "src"
+ },
+ "shutil.move": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "src"
+ },
+ "smtplib.SMTP": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "host"
+ },
+ "smtplib.SMTP_SSL": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "host"
+ },
+ "socket.socket().connect_ex": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "address"
+ },
+ "sqlite3.connect().cursor().execute": {
+  "kind": "sink",
+  "category": "sql_injection",
+  "arg": 0,
+  "name": "sql"
+ },
+ "urllib.request.build_opener().open": {
+  "kind": "sink",
+  "category": "ssrf",
+  "arg": 0,
+  "name": "fullurl"
+ },
+ "zipfile.ZipFile().extract": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "member"
+ },
+ "zipfile.ZipFile().extractall": {
+  "kind": "sink",
+  "category": "path_traversal",
+  "arg": 0,
+  "name": "path"
+ },
+ "zmq.Context().socket().recv": {
+  "kind": "source"
+ },
+ "zmq.Context().socket().recv_multipart": {
+  "kind": "source"
+ },
+ "zmq.asyncio.Context.instance().socket().recv": {
+  "kind": "source"
+ }
+}
