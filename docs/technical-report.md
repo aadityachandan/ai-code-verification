@@ -141,8 +141,8 @@ program that downloads an address given by a user can be pointed at an internal 
 where the address comes from, and here it is a function's parameter. The models never wrote a command injection or a page
 that runs a visitor's script.
 
-For 9 of the 15 a rule wrote a fix that passed the checks. Run for real, all 9 stop the attacks, but 3 no longer do their job, which
-the static checks cannot see. This is why a fix is called VERIFIED only after its behaviour was compared as well.
+For 9 of the 15 a rule wrote a fix that passed the checks. Run for real, 6 of them resist every attack and still work. The other 3 no
+longer do their job, which the static checks cannot see. This is why a fix is called VERIFIED only after its behaviour was compared as well.
 
 The author of the scanner chose the tasks from classes it covers, so the comparison favours it. While the models were answering, a
 time limit was added to the prover; no rule was changed.
