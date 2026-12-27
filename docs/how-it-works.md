@@ -27,8 +27,12 @@ Statements are analysed in order; branches are analysed separately and joined.
   `super()`, inherited methods and classes from other modules are resolved, and the analysis repeats (up to
   three passes) until no new attribute is affected, so the order of methods does not matter.
 - **Verdicts at sinks:** TAINTED → confirmed finding (e.g. `CommandInjection`, CRITICAL);
-  UNKNOWN → risk finding (e.g. `OSCommand`, HIGH); CLEAN → nothing, except inherently
+  UNKNOWN → risk finding (e.g. `OSCommand`, HIGH; MEDIUM when a path or an SQL text is only passed on); CLEAN → nothing, except inherently
   dangerous APIs.
+- **Critical means an outsider was seen to control it.** A record that is looked up by key is of unknown origin, and command-line arguments
+  or data without a known entry point are HIGH at most.
+- **Safe for one purpose:** `safe_join()` makes a path safe but not the contents of the file, and text after `?` does not pick the site of a redirect.
+  Such marks follow a value through variables and helper functions.
 - **Fetched addresses:** when a function downloads whatever address its caller passes and nothing in the scanned code calls it, that is
   a medium `SSRFRisk`. If the code does call it, those calls decide. Checking only that an address starts with `https://` does not count as a check.
 

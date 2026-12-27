@@ -29,7 +29,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Held-out false-positive rate | **16.7%** | 33.3% |
 | Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
-| Exploitability vs severity ranking, held-out ROC AUC (3 noise findings; severity is now better) | 0.849 vs 0.929 | n/a |
+| Exploitability vs severity ranking, held-out ROC AUC (2 noise findings, so it says little) | 0.976 vs 0.976 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
 | 266 real CVEs: detected / localized / fix-sensitive | **46%** / **35%** / **18%** | 40% / 26% / 11% |
 
@@ -100,6 +100,24 @@ Ten mature open-source projects (1.28 million lines) scan without a crash. The f
 Reading them led to general fixes and left 20, reviewed one by one: 14 are false alarms, and in 6 the flow is
 real but the input comes from the operator running the tool. None is a vulnerability. The projects guided the fixes, so this is not
 a result on unseen code, and high and medium findings were not reviewed.
+
+### False alarms on projects never used before
+
+The ten projects above guided the fixes, so 20 critical findings is a flattering number. Under [rules fixed in advance](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/FRESH.md),
+version 0.8.0 reported 190 critical findings on twelve other projects of about the same total size, and 187 of them were false alarms. Fixing their common causes brought that to 36, but
+on ten further projects, unseen by the final version, the drop was much smaller:
+
+| Ten unseen projects | 0.8.0 | Now |
+|---|---|---|
+| Critical findings | 144 | 117 |
+| False alarms among them | 125 | 100 |
+| Possible weaknesses | 12 | 12 |
+| High findings | 511 | 160 |
+
+Most critical findings are still false alarms. [Full results](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/FRESH.md)
+
+A lesson from the first attempt: `safe_join()` was made to clean a value for every purpose, which hid a real CVE (pgAdmin, GHSA-4rhg-h8f2-v4jm) where a file at a
+safe path was unpickled. A value is now marked safe for one purpose at a time: as an address, a path or HTML (`aiverify/detectors/taint/purposes.py`).
 
 ### AI agents
 
