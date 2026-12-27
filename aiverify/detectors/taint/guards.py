@@ -71,9 +71,10 @@ class Guards:
                         return names, set()
                     if isinstance(op, ast.NotEq):
                         return set(), names
-            if isinstance(right, ast.Attribute) and right.attr == "parents" and any(
-                    isinstance(n, ast.Attribute) and n.attr in ("resolve", "realpath") for n in walk(right)):
-                names = self._derivation(right.value)  # base in (base / name).resolve().parents
+            if isinstance(right, ast.Attribute) and right.attr == "parents" and (
+                    isinstance(right.value, ast.Name) and right.value.id in self._resolved
+                    or any(isinstance(n, ast.Attribute) and n.attr in ("resolve", "realpath") for n in walk(right))):
+                names = {right.value.id} if isinstance(right.value, ast.Name) else self._derivation(right.value)  # base in (base / name).resolve().parents
                 return (names, set()) if isinstance(op, ast.In) else (set(), names if isinstance(op, ast.NotIn) else set())
         if isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.left, ast.Name):
             op = test.ops[0]
@@ -89,12 +90,13 @@ class Guards:
                 if isinstance(func.value, ast.Name):
                     return {func.value.id}, set()
                 return self._derivation(func.value), set()
-            if (dotted(func) or "").split(".")[-1] in SAFE_URL_CHECKS and test.args \
-                    and isinstance(test.args[0], ast.Name):
-                return {test.args[0].id}, set()
-            if NAMED_CHECK.match((dotted(func) or "").split(".")[-1]) and test.args \
-                    and isinstance(test.args[0], ast.Name):
-                return {test.args[0].id}, set()  # if is_safe_path(name): ...
+            checked = test.args[0] if test.args else next((k.value for k in test.keywords if k.arg in ("url", "path")), None)
+            called = (dotted(func) or "").split(".")[-1]
+            if isinstance(checked, ast.Name) and (called in SAFE_URL_CHECKS or NAMED_CHECK.match(called)):
+                return {checked.id}, set()  # if is_safe_path(name): ...
+            if isinstance(checked, (ast.Call, ast.Subscript, ast.Attribute)) and (called in SAFE_URL_CHECKS or NAMED_CHECK.match(called)):
+                self._checked = True
+                return {"\0" + ast.dump(checked)}, set()
             if isinstance(func, ast.Attribute) and func.attr in GUARD_METHODS:
                 texts = [n.value for a in test.args for n in walk(a) if isinstance(n, ast.Constant)]
                 if func.attr == "startswith" and texts and all(isinstance(t, str) and SCHEME_ONLY.match(t) for t in texts):

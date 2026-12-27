@@ -33,6 +33,7 @@ The engine is split by topic in `aiverify/detectors/taint/`:
     guards             conditions that validate a value
     sinks, sql_text    dangerous calls, and SQL built as text
     fetches            requests to an address that the caller of a function chooses
+    purposes           values that are safe as an address, a path or HTML, but not for everything
     settings           unsafe options, no taint needed
     hardcoded_secrets  passwords and keys in the source
     reporting          findings, flow edges, where a value came from
@@ -59,6 +60,7 @@ from aiverify.detectors.taint.hardcoded_secrets import HardcodedSecrets
 from aiverify.detectors.taint.knowledge import MODELLED, TAINTED
 from aiverify.detectors.taint.model import ClassInfo, FunctionInfo
 from aiverify.detectors.taint.objects import Objects
+from aiverify.detectors.taint.purposes import Purposes
 from aiverify.detectors.taint.reporting import Reporting
 from aiverify.detectors.taint.settings import Settings
 from aiverify.detectors.taint.sinks import Sinks
@@ -66,7 +68,7 @@ from aiverify.detectors.taint.sql_text import SqlText
 from aiverify.detectors.taint.statements import Statements
 
 
-class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
+class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches, Purposes,
                        Sinks, SqlText, Settings, HardcodedSecrets, Reporting):
     """Analyses one file. Each base class holds one part of the engine (see the table above)."""
 
@@ -89,11 +91,19 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
         self._summaries: dict[tuple, int] = {}
         self._in_progress: set = set()
         self._return_stack: list[list[int]] = []
+        self._safe_stack: list[set] = []       # purposes that everything returned so far is safe for
+        self._summaries_safe: dict = {}
+        self._last_safe: frozenset = frozenset()
+        self._call_safe: dict[int, frozenset] = {}  # id(call) -> purposes that its result is safe for
+        self._checked = False  # some expression was checked where it stands: is_safe_url(request.args["next"])
         # provenance: which source labels (e.g. "request.args", "input()") reach a name
         self._prov: dict[str, set] = {}
         self._derived: dict[str, set] = {}  # path/URL variable -> names it was built from
         self._slash_checked: set[str] = set()  # names of which only a leading "/" was checked
         self._knows_double_slash = False
+        self._resolved: set[str] = set()  # names of paths without ".."
+        self._queries: set[str] = set()  # names that hold a query object, not SQL text
+        self._asking: set[str] = set()  # helpers being looked at, against endless recursion
         self._uploads: set[str] = set()  # names that hold an uploaded file, not a file name
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[FunctionInfo] = []
@@ -139,6 +149,8 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
                 a = fn.node.args
                 fn.is_tool = True
                 fn.model_params = {p.arg for p in a.posonlyargs + a.args if AISources.model_chooses(p)}
+        # `import app.reports`, then app.reports.execute(name): a function of that module, not a database
+        self._modules = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
         self._prepare_fetches(tree)
         self._prepass(tree)
         self._prepared = True

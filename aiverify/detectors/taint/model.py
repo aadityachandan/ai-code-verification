@@ -63,7 +63,7 @@ class FunctionInfo:
         self.is_route = any(decorator_name(d) in ROUTE_DECORATORS for d in node.decorator_list)
         # Django function views: def view(request, slug): URL captures follow `request`
         self.is_view = (self.params[:1] == ["request"] or self.params[:2] == ["self", "request"]) \
-            and "traceback" not in self.params  # Celery error callbacks: (request, exc, traceback)
+            and not node.name.startswith("_") and "traceback" not in self.params  # Celery error callbacks: (request, exc, traceback)
 
     def entry_taint(self) -> list[int]:
         """Parameter taint when the function is analysed as an entry point."""

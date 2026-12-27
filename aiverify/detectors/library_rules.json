@@ -65,18 +65,6 @@
   "arg": 0,
   "name": "template"
  },
- "django.core.files.storage.default_storage.delete": {
-  "kind": "sink",
-  "category": "path_traversal",
-  "arg": 0,
-  "name": "name"
- },
- "django.core.files.storage.default_storage.open": {
-  "kind": "sink",
-  "category": "path_traversal",
-  "arg": 0,
-  "name": "name"
- },
  "django.db.connection.cursor().execute": {
   "kind": "sink",
   "category": "sql_injection",

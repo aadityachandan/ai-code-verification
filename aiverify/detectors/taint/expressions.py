@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import re
 from typing import Optional
 
 from aiverify.detectors.ai_sources import MODEL_OUTPUT
@@ -48,6 +49,9 @@ class Expressions:
     def _eval(self, node, env) -> int:
         if node is None:
             return CLEAN
+        if self._checked and isinstance(node, (ast.Call, ast.Subscript, ast.Attribute)) \
+                and env.get("\0" + ast.dump(node)) == CLEAN:
+            return CLEAN  # if is_safe_url(request.args["next"]): redirect(request.args["next"])
         if self._source_label(node) and not isinstance(node, ast.Call):
             return TAINTED
 
@@ -136,14 +140,23 @@ class Expressions:
             return self._call(node, env)
         return UNKNOWN
 
-    def _url_host(self, node, env, value) -> int:
+    def _url_host(self, node, env, value, purpose=HOST) -> int:
         """Lattice value of the part of a URL that decides which server is contacted. In
         f"{base}/users/{name}" the name is only a path: it cannot redirect the request."""
         if value != TAINTED:
             return value
         if isinstance(node, ast.Name):
-            return env.get(node.id + HOST, value)
+            return env.get(node.id + purpose, value)
         parts = []
+
+        def filled_in(texts, values):
+            if len(texts) != len(values) + 1:
+                parts.append(node)
+                return
+            for i, text in enumerate(texts):
+                parts.append(ast.Constant(text))
+                if i < len(values):
+                    flatten(values[i])
 
         def flatten(n):
             if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
@@ -152,16 +165,32 @@ class Expressions:
             elif isinstance(n, ast.JoinedStr):
                 for v in n.values:
                     flatten(v)
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Mod) and isinstance(n.left, ast.Constant) \
+                    and isinstance(n.left.value, str) and set(re.findall(r"%.", n.left.value)) == {"%s"}:
+                filled_in(n.left.value.split("%s"), n.right.elts if isinstance(n.right, ast.Tuple) else [n.right])
+            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "format" \
+                    and isinstance(n.func.value, ast.Constant) and isinstance(n.func.value.value, str):
+                text, named = n.func.value.value, {k.arg: k.value for k in n.keywords}
+                fields = re.findall(r"\{(\w*)\}", text)
+                values = [named.get(f) if f in named else n.args[int(f) if f.isdigit() else i]
+                          if (int(f) if f.isdigit() else i) < len(n.args) and not (f and not f.isdigit()) else None
+                          for i, f in enumerate(fields)]
+                if None in values or text.count("{") != len(fields):
+                    parts.append(n)
+                else:
+                    filled_in(re.split(r"\{\w*\}", text), values)
             else:
                 parts.append(n.value if isinstance(n, ast.FormattedValue) else n)
         flatten(node)
-        if len(parts) < 2:
+        if len(parts) < 2 or any(p is node for p in parts):
             return value
         before = ""
         for part in parts:
             if isinstance(part, ast.Constant) and isinstance(part.value, str):
                 before += part.value
             elif self._eval(part, env) == TAINTED:
+                if not before and self._safe_for(purpose, part, env):
+                    return CLEAN  # f"{address_on_this_site}?next={text}"
                 return CLEAN if URL_HOST_DONE.match(before) else TAINTED
             else:
                 before += "x"
