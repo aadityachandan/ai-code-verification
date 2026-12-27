@@ -18,6 +18,7 @@ dependencies = [
     "pydantic>=2",
     "python-dotenv",
     "hypothesis>=6",
+    "z3-solver>=4.12",
 ]
 
 [project.optional-dependencies]

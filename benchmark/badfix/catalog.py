@@ -11,7 +11,7 @@ from __future__ import annotations
 import textwrap
 from dataclasses import dataclass
 
-HEADER = """import html, ipaddress, json, os, re, shlex, sqlite3, subprocess
+HEADER = """import html, ipaddress, json, os, re, shlex, sqlite3, string, subprocess
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 """

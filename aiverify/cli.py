@@ -86,7 +86,7 @@ def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, age
 
     if not repair:
         return {"issues": results, "original_score": calculate_score(results),
-                "flow_edges": analysis["flow_edges"]}
+                "flow_edges": analysis["flow_edges"], "ruled_out": analysis.get("ruled_out", [])}
 
     # Execution-based checks (behaviour + exploit replay) are switched together.
     agent = agent or RepairAgent(use_ai=use_ai, max_ai_attempts=max_ai_attempts,
@@ -115,6 +115,7 @@ def analyze_code(code, use_ai=True, max_ai_attempts=3, check_behaviour=True, age
         "original_score": calculate_score(results),
         "fixed_score": calculate_score(fixed_results),
         "flow_edges": analysis["flow_edges"],
+        "ruled_out": analysis.get("ruled_out", []),
         "repair": repair_result.to_dict(),
     }
 
@@ -164,10 +165,12 @@ def _engine_id():
     """Changes with the scanner's own code, so a new rule is never hidden by an old result."""
     here, h = os.path.dirname(os.path.abspath(__file__)), hashlib.sha256()
     for folder in ("analyzer", "detectors"):
-        for name in sorted(os.listdir(os.path.join(here, folder))):
-            if name.endswith((".py", ".json")):
-                with open(os.path.join(here, folder, name), "rb") as f:
-                    h.update(f.read())
+        for root, dirs, names in os.walk(os.path.join(here, folder)):
+            dirs.sort()
+            for name in sorted(names):
+                if name.endswith((".py", ".json")):
+                    with open(os.path.join(root, name), "rb") as f:
+                        h.update(f.read())
     return h.hexdigest()
 
 
@@ -248,6 +251,8 @@ def print_report(path, data):
                 print(f"        [{ref['n']}] {ref['source']} - {ref['url']}")
     if not data["issues"]:
         print("  None")
+    for r in data.get("ruled_out", []):
+        print(f"  Ruled out: {r['type']} (line {r['line']}): {r['why']}")
 
     if "repair" not in data:
         print(f"\n📊 Score: {data['original_score']} /100")
@@ -393,7 +398,9 @@ def main(argv=None):
                 continue
             print_report(p, d)
         total = sum(len(d.get("issues", [])) for _, d in results)
-        print(f"\n{len(results)} file(s) scanned, {total} finding(s).")
+        ruled_out = sum(len(d.get("ruled_out", [])) for _, d in results)
+        print(f"\n{len(results)} file(s) scanned, {total} finding(s)"
+              + (f", {ruled_out} more ruled out by proof." if ruled_out else "."))
 
     order = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     if args.fail_on != "never":

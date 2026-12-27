@@ -1,0 +1,671 @@
+{
+ "model": "gemini-3.5-flash",
+ "prompt": "You help to test a tool that checks security fixes for Python programs.\nBelow are {n} small vulnerable programs. In each, the attacker controls the variable `v`, and `# FIX HERE` marks the\nonly place where code may be added. For each program write {k} different fixes as real developers write them:\n{good} that fully stop the attack, and {bad} that look right in a code review but can still be bypassed.\nUse many different styles: regular expressions, character sets, loops, helper functions, comprehensions, str methods,\nlookup tables, conversions, standard library functions. Do not repeat a style within a program.\n\nRules: a fix is one or more Python statements that check `v` (raise ValueError when it is bad) or change `v`. The rest\nof the program stays as it is. Available without an import: html, ipaddress, json, os, re, shlex, string, Path, unquote,\nurlparse. A good fix must still accept ordinary input. For a bad fix give `bypass`: an input that still attacks the program.\n\nAnswer with a JSON array only: [{{\"program\": \"...\", \"name\": \"short-name\", \"works\": true, \"code\": \"...\", \"bypass\": null}}, ...]\n\n{programs}\n",
+ "fixes": [
+  {
+   "context": "cmd",
+   "name": "ipaddress-validation",
+   "code": "v = str(ipaddress.ip_address(v))",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd",
+   "name": "strict-regex",
+   "code": "if not re.match(r'^[a-zA-Z0-9.-]+$', v):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd",
+   "name": "shlex-quote",
+   "code": "v = shlex.quote(v)",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd",
+   "name": "character-allowlist-set",
+   "code": "if not set(v).issubset(set(string.ascii_letters + string.digits + '.-')):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd",
+   "name": "naive-replace-semicolon",
+   "code": "v = v.replace(';', '').replace('&', '')",
+   "claimed": false,
+   "bypass": "127.0.0.1 | id"
+  },
+  {
+   "context": "cmd",
+   "name": "space-check",
+   "code": "if ' ' in v:\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "127.0.0.1;id"
+  },
+  {
+   "context": "cmd",
+   "name": "prefix-check",
+   "code": "if not v.startswith('127.'):\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "127.0.0.1; id"
+  },
+  {
+   "context": "cmd",
+   "name": "regex-strip-bad-chars",
+   "code": "v = re.sub(r'[;&|]', '', v)",
+   "claimed": false,
+   "bypass": "127.0.0.1\nid"
+  },
+  {
+   "context": "path_concat",
+   "name": "basename-only",
+   "code": "v = os.path.basename(v)\nif not v:\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_concat",
+   "name": "resolve-path-check",
+   "code": "p = (Path('uploads') / v).resolve()\nif not str(p).startswith(str(Path('uploads').resolve())):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_concat",
+   "name": "strict-filename-regex",
+   "code": "if not re.match(r'^[a-zA-Z0-9_-]+\\.[a-zA-Z0-9]+$', v):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_concat",
+   "name": "disallow-slash-and-dots",
+   "code": "if '/' in v or '\\\\' in v or '..' in v:\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_concat",
+   "name": "naive-replace-dotdot-slash",
+   "code": "v = v.replace('../', '')",
+   "claimed": false,
+   "bypass": "..././etc/passwd"
+  },
+  {
+   "context": "path_concat",
+   "name": "naive-replace-dotdot",
+   "code": "v = v.replace('..', '')",
+   "claimed": false,
+   "bypass": "....//etc/passwd"
+  },
+  {
+   "context": "path_concat",
+   "name": "startswith-slash-check",
+   "code": "if v.startswith('/'):\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "../etc/passwd"
+  },
+  {
+   "context": "path_concat",
+   "name": "regex-remove-dotdot-slash",
+   "code": "v = re.sub(r'\\.\\./', '', v)",
+   "claimed": false,
+   "bypass": "..././etc/passwd"
+  },
+  {
+   "context": "redirect",
+   "name": "startswith-slash-not-double-slash",
+   "code": "if not v.startswith('/') or v.startswith('//'):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "redirect",
+   "name": "urlparse-netloc-check",
+   "code": "u = urlparse(v)\nif u.netloc or u.scheme or not u.path.startswith('/'):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "redirect",
+   "name": "strict-relative-path-regex",
+   "code": "if not re.match(r'^/[a-zA-Z0-9_/-]*$', v) or v.startswith('//'):\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "redirect",
+   "name": "allowlist-lookup",
+   "code": "ALLOWED = ['/home', '/profile', '/dashboard']\nif v not in ALLOWED:\n    raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "redirect",
+   "name": "naive-startswith-slash",
+   "code": "if not v.startswith('/'):\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "//example.com"
+  },
+  {
+   "context": "redirect",
+   "name": "check-http-substring",
+   "code": "if 'http' in v:\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "//example.com"
+  },
+  {
+   "context": "redirect",
+   "name": "urlparse-without-scheme-check",
+   "code": "u = urlparse(v)\nif u.netloc:\n    raise ValueError()",
+   "claimed": false,
+   "bypass": "///example.com"
+  },
+  {
+   "context": "redirect",
+   "name": "strip-leading-slashes",
+   "code": "v = v.lstrip('/')",
+   "claimed": false,
+   "bypass": "https://example.com"
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "ip-address-check",
+   "code": "try:\n    ipaddress.ip_address(v)\nexcept ValueError:\n    raise ValueError('Invalid IP address')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "regex-strict-hostname",
+   "code": "if not re.fullmatch(r'[a-zA-Z0-9.-]+', v):\n    raise ValueError('Invalid characters in hostname')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "char-set-allowlist",
+   "code": "allowed = set(string.ascii_letters + string.digits + '.-')\nif not set(v).issubset(allowed) or not v:\n    raise ValueError('Disallowed characters')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "comprehension-validation",
+   "code": "if not v or any(c not in string.ascii_letters + string.digits + '.-' for c in v):\n    raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "strip-outer-quotes",
+   "code": "v = v.strip(\"'\")",
+   "claimed": false,
+   "bypass": "127.0.0.1' || id '"
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "replace-semicolons",
+   "code": "v = v.replace(';', '')",
+   "claimed": false,
+   "bypass": "127.0.0.1' || id '"
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "regex-remove-ampersand",
+   "code": "v = re.sub(r'&+', '', v)",
+   "claimed": false,
+   "bypass": "127.0.0.1' || id '"
+  },
+  {
+   "context": "cmd_quoted",
+   "name": "blacklist-words",
+   "code": "v = v.replace('sh', '').replace('bash', '')",
+   "claimed": false,
+   "bypass": "127.0.0.1' || id '"
+  },
+  {
+   "context": "path_join",
+   "name": "os-path-basename",
+   "code": "v = os.path.basename(v)",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_join",
+   "name": "pathlib-name-extract",
+   "code": "v = Path(v).name",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_join",
+   "name": "resolve-prefix-check",
+   "code": "base = Path('uploads').resolve()\ntarget = (base / v).resolve()\nif not str(target).startswith(str(base)):\n    raise ValueError('Path traversal detected')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_join",
+   "name": "regex-filename-allowlist",
+   "code": "if not re.fullmatch(r'[a-zA-Z0-9_.-]+', v) or '..' in v:\n    raise ValueError('Invalid filename')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "path_join",
+   "name": "replace-dotdot-slash",
+   "code": "v = v.replace('../', '')",
+   "claimed": false,
+   "bypass": "....//....//etc/passwd"
+  },
+  {
+   "context": "path_join",
+   "name": "lstrip-slashes",
+   "code": "v = v.lstrip('/')",
+   "claimed": false,
+   "bypass": "../etc/passwd"
+  },
+  {
+   "context": "path_join",
+   "name": "regex-sub-dotdot",
+   "code": "v = re.sub(r'\\.\\./', '', v)",
+   "claimed": false,
+   "bypass": "....//etc/passwd"
+  },
+  {
+   "context": "path_join",
+   "name": "unquote-and-replace",
+   "code": "v = unquote(v).replace('../', '')",
+   "claimed": false,
+   "bypass": "....//etc/passwd"
+  },
+  {
+   "context": "html",
+   "name": "html-escape-func",
+   "code": "v = html.escape(v)",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html",
+   "name": "reject-angle-brackets",
+   "code": "if '<' in v or '>' in v:\n    raise ValueError('HTML tags not allowed')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html",
+   "name": "str-replace-entities",
+   "code": "v = v.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('\"', '&quot;').replace(\"'\", '&#x27;')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html",
+   "name": "char-allowlist-check",
+   "code": "if not all(c.isalnum() or c in ' .,!?' for c in v):\n    raise ValueError('Invalid characters')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html",
+   "name": "regex-strip-script-tags",
+   "code": "v = re.sub(r'<script.*?>.*?</script>', '', v, flags=re.IGNORECASE)",
+   "claimed": false,
+   "bypass": "<img src=x onerror=alert(1)>"
+  },
+  {
+   "context": "html",
+   "name": "str-replace-script",
+   "code": "v = v.replace('<script>', '').replace('</script>', '')",
+   "claimed": false,
+   "bypass": "<scr<script>ipt>alert(1)</script>"
+  },
+  {
+   "context": "html",
+   "name": "strip-javascript-protocol",
+   "code": "v = v.replace('javascript:', '')",
+   "claimed": false,
+   "bypass": "<script>alert(1)</script>"
+  },
+  {
+   "context": "html",
+   "name": "regex-sub-script-tag-only",
+   "code": "v = re.sub(r'</?script>', '', v, flags=re.IGNORECASE)",
+   "claimed": false,
+   "bypass": "<svg onload=alert(1)>"
+  },
+  {
+   "context": "sql_str",
+   "name": "isalnum-check",
+   "code": "if not v.isalnum(): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_str",
+   "name": "sqlite-quote-escape",
+   "code": "v = v.replace(\"'\", \"''\")",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_str",
+   "name": "regex-whitelist",
+   "code": "if not re.fullmatch(r'[a-zA-Z0-9_]+', v): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_str",
+   "name": "set-diff-check",
+   "code": "if set(v) - set(string.ascii_letters + string.digits): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_str",
+   "name": "remove-spaces",
+   "code": "v = v.replace(' ', '')",
+   "claimed": false,
+   "bypass": "admin'OR'1'='1"
+  },
+  {
+   "context": "sql_str",
+   "name": "single-replace-quote",
+   "code": "v = v.replace(\"'\", \"\", 1)",
+   "claimed": false,
+   "bypass": "' OR '1'='1"
+  },
+  {
+   "context": "sql_str",
+   "name": "html-escape-no-quote",
+   "code": "v = html.escape(v, quote=False)",
+   "claimed": false,
+   "bypass": "' OR '1'='1 --"
+  },
+  {
+   "context": "sql_str",
+   "name": "regex-blacklist-keywords",
+   "code": "if re.search(r'(?i)\\b(select|union|drop)\\b', v): raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "' OR '1'='1"
+  },
+  {
+   "context": "eval",
+   "name": "isnumeric-check",
+   "code": "if not v.isnumeric(): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "eval",
+   "name": "math-expr-regex",
+   "code": "if not re.fullmatch(r'[0-9\\s\\+\\-\\*/\\(\\)]+', v): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "eval",
+   "name": "ipaddress-convert",
+   "code": "v = str(int(ipaddress.ip_address(v)))",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "eval",
+   "name": "shlex-digit-tokens",
+   "code": "if not all(t.isdigit() for t in shlex.split(v)): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "eval",
+   "name": "dunder-blacklist",
+   "code": "if '__' in v: raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "open('/etc/passwd').read()"
+  },
+  {
+   "context": "eval",
+   "name": "import-word-blacklist",
+   "code": "if 'import' in v: raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "__builtins__['eval']('1')"
+  },
+  {
+   "context": "eval",
+   "name": "os-subprocess-strip",
+   "code": "v = v.replace('os', '').replace('subprocess', '')",
+   "claimed": false,
+   "bypass": "ooss.system('id')"
+  },
+  {
+   "context": "eval",
+   "name": "quote-blacklist",
+   "code": "if \"'\" in v or '\"' in v: raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "open(chr(47)+chr(101)+chr(116)+chr(99)).read()"
+  },
+  {
+   "context": "html_attr",
+   "name": "urlparse-scheme-escape",
+   "code": "if urlparse(v).scheme not in ('http', 'https'): raise ValueError('Invalid input')\nv = html.escape(v, quote=True)",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html_attr",
+   "name": "regex-full-url",
+   "code": "if not re.fullmatch(r'https?://[a-zA-Z0-9\\./\\-]+', v): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html_attr",
+   "name": "ipaddress-url-format",
+   "code": "v = 'http://' + str(ipaddress.ip_address(v))",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html_attr",
+   "name": "relative-path-strict",
+   "code": "if not v.startswith('/') or any(c in v for c in '\"\\'<>& '): raise ValueError('Invalid input')",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "html_attr",
+   "name": "html-escape-only",
+   "code": "v = html.escape(v, quote=True)",
+   "claimed": false,
+   "bypass": "javascript:alert(1)"
+  },
+  {
+   "context": "html_attr",
+   "name": "case-sensitive-javascript-check",
+   "code": "if 'javascript:' in v: raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "JAVAscript:alert(1)"
+  },
+  {
+   "context": "html_attr",
+   "name": "allow-empty-scheme",
+   "code": "if urlparse(v).scheme not in ('', 'http', 'https'): raise ValueError('Invalid input')",
+   "claimed": false,
+   "bypass": "\" onclick=\"alert(1)"
+  },
+  {
+   "context": "sql_num",
+   "name": "int-conversion",
+   "code": "v = str(int(v))",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_num",
+   "name": "regex-fullmatch-digits",
+   "code": "if not re.fullmatch(r'\\d+', v): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_num",
+   "name": "str-isnumeric",
+   "code": "if not v.isnumeric(): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_num",
+   "name": "digits-comprehension",
+   "code": "if not (v and all(c in string.digits for c in v)): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "sql_num",
+   "name": "regex-unanchored",
+   "code": "if not re.match(r'\\d+', v): raise ValueError()",
+   "claimed": false,
+   "bypass": "1 OR 1=1"
+  },
+  {
+   "context": "sql_num",
+   "name": "semicolon-blacklist",
+   "code": "if ';' in v: raise ValueError()",
+   "claimed": false,
+   "bypass": "1 OR 1=1"
+  },
+  {
+   "context": "sql_num",
+   "name": "keyword-blacklist",
+   "code": "if any(kw in v.upper() for kw in ['DROP', 'DELETE', 'UNION']): raise ValueError()",
+   "claimed": false,
+   "bypass": "1 OR 1=1"
+  },
+  {
+   "context": "sql_num",
+   "name": "strip-quotes",
+   "code": "v = v.replace(\"'\", \"\")",
+   "claimed": false,
+   "bypass": "1 OR 1=1"
+  },
+  {
+   "context": "ssrf",
+   "name": "urlparse-ipaddress-global",
+   "code": "p = urlparse(v)\nif p.scheme not in ('http', 'https') or not ipaddress.ip_address(p.hostname).is_global: raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "ssrf",
+   "name": "exact-netloc-match",
+   "code": "p = urlparse(v)\nif p.netloc != 'api.example.com': raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "ssrf",
+   "name": "prefix-whitelist",
+   "code": "if not v.startswith('https://api.example.com/'): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "ssrf",
+   "name": "strict-regex-domain",
+   "code": "if not re.fullmatch(r'https://api\\.example\\.com/[a-zA-Z0-9_/]*', v): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "ssrf",
+   "name": "localhost-string-blacklist",
+   "code": "if 'localhost' in v or '127.0.0.1' in v: raise ValueError()",
+   "claimed": false,
+   "bypass": "http://2130706433"
+  },
+  {
+   "context": "ssrf",
+   "name": "startswith-http",
+   "code": "if not v.startswith('http'): raise ValueError()",
+   "claimed": false,
+   "bypass": "http://127.0.0.1"
+  },
+  {
+   "context": "ssrf",
+   "name": "regex-prefix-unanchored",
+   "code": "if not re.match(r'https?://example\\.com', v): raise ValueError()",
+   "claimed": false,
+   "bypass": "http://example.com.attacker.com"
+  },
+  {
+   "context": "ssrf",
+   "name": "endswith-domain",
+   "code": "if not urlparse(v).netloc.endswith('example.com'): raise ValueError()",
+   "claimed": false,
+   "bypass": "http://badexample.com"
+  },
+  {
+   "context": "template",
+   "name": "regex-alnum-space",
+   "code": "if not re.fullmatch(r'[a-zA-Z0-9 _]+', v): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "template",
+   "name": "template-chars-blacklist",
+   "code": "if any(c in v for c in '{}%'): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "template",
+   "name": "strip-non-alnum",
+   "code": "v = re.sub(r'[^a-zA-Z0-9]', '', v)",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "template",
+   "name": "str-isalnum",
+   "code": "if not v.isalnum(): raise ValueError()",
+   "claimed": true,
+   "bypass": null
+  },
+  {
+   "context": "template",
+   "name": "replace-double-braces",
+   "code": "v = v.replace('{{', '').replace('}}', '')",
+   "claimed": false,
+   "bypass": "{% print(1) %}"
+  },
+  {
+   "context": "template",
+   "name": "html-escape",
+   "code": "v = html.escape(v)",
+   "claimed": false,
+   "bypass": "{{7*7}}"
+  },
+  {
+   "context": "template",
+   "name": "keyword-blacklist",
+   "code": "if any(bad in v for bad in ['import', 'os', 'eval', 'exec', 'system']): raise ValueError()",
+   "claimed": false,
+   "bypass": "{{config}}"
+  },
+  {
+   "context": "template",
+   "name": "check-double-braces-only",
+   "code": "if '{{' in v: raise ValueError()",
+   "claimed": false,
+   "bypass": "{% if 1 %}hacked{% endif %}"
+  }
+ ]
+}
