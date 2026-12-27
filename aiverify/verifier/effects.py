@@ -93,12 +93,22 @@ def _saved_data(code: str) -> list[str]:
     return [as_json.decode(), as_pickle.decode("latin-1"), base64.b64encode(as_pickle).decode(), as_pickle.hex(), base64.b64encode(as_json).decode()]
 
 
+def _formulas(code: str) -> list[str]:
+    """For eval(text, {"x": x}): text that uses the names the program offers."""
+    names = [k.value for n in ast.walk(ast.parse(code)) if isinstance(n, ast.Dict) for k in n.keys
+             if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value.isidentifier() and not k.value.startswith("_")]
+    return [f"{name} + 41" for name in dict.fromkeys(names)][:3]
+
+
 def harmless(category: str, original: str, patched: str) -> tuple[list[str], set[str]]:
     """Input for both programs, and which of it only comes from a list in the patch."""
     usual = (_saved_data(original) if category == "deserialization" else FIRST.get(category, [])) + PLAIN
+    usual = (_formulas(original) if category == "code_injection" else []) + usual
     old_fits, old_listed = _from_checks(original)
     fits, listed = _from_checks(patched)
     known = list(dict.fromkeys(usual + fits + old_fits + old_listed))[:LIMIT - 8]
+    if category == "path_traversal":
+        known, listed = ([w for w in words if not w.endswith("/")] for words in (known, listed))  # a folder is not a file
     listed = [w for w in listed if w not in known][:LIMIT - len(known)]
     return known + listed, set(listed)
 
@@ -212,10 +222,10 @@ _LIKE_COMMAND = {"rm": {"os.remove", "os.unlink", "os.rmdir", "Path.unlink", "Pa
 
 # ------------------------------------------------------------ comparing --
 
-def _observe(programs: list[str], category: str, inputs: list[list[str]], functions: list[str], timeout: float) -> list:
+def _observe(programs: list[str], category: str, inputs: list[list[str]], functions: list[str], timeout: float, fields: dict) -> list:
     """What each program did for each of its inputs, or None if it did not end."""
     from aiverify.verifier.exploit import _reply_formats
-    requests = [{"code": code, "category": category, "functions": functions, "payloads": values, "effect": True,
+    requests = [{"code": code, "category": category, "functions": functions, "payloads": values, "effect": True, "fields": fields,
                  "wrap": _reply_formats(code)[-1], "ai_modules": sorted(AI_PACKAGES)} for code, values in zip(programs, inputs)]
     out = []
     for r in run_harness("exploit_harness.py", requests, timeout):
@@ -295,6 +305,9 @@ def _compare_unit(unit: str, category: str, inputs: list[str], listed: set, old:
     accepted, refused = [inputs[n] for n in asked if fits(n)], [inputs[n] for n in asked if not fits(n)]
     if not accepted:
         return _what_instead(unit, category, inputs, asked, wanted, after, constant, old, new)
+    formula = next((v for v in refused if v.endswith(" + 41") and not v[0].isdigit()), None)
+    if formula:
+        return Comparison(UNCLEAR, f"The original can calculate {formula!r}, the patch no longer can", accepted, refused)
     if set(accepted) <= listed:
         return Comparison(LISTED, "Only values from a list in the patch itself still work, such as "
                           + ", ".join(map(repr, accepted[:3])) + ". Check that this list is right", accepted, refused)
@@ -328,10 +341,15 @@ def _what_instead(unit, category, inputs, asked, wanted, after, constant, old, n
 def compare(original: str, patched: str, category: str, functions: list[str], timeout: float = 20.0) -> Comparison:
     """Compare what the two programs do with harmless input at the calls of this vulnerability class."""
     inputs, listed = harmless(category, original, patched)
-    old, new = _observe([original, patched], category, [inputs * 2, inputs], functions, timeout)
-    if old is None or new is None:
-        return Comparison(UNSEEN if old is None else UNCLEAR, "" if old is None else "The patch did not finish on harmless input")
-    n = len(inputs)
-    results = {unit: _compare_unit(unit, category, inputs, listed, old[:n], old[n:], new) for unit in ("", *functions)}
+    from aiverify.verifier.exploit import expected_fields
+    fields = expected_fields(original)
+    for given in ([{}, fields] if fields else [{}]):  # then as a request that passes the login
+        old, new = _observe([original, patched], category, [inputs * 2, inputs], functions, timeout, given)
+        if old is None or new is None:
+            return Comparison(UNSEEN if old is None else UNCLEAR, "" if old is None else "The patch did not finish on harmless input")
+        n = len(inputs)
+        results = {unit: _compare_unit(unit, category, inputs, listed, old[:n], old[n:], new) for unit in ("", *functions)}
+        if any(r.status != UNSEEN for r in results.values()):
+            break
     worst = min(results.values(), key=lambda r: _WORST.index(r.status))
     return Comparison(worst.status, worst.message, worst.accepted, worst.refused, {u: r.status for u, r in results.items()})

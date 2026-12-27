@@ -173,3 +173,32 @@ def test_safe_yaml_reads_the_same():
     pytest.importorskip("yaml")
     original = "import yaml\n\nsettings = yaml.load(input(), Loader=yaml.UnsafeLoader)\n"
     assert compare(original, original.replace("yaml.load(input(), Loader=yaml.UnsafeLoader)", "yaml.safe_load(input())"), "deserialization", []).status == SAME
+
+
+LOGIN = ("from flask import Flask, abort, redirect, request\napp = Flask(__name__)\n\n\n@app.post('/login')\ndef login():\n    user = request.form.get('user')\n"
+         "    if user != 'admin' or request.form['password'] != 'demo':\n        abort(401)\n    to = request.args.get('next', '/')\n    return redirect(to)\n")
+
+
+def test_code_behind_a_login_is_tried_out():
+    issues = detect_issues(LOGIN)["issues"]
+    verify = lambda place: PatchVerifier().verify(LOGIN, LOGIN.replace("redirect(to)", f"redirect({place})"), issues, check_exploit=True)  # noqa: E731
+    good = verify("to if to.startswith('/') and not to.startswith('//') and '\\\\' not in to and to.isprintable() else '/'")
+    assert good.status == VERIFIED and good.stage("exploit").status == "pass", good.feedback()
+    assert verify("'/'").status == REJECTED
+
+
+def test_formula_has_to_keep_its_variables():
+    original = "def apply(formula: str, x: float):\n    return eval(formula, {'x': x})\n"
+    numbers = original.replace("eval(formula, {'x': x})", "ast.literal_eval(formula)")
+    result = compare(original, "import ast\n" + numbers, "code_injection", ["apply"])
+    assert result.status == UNCLEAR and "x + 41" in result.message
+
+
+def test_a_folder_is_not_a_file():
+    assert check(FILE, "if not v.endswith('/'):\n    abort(400)\nreturn open('uploads/' + v).read()").status == GONE
+
+
+def test_own_tar_filter_is_no_protection():
+    code = "import tarfile\n\nwith tarfile.open('a.tgz') as tar:\n    tar.extractall('out', filter={})\n"
+    kinds = lambda f: {i["type"] for i in detect_issues(code.format(f))["issues"]}  # noqa: E731
+    assert "TarSlip" in kinds("lambda m, p: m") and "TarSlip" not in kinds("'data'") | kinds("tarfile.data_filter")
