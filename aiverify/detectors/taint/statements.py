@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from aiverify.detectors.taint.knowledge import CLEAN, HOST, TAINTED
+from aiverify.detectors.taint.knowledge import CLEAN, PURPOSES, TAINTED
 from aiverify.detectors.taint.syntax import terminates, walk
 
 
@@ -49,7 +49,10 @@ class Statements:
 
         if isinstance(s, ast.AugAssign):
             v = max(self._eval(s.value, env), self._eval(s.target, env))
-            self._bind(s.target, v, env, s.value)
+            whole = s.value
+            if isinstance(s.op, ast.Add) and isinstance(s.target, ast.Name):  # url += "?" + query
+                whole = ast.copy_location(ast.BinOp(ast.copy_location(ast.Name(s.target.id, ast.Load()), s), s.op, s.value), s)
+            self._bind(s.target, v, env, whole)
             if isinstance(s.target, ast.Name):
                 # sql += " WHERE name = '" + name + "'"
                 if isinstance(s.value, (ast.JoinedStr, ast.BinOp)):
@@ -129,6 +132,8 @@ class Statements:
             self._check_reflected_html(s, v)
             if self._return_stack:
                 self._return_stack[-1].append(v)
+            if v == TAINTED and self._safe_stack:
+                self._safe_stack[-1] &= {p for p in PURPOSES if self._safe_for(p, s.value, env)}
             if v == TAINTED and self._fn_stack and s.value is not None:
                 self._current_env = env
                 fn_name = self._fn_stack[-1].node.name
@@ -169,7 +174,7 @@ class Statements:
     @staticmethod
     def _join_into(target, a, b):
         def at(env, k):
-            return env.get(k, env.get(k.removesuffix(HOST), CLEAN))
+            return env.get(k, env.get(k.split("\0")[0], CLEAN))
         for k in a.keys() | b.keys():
             x, y = a.get(k), b.get(k)
             target[k] = x if x == y else max(at(a, k), at(b, k))
@@ -183,18 +188,20 @@ class Statements:
                     known.append(argv)
             else:  # a list in one branch, a command line in another: not known to be a list
                 self._argvs[target.id] = None
-            fixed_host = value == TAINTED and rhs is not None and self._url_host(rhs, env, value) != TAINTED
+            safe_for = [p for p in PURPOSES if value == TAINTED and rhs is not None and self._safe_for(p, rhs, env)]
             env[target.id] = value
-            env.pop(target.id + HOST, None)
+            for purpose in PURPOSES:
+                env.pop(target.id + purpose, None)
+            env.update((target.id + purpose, CLEAN) for purpose in safe_for)
             (self._queries.add if self._is_query_object(rhs) else self._queries.discard)(target.id)
-            if fixed_host:  # attacker data, but not in the part of a URL that picks the server
-                env[target.id + HOST] = CLEAN
             kind = self._type_of(rhs) if rhs is not None else None
             if kind is not None:
                 self._types[target.id] = kind
             else:
                 self._types.pop(target.id, None)
             (self._uploads.add if self._is_upload(rhs) else self._uploads.discard)(target.id)
+            resolved = isinstance(rhs, ast.Call) and isinstance(rhs.func, ast.Attribute) and rhs.func.attr in ("resolve", "realpath", "abspath")
+            (self._resolved.add if resolved else self._resolved.discard)(target.id)
             origins = self._derivation(rhs) - {target.id} if rhs is not None else set()
             if origins:
                 self._derived[target.id] = origins

@@ -16,8 +16,13 @@ class SqlText:
             return node.id in self._queries
         while isinstance(node, ast.Call):
             func = node.func
+            if any(self._is_query_object(a) for a in node.args if isinstance(a, ast.Call) or isinstance(a, ast.Name)):
+                return True  # with_filters(select(User), filters)
             if isinstance(func, ast.Name):
-                return func.id in QUERY_BUILDERS and self._from_imports.get(func.id, "").startswith("sqlalchemy")
+                came_from = self._from_imports.get(func.id, "")
+                if func.id in self.functions:
+                    return self._returns_query(self.functions[func.id].node)
+                return came_from.startswith("sqlalchemy") and came_from.split(".")[-1] in QUERY_BUILDERS
             if not isinstance(func, ast.Attribute):
                 return False
             if func.attr in QUERY_BUILDERS and not isinstance(func.value, ast.Constant) \
@@ -27,6 +32,19 @@ class SqlText:
             if isinstance(node, ast.Name):
                 return node.id in self._queries
         return False
+
+    def _returns_query(self, fn) -> bool:
+        """A helper that builds its result with SQLAlchemy and contains no SQL text."""
+        if fn.name in self._asking:
+            return False
+        self._asking.add(fn.name)
+        try:
+            calls = [n for n in walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+            return any(self._from_imports.get(c.func.id, "").startswith("sqlalchemy") and self._is_query_object(c) for c in calls) \
+                and not any(isinstance(n, ast.Constant) and isinstance(n.value, str) and SQL_UPPER_RE.search(n.value)
+                            for n in walk(fn) if n is not fn.body[0] and n is not getattr(fn.body[0], "value", None))
+        finally:
+            self._asking.discard(fn.name)
 
     @staticmethod
     def _const_fragments(node) -> list[str]:

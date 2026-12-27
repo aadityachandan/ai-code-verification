@@ -87,7 +87,7 @@ NOT_A_DATABASE = re.compile(r"(?i)sandbox|report|task|job|action|plugin|handler|
 URL_HOST_DONE = re.compile(r"^(?:\w+://[^/?#]+|(?!\w+:/)[^/?#]+)[/?#]")
 # is_safe_url(x), _validate_path(x), is_allowed(x): a check the project wrote for this purpose
 NAMED_CHECK = re.compile(r"^_*(?:is|has|check|validate|verify)_(?:\w+_)?(?:safe|valid|allowed|permitted|trusted|"
-                         r"whitelisted|allowlisted)(?:_\w+)?$")
+                         r"whitelisted|allowlisted)(?:_\w+)?$|^_*(?:url_)?(?:is_)?safe_(?:for_)?(?:redirect|url|path)(?:_url)?$")
 # Typed by the person who runs the program. They may name any file or URL they like, so that alone
 # is not an attack (unlike a shell command or code built from it).
 LOCAL_SOURCE = re.compile(r"^(?:sys\.argv|sys\.stdin|input\(\)|raw_input\(\))")
@@ -102,7 +102,16 @@ LOOKUP = re.compile(r"^(?:get|find|fetch|lookup|retrieve|query|select)(?:_\w+)?$
 NOT_A_LOOKUP = re.compile(r"^(?:re|regex|json|yaml|bs4|html|base64|codecs|string|textwrap|urllib|requests|httpx|aiohttp|urllib3)(?:\.|$)")
 LOCAL_IS_NORMAL = {"PathTraversal", "SSRF"}
 MAX_SOURCES = 8  # attacker entry points remembered per function parameter
-HOST = "\0host"  # env key suffix: taint of the host part of a URL variable
+# What a value may be safe for although an attacker chose it (see purposes.py). Suffixes of keys in the environment.
+HOST, SITE, PATH, MARKUP = "\0host", "\0site", "\0path", "\0markup"
+PURPOSES = (HOST, SITE, PATH, MARKUP)
+SAFE_FOR = {
+    HOST: re.compile(r"(?!)"),
+    SITE: re.compile(r"^(?:_*(?:sanitize|safe|get_valid|get_safe)_\w*(?:url|redirect)\w*|get_absolute_url|reverse|reverse_lazy|url_for)$"),
+    PATH: re.compile(r"^(?:safe_join|sanitize_filename|get_valid_filename)$"),  # leave the folder: impossible
+    MARKUP: re.compile(r"^(?:clean_html|sanitize_html|conditional_escape|format_html|render_to_string)$"),
+}
+SAFE_PATH_METHODS = {"default_storage.path"}  # Django joins with safe_join()
 # sa.select(users).where(...), users.insert().values(...): the library binds the values
 QUERY_BUILDERS = {"select", "insert", "update", "delete", "select_from", "where", "join", "outerjoin", "order_by", "group_by",
                   "having", "returning", "filter_by", "on_conflict_do_update", "on_conflict_do_nothing"}
@@ -187,9 +196,10 @@ SECRET_VALUE_RES = [
 MONGO_URI_RE = re.compile(r"mongodb(\+srv)?://[^:/\s]+:[^@/\s]+@")
 LABEL_VALUE_RE = re.compile(r"[A-Z]+(?:[-_][A-Z0-9]+)*|[a-z]+(?:_[a-z]+)+")
 # AUTH_TYPE = "ldap", TOKEN_HEADER = "X-Auth-Token", password_sql = "PASSWORD(%(password)s)": about a secret
-ABOUT_A_SECRET = ("_FIELD", "_NAME", "_LABEL", "_PROMPT", "_URL", "_TYPE", "_SQL", "_HEADER", "_ALGORITHM", "_ENCODING", "_PLACEHOLDER", "_FROM")
+ABOUT_A_SECRET = ("_FIELD", "_NAME", "_LABEL", "_PROMPT", "_URL", "_TYPE", "_SQL", "_HEADER", "_ALGORITHM", "_ENCODING", "_PLACEHOLDER", "_FROM", "_STATUS")
 # "%(password)s", "<hidden>", "--------", "urn:ietf:...", "HS256"
-FILLED_IN_LATER = re.compile(r".*%\(\w+\)s.*|<[^<>]*>|[\W_]+|urn:.*|(?:HS|RS|ES|PS)\d{3}|(?i:true|false|bearer)")
+FILLED_IN_LATER = re.compile(r".*%\(\w+\)s.*|<[^<>]*>|[\W_]+|urn:.*|(?:HS|RS|ES|PS)\d{3}|(?i:true|false|bearer)"
+                             r"|\{\w+\}|https?://[^@\s]*|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*){2,}")
 # Values that are clearly not secrets even when the name looks like one.
 NOT_SECRET_VALUES = {"", "password", "passwd", "secret", "token", "api_key", "apikey",
                      "changeme", "none", "null", "xxx", "***", "<password>", "your-password"}

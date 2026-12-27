@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 
 from aiverify.detectors.taint.knowledge import (
-    CLEAN, HOST, HTTP_CLIENT_FUNCS, LOOKUP, MAX_SOURCES, MUTATORS, NOT_A_LOOKUP, SANITIZERS, TAINTED, UNKNOWN,
+    CLEAN, HTTP_CLIENT_FUNCS, LOOKUP, MAX_SOURCES, MUTATORS, NOT_A_LOOKUP, PURPOSES, SANITIZERS, TAINTED, UNKNOWN,
 )
 from aiverify.detectors.taint.model import FunctionInfo
 from aiverify.detectors.taint.syntax import decorator_name, dotted, walk
@@ -26,6 +26,10 @@ class Calls:
         receiver = self._eval(node.func.value, env) if isinstance(node.func, ast.Attribute) else CLEAN
         self._current_env = env
 
+        if short == "relative_to" and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+            # target.relative_to(root) raises when target is outside root, if ".." is gone already
+            if node.func.value.id in self._resolved:
+                env.update(dict.fromkeys(self._origins({node.func.value.id}), CLEAN))
         if short == "format" and isinstance(node.func, ast.Attribute):
             self._check_sql_build(node, max([*args, *kwargs.values()] or [CLEAN]))
         self._check_sinks(node, name, short, args, kwargs, env)
@@ -79,7 +83,9 @@ class Calls:
                         label = self._source_label(n)
                         if label:
                             self._edge(label, param, "source")
-            return self._call_function(fn, arg_vals[:len(fn.params)], env)
+            result = self._call_function(fn, arg_vals[:len(fn.params)], env)
+            self._call_safe[id(node)] = self._last_safe
+            return result
 
         if self.project is not None:
             target = self._project_target(node)
@@ -135,6 +141,7 @@ class Calls:
                             self._edge(label, param, "source")
         self._current_env = env
         result = owner._call_function(fn, arg_vals, owner.module_env)
+        self._call_safe[id(node)] = owner._last_safe
         self._current_env = env
         if fn.node.name == "__init__":  # the new object: as untrusted as what it was built from
             return max([UNKNOWN if a == TAINTED else a for a in [*args, *kwargs.values()]] or [CLEAN])
@@ -181,6 +188,7 @@ class Calls:
                     known.add(label)
                     callee._edge(label, param, "cross-file")
         result = callee._call_function(fn, arg_vals[:len(fn.params)], callee.module_env)
+        self._call_safe[id(node)] = callee._last_safe
         if result == TAINTED and isinstance(node.func, ast.Name):
             self._ret_prov.setdefault(node.func.id, set()).update(
                 callee._ret_prov.get(fn.node.name, set()))
@@ -189,7 +197,9 @@ class Calls:
     def _call_function(self, fn: FunctionInfo, arg_vals, outer_env) -> int:
         key = (id(fn), tuple(arg_vals))  # not the name: methods of two classes may share it
         if key in self._summaries:
+            self._last_safe = self._summaries_safe.get(key, frozenset())
             return self._summaries[key]
+        self._last_safe = frozenset()
         if key in self._in_progress:
             return max(arg_vals or [CLEAN])
         self._in_progress.add(key)
@@ -198,7 +208,8 @@ class Calls:
         f_env = {k: v for k, v in outer_env.items()}
         for p, v in zip(fn.params, arg_vals):
             f_env[p] = v
-            f_env.pop(p + HOST, None)
+            for purpose in PURPOSES:
+                f_env.pop(p + purpose, None)
         a = fn.node.args
         for extra in a.kwonlyargs + ([a.vararg] if a.vararg else []) + ([a.kwarg] if a.kwarg else []):
             f_env[extra.arg] = UNKNOWN
@@ -210,11 +221,13 @@ class Calls:
         saved_argvs, self._argvs = self._argvs, {}
 
         self._return_stack.append([])
+        self._safe_stack.append(set(PURPOSES))
         self._fn_stack.append(fn)
         self._block(fn.node.body, f_env)
         self._fn_stack.pop()
         returns = self._return_stack.pop()
         result = max(returns or [CLEAN])
+        self._last_safe = self._summaries_safe[key] = frozenset(self._safe_stack.pop())
 
         self._types, self._argvs = saved_types, saved_argvs
         self._summaries[key] = result

@@ -1,6 +1,6 @@
-"""Scan twelve projects that were never used while changing the scanner. Rules: benchmark/FRESH.md.
+"""Scan projects that were never used while changing the scanner. Rules: benchmark/FRESH.md.
 
-    python -m benchmark.fresh_projects DIR --save FILE
+    python -m benchmark.fresh_projects DIR --save FILE [--second]
 
 DIR holds the clones, FILE receives every finding. To score another version of the scanner, put its folder
 first in PYTHONPATH. The projects are parsed, never run.
@@ -30,6 +30,19 @@ PROJECTS = {
     "headroomlabs-ai/headroom": "3249bb0de80f23eec91e6c68a50ac537c7b05844",
     "Evil0ctal/Douyin_TikTok_Download_API": "e3d6e2184d7d741772b512abaf0c0208d1af445c",
     "QuentinFuxa/WhisperLiveKit": "7c517523237f42579e32f8df501aae46bce74dcc",
+}
+# The next four of each topic by the same rule, for the version made after reading the findings above
+SECOND = {
+    "healthchecks/healthchecks": "54c16e9243a4e43a695ca24b1d547f266aa7fe17",
+    "pennersr/django-allauth": "0bd3884053b543a0b1c100f2c278a378a708506f",
+    "wger-project/wger": "d4ce46b9e8ea22bddc4173e06c246b31abed52c3",
+    "liangliangyy/DjangoBlog": "01cdbfc8debdf5e00b2c007bfbd5b71efc96a425",
+    "OpenBMB/UltraRAG": "5f48fff03c749c04b804cd2b0505836b03ca1a1d",
+    "tangyoha/telegram_media_downloader": "761c8b807a7192376633956288f63db4ec13b5cb",
+    "pycaret/pycaret": "5ec8f6622bff8a9089f8b2434ac0cd3809f9d65d",
+    "shy3130/tick-stock-panel": "72b1530c8d70aa5e6d61eedde4c4bce5e183f4cf",
+    "vastsa/FileCodeBox": "3cda2669d2d546ce0dd451e2f35c5d2afec5e1c8",
+    "xerrors/Yuxi": "7ed544c5226a699a29b3b368948767447baf7cc2",
 }
 EXCLUDE = ["test*", "tests"]
 
@@ -65,8 +78,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("dir")
     ap.add_argument("--save", required=True)
+    ap.add_argument("--second", action="store_true", help="the second set")
     args = ap.parse_args(argv)
-    jobs = [(repo, os.path.join(args.dir, repo.replace("/", "__"))) for repo in PROJECTS]
+    jobs = [(repo, os.path.join(args.dir, repo.replace("/", "__"))) for repo in (SECOND if args.second else PROJECTS)]
     missing = [repo for repo, path in jobs if not os.path.isdir(path)]
     if missing:
         sys.exit(f"clone these at the commits above first: {', '.join(missing)}")

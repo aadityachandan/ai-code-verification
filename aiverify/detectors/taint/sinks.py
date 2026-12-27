@@ -10,7 +10,7 @@ from aiverify.detectors import library_rules
 from aiverify.detectors.taint.fetches import passed_on
 from aiverify.detectors.taint.knowledge import (
     CLEAN, CWE, DESERIALIZERS, DESERIALIZERS_IF, DESERIALIZERS_UNLESS, EXEC_FUNCS, HIDDEN_EVAL, HTTP_CLIENT_FUNCS,
-    LAUNCHERS, NOT_A_DATABASE, OPTION_PROGRAMS, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS,
+    LAUNCHERS, MARKUP, NOT_A_DATABASE, OPTION_PROGRAMS, PATH, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS, SITE,
     SQL_FUNCS, SQL_METHODS, SUBPROCESS_FUNCS, TAINTED, TEMPLATE_FUNCS, UNKNOWN, UNSAFE_MARKUP, XML_PARSERS,
 )
 from aiverify.detectors.taint.syntax import dotted, walk
@@ -37,11 +37,14 @@ class Sinks:
                        f"{name or short}() template source")
             return
         if name in UNSAFE_MARKUP:
-            self._sink(node, first, "XSS", "XSSRisk", f"{name}() (marks text as safe HTML)")
+            self._sink(node, self._unless_safe(MARKUP, node.args[0] if node.args else None, env, first), "XSS", "XSSRisk",
+                       f"{name}() (marks text as safe HTML)")
             return
         if name in REDIRECT_FUNCS:
             target = first if args else kwargs.get("url", kwargs.get("location", CLEAN))
             to = node.args[0] if node.args else None
+            if to is not None:
+                target = self._unless_safe(SITE, to, env, target)  # what follows "?" does not pick the site
             if target == CLEAN and isinstance(to, ast.Name) and to.id in self._slash_checked \
                     and self._prov.get(to.id) and not self._knows_double_slash:
                 target = TAINTED  # "//evil.example" starts with "/" as well, and is another site
@@ -119,12 +122,12 @@ class Sinks:
 
         elif name in PATH_SINKS or (short in ("open", "send_file") and name.startswith(("io.", "codecs.", "flask."))):
             if node.args and not isinstance(node.args[0], ast.Constant):
-                self._sink(node, first, "PathTraversal", "PathTraversalRisk", f"{name}() path",
+                self._sink(node, self._unless_safe(PATH, node.args[0], env, first), "PathTraversal", "PathTraversalRisk", f"{name}() path",
                            risk_severity="HIGH" if self._is_built(node.args[0]) else "MEDIUM")
         elif short in ("read_text", "read_bytes", "write_text", "write_bytes", "open") \
                 and isinstance(node.func, ast.Attribute):
-            recv = self._eval(node.func.value, env)
-            if recv == TAINTED:
+            recv = self._unless_safe(PATH, node.func.value, env, self._eval(node.func.value, env))
+            if recv == TAINTED and (short != "open" or node.args or node.keywords):  # ticket.open() is no file
                 self._sink(node, recv, "PathTraversal", "PathTraversalRisk", f"Path.{short}()")
 
         elif name in DESERIALIZERS:
@@ -166,6 +169,8 @@ class Sinks:
         given = node.args[rule["arg"]] if len(node.args) > rule["arg"] else None
         if confirmed == "PathTraversal" and (self._is_upload(given) or isinstance(given, ast.Name) and given.id in self._uploads):
             return  # Image.open(request.files["photo"]) reads the upload itself, no file name is involved
+        if confirmed == "PathTraversal":
+            value = self._unless_safe(PATH, given, env, value)
         if rule["category"] == "ssrf":
             url = node.args[rule["arg"]] if len(node.args) > rule["arg"] else next(
                 (k.value for k in node.keywords if k.arg == rule["name"]), None)
