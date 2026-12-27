@@ -9,7 +9,7 @@ from typing import Optional
 from aiverify.detectors import library_rules
 from aiverify.detectors.taint.knowledge import (
     CLEAN, CWE, DESERIALIZERS, DESERIALIZERS_IF, DESERIALIZERS_UNLESS, EXEC_FUNCS, HIDDEN_EVAL, HTTP_CLIENT_FUNCS,
-    NOT_A_DATABASE, OPTION_PROGRAMS, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS,
+    LAUNCHERS, NOT_A_DATABASE, OPTION_PROGRAMS, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS,
     SQL_FUNCS, SQL_METHODS, SUBPROCESS_FUNCS, TAINTED, TEMPLATE_FUNCS, UNKNOWN, UNSAFE_MARKUP, XML_PARSERS,
 )
 from aiverify.detectors.taint.syntax import dotted, walk
@@ -40,6 +40,10 @@ class Sinks:
             return
         if name in REDIRECT_FUNCS:
             target = first if args else kwargs.get("url", kwargs.get("location", CLEAN))
+            to = node.args[0] if node.args else None
+            if target == CLEAN and isinstance(to, ast.Name) and to.id in self._slash_checked \
+                    and self._prov.get(to.id) and not self._knows_double_slash:
+                target = TAINTED  # "//evil.example" starts with "/" as well, and is another site
             self._sink(node, target, "OpenRedirect", "OpenRedirect", f"{name}() target",
                        report_unknown=False)
             return
@@ -50,8 +54,10 @@ class Sinks:
 
         if name == "eval":
             self._sink(node, first, "EvalTainted", "EvalUsage", "eval()", always_risky=True)
+            self._code_in_text(node, env)
         elif name == "exec":
             self._sink(node, first, "ExecTainted", "ExecUsage", "exec()", always_risky=True)
+            self._code_in_text(node, env)
 
         elif name in HIDDEN_EVAL and (args or kwargs):
             self._sink(node, first, "EvalTainted", "EvalUsage", f"{name}() (evaluates its text as code)",
@@ -144,6 +150,9 @@ class Sinks:
         if any(i["line"] == node.lineno and i.get("cwe") == CWE.get(confirmed) for i in self.issues):
             return  # a built-in rule already reported it
         value = args[rule["arg"]] if len(args) > rule["arg"] else kwargs.get(rule["name"], CLEAN)
+        given = node.args[rule["arg"]] if len(node.args) > rule["arg"] else None
+        if confirmed == "PathTraversal" and (self._is_upload(given) or isinstance(given, ast.Name) and given.id in self._uploads):
+            return  # Image.open(request.files["photo"]) reads the upload itself, no file name is involved
         if rule["category"] == "ssrf":
             url = node.args[rule["arg"]] if len(node.args) > rule["arg"] else next(
                 (k.value for k in node.keywords if k.arg == rule["name"]), None)
@@ -151,6 +160,13 @@ class Sinks:
         self._sink(node, value, confirmed, risk, f"{qualified}()", risk_severity="MEDIUM",
                    report_unknown=rule["category"] not in library_rules.TAINTED_ONLY
                    and not rule.get("tainted_only"))
+
+    @staticmethod
+    def _is_upload(node) -> bool:
+        """request.files["photo"], request.files.get("photo"): an open file."""
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get":
+            node = node.func
+        return isinstance(node, (ast.Subscript, ast.Attribute)) and dotted(node.value) in ("request.files", "flask.request.files")
 
     def _argvs_of(self, node) -> list[ast.List]:
         """The argument lists a command may be; empty when it may be something else."""
@@ -215,12 +231,33 @@ class Sinks:
                 self._edge_to_sink(node, f"{program} arguments")
             return
 
+    def _code_in_text(self, node, env):
+        """exec("result = eval(text)"): the constant text is a part of the program like any other."""
+        text = node.args[0] if node.args else None
+        if not isinstance(text, ast.Constant) or not isinstance(text.value, str):
+            return
+        try:
+            inner = ast.parse(text.value.strip())
+        except (SyntaxError, ValueError):
+            return
+        for n in ast.walk(inner):
+            if hasattr(n, "lineno"):
+                n.lineno, n.end_lineno = node.lineno, node.end_lineno
+        self._block(inner.body, env)
+        self._current_env = env
+
     @staticmethod
     def _shell_script(argv):
-        """The script element of ["bash", "-c", script, ...], else None."""
-        elts = argv.elts
-        exe = elts[0].value if isinstance(elts[0], ast.Constant) else None
-        if not isinstance(exe, str) or exe.split("/")[-1] not in {s.split("/")[-1] for s in SHELLS}:
+        """The script element of ["bash", "-c", script, ...] or ["sudo", "bash", "-c", script, ...], else None."""
+        elts, shells = argv.elts, {s.split("/")[-1] for s in SHELLS}
+        for n, e in enumerate(elts):
+            program = e.value.split("/")[-1] if isinstance(e, ast.Constant) and isinstance(e.value, str) else None
+            if program in shells:
+                elts = elts[n:]
+                break
+            if program is None or n == 0 and program not in LAUNCHERS:
+                return None
+        else:
             return None
         for i, e in enumerate(elts[1:-1], start=1):
             if isinstance(e, ast.Constant) and e.value in ("-c", "/c", "/C", "-Command", "-lc"):

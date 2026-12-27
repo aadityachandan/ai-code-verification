@@ -193,6 +193,7 @@ class Statements:
                 self._types[target.id] = kind
             else:
                 self._types.pop(target.id, None)
+            (self._uploads.add if self._is_upload(rhs) else self._uploads.discard)(target.id)
             origins = self._derivation(rhs) - {target.id} if rhs is not None else set()
             if origins:
                 self._derived[target.id] = origins

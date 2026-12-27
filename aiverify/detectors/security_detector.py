@@ -90,6 +90,9 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
         # provenance: which source labels (e.g. "request.args", "input()") reach a name
         self._prov: dict[str, set] = {}
         self._derived: dict[str, set] = {}  # path/URL variable -> names it was built from
+        self._slash_checked: set[str] = set()  # names of which only a leading "/" was checked
+        self._knows_double_slash = False
+        self._uploads: set[str] = set()  # names that hold an uploaded file, not a file name
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[FunctionInfo] = []
         self.classes: dict[str, ClassInfo] = {}
@@ -105,6 +108,11 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
         if not isinstance(tree, ast.Module):
             tree = ast.Module(body=[tree], type_ignores=[])
         self._tree = tree
+        self._knows_double_slash = any(
+            isinstance(n, ast.Constant) and isinstance(n.value, str) and (n.value.startswith("//") or "^/" in n.value or "\\/" in n.value)
+            or isinstance(n, ast.Attribute) and n.attr in ("netloc", "hostname")
+            or isinstance(n, ast.Subscript) and isinstance(n.ctx, ast.Load) and ast.unparse(n.slice) in ("1", "1:2", ":2")
+            for n in ast.walk(tree))
         methods = {}
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):

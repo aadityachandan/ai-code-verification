@@ -35,7 +35,7 @@ class Calls:
 
         if self._source_label(node):
             return TAINTED
-        if name in SANITIZERS or short in {"quote", "escape", "secure_filename", "literal_eval"}:
+        if name in SANITIZERS or short in {"quote", "escape", "secure_filename"}:
             return CLEAN
 
         if isinstance(node.func, ast.Attribute) and short in MUTATORS:

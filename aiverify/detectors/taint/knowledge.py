@@ -48,7 +48,7 @@ SOURCE_ATTRS = {("sys", "argv"), ("sys", "stdin")}
 SANITIZERS = {
     "int", "float", "bool", "len", "abs", "round", "ord", "hash", "complex",
     "shlex.quote", "pipes.quote", "quote", "os.path.basename", "basename",
-    "ast.literal_eval", "literal_eval", "html.escape", "escape", "markupsafe.escape",
+    "html.escape", "escape", "markupsafe.escape",
     "flask.url_for", "url_for", "django.urls.reverse",  # always a URL of this site
     "re.escape", "secure_filename", "werkzeug.utils.secure_filename", "uuid.UUID",
     "json.dumps", "ipaddress.IPv4Address", "IPv4Address",
@@ -108,6 +108,8 @@ SQL_UPPER_RE = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE|WHERE|FROM|VALUES|ORD
 # argv[0] values that run their -c argument through a shell
 SHELLS = {"sh", "bash", "zsh", "dash", "ksh", "/bin/sh", "/bin/bash", "/usr/bin/bash",
           "/usr/bin/env", "cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh"}
+# Programs that start the program named in their arguments: ["sudo", "bash", "-c", script]
+LAUNCHERS = {"sudo", "doas", "env", "nohup", "nice", "ionice", "time", "timeout", "setsid", "stdbuf", "busybox", "xargs", "chroot"}
 DESERIALIZERS = {
     "pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pickle.loads",
     "dill.loads", "dill.load", "marshal.loads", "marshal.load", "jsonpickle.decode",

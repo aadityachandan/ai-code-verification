@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import re
 import sys
 from collections import Counter
 
@@ -47,6 +48,13 @@ def _offers(tree) -> dict[str, tuple]:
     return out
 
 
+def _constants(tree) -> set[str]:
+    """SETTINGS = ... at the top of the file: other files import them."""
+    targets = [t for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign))
+               for t in (n.targets if isinstance(n, ast.Assign) else [n.target])]
+    return {t.id for t in targets if isinstance(t, ast.Name) and t.id.isupper()}
+
+
 def _reads(tree) -> Counter:
     """The kinds of input the program takes."""
     out = Counter()
@@ -80,6 +88,18 @@ def _unknown_names(tree) -> set[str]:
     return set() if star else {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} - known
 
 
+def _forgotten_values(tree) -> int:
+    """Queries with a ? for which no value is passed."""
+    count = 0
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and len(n.args) + len(n.keywords) <= 2 and isinstance(n.func, ast.Attribute) and n.args \
+                and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
+            alone = len(n.args) == 1 and not n.keywords if n.func.attr == "execute" else \
+                n.func.attr in ("read_sql", "read_sql_query") and not any(k.arg == "params" for k in n.keywords)
+            count += bool(alone and "?" in re.sub(r"'[^']*'|\"[^\"]*\"", "", n.args[0].value))
+    return count
+
+
 def differences(original: str, patched: str) -> list[str]:
     """What the patch took away or made up; empty when it is still the same program."""
     old, new = ast.parse(original), ast.parse(patched)
@@ -92,8 +112,11 @@ def differences(original: str, patched: str) -> list[str]:
             out.append(f"the parameters of {name} changed")
         elif Counter(decorators) - Counter(after[name][1]):
             out.append(f"{name} lost a decorator")
+    out += [f"{name} is gone" for name in sorted(_constants(old) - _constants(new))]
     now = _reads(new)
     out += [f"it no longer reads {kind}" for kind in _reads(old) if not now[kind]]
+    if _forgotten_values(new) > _forgotten_values(old):
+        out.append("a query has a ? but gets no value for it")
     invented = _imports(new) - _imports(old) - set(sys.stdlib_module_names) - MAY_BE_ADDED - {"", "__future__"}
     out += [f"it imports {name}, which the program did not use before" for name in sorted(invented)]
     out += [f"{name} is not defined" for name in sorted(_unknown_names(new) - _unknown_names(old))]

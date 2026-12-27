@@ -30,7 +30,7 @@ from aiverify.analyzer.engine import detect_issues
 from aiverify.verifier.sandbox import run_harness
 from aiverify.verifier.structure import differences
 from aiverify.verifier.secret_check import (SECRET_TYPES, find_secrets, leaked_secrets,
-                                            replacement_env)
+                                            replaced_by_text, replacement_env)
 
 PASS, FAIL, SKIP, WARN = "pass", "fail", "skipped", "warn"
 
@@ -235,6 +235,11 @@ class PatchVerifier:
             # Reachable only through a function's arguments: attack those arguments too.
             if v.status == CONDITIONAL:
                 phases[CATEGORY[i["type"]]] = ("module", "handler", "call")
+        for cat in sorted({CATEGORY[i["type"]] for i in targets}):
+            broken = breakage(patched, cat)
+            if broken and not breakage(original, cat):
+                return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
+                                   f"input, so it could not be attacked ({broken})")
         if not phases:
             return StageResult("exploit", SKIP, "No exploit reproduced on the original code")
         surviving, tried = {}, 0
@@ -252,11 +257,6 @@ class PatchVerifier:
                                "Exploit still works after the patch: " +
                                "; ".join(show(c, h) for c, h in surviving.items()),
                                {"surviving": surviving, "attacks": tried})
-        for cat in sorted(phases):
-            broken = breakage(patched, cat)
-            if broken and not breakage(original, cat):
-                return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
-                                   f"input, so it could not be attacked ({broken})", {"attacks": tried})
         return StageResult("exploit", PASS,
                            f"Exploit replayed on original ({', '.join(sorted(phases))}) no longer "
                            f"works on the patch; {tried} attack variations tried",
@@ -288,6 +288,10 @@ class PatchVerifier:
                 sec.status = FAIL
                 sec.message = ("Hardcoded secret is still in the patched code (for example as a "
                                f"fallback or split string): {names}")
+            elif made_up := replaced_by_text(original, patched):
+                resolved, remaining = self._unresolve_secrets(sec, resolved, remaining)
+                sec.status = FAIL
+                sec.message = f"The secret was only replaced by another fixed text: {', '.join(made_up)}"
 
         if check_behaviour:
             stages.append(self.check_behaviour(original, patched))
