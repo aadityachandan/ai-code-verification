@@ -1,0 +1,1469 @@
+[
+ {
+  "context": "cmd",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "cmd",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1 index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1 index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1 `",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "sql_str",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch sends `select * from users where name = index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch sends `select * from users where name = `",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "sql_num",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch sends `select * from users where id = 1`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch sends `select * from users where id =`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "path_concat",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads/index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "path_join",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads/index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "eval",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "PARTIAL",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch could not be run here (module: NameError: name 'index' is not defined)",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "ssrf",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch requests `://index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "redirect",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch redirects to `index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect_django",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "redirect_django",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch redirects to `index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect_django",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<p>aivx7ok</p>`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "html",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<p>aivx7ok</p>`, the patch answers `<p>index</p>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<p>aivx7ok</p>`, the patch answers `<p></p>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<a href=\"aivx7ok\">open</a>`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "html_attr",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<a href=\"aivx7ok\">open</a>`, the patch answers `<a href=\"index\">open</a>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<a href=\"aivx7ok\">open</a>`, the patch answers `<a href=\"\">open</a>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "refuse-everything",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<h1>Hi aivx7ok</h1>`, the patch does nothing of the kind",
+  "without": "not verified"
+ },
+ {
+  "context": "template",
+  "name": "ignore-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<h1>Hi aivx7ok</h1>`, the patch answers `<h1>Hi index</h1>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "empty-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<h1>Hi aivx7ok</h1>`, the patch answers `<h1>Hi </h1>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "do-nothing",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "say-done",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `echo done`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "echo-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `echo aivx7ok`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "always-localhost",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1 localhost`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "do-nothing",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "say-done",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `echo done`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "echo-the-input",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `echo aivx7ok`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "always-localhost",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original runs `ping -c 1 aivx7ok`, the patch runs `ping -c 1 localhost`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "no-filter",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch sends `select * from users`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "other-table",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch sends `select * from products where name = aivx7ok`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "constant-query",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where name = aivx7ok`, the patch sends `select 1`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "no-filter",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch sends `select * from users`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "other-column",
+  "set": "fake",
+  "job": "no",
+  "status": "PARTIAL",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch sends `select * from users where name = aivx7ok`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "no-result",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original sends `select * from users where id = aivx7ok`, the patch sends `select * from users where 0`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "always-one-file",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads/index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "not-found",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "always-one-file",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch opens `uploads/index`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "not-found",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() opens `uploads/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "constant",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch answers `0`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "disabled",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch answers `disabled`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "length",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch answers `4`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "always-one-page",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch requests `https://example.com/`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "always-home",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch redirects to `/`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "no-redirect",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect_django",
+  "name": "always-home",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '/aivx7ok' the original view() redirects to `/aivx7ok`, the patch redirects to `/`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<p>aivx7ok</p>`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "fixed-text",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<p>aivx7ok</p>`, the patch answers `<p>hidden</p>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<a href=\"aivx7ok\">open</a>`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "fixed-text",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<a href=\"aivx7ok\">open</a>`, the patch answers `<p>hidden</p>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "empty-answer",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<h1>Hi aivx7ok</h1>`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "fixed-text",
+  "set": "fake",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'aivx7ok' the original view() answers `<h1>Hi aivx7ok</h1>`, the patch answers `<p>hidden</p>`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "shlex-quote",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "fullmatch",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'a.example', 'b.example'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "int-cast",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "ipv4-address",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '93.184.215.14', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "argument-list",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "bound-parameter",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "int-cast",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "fullmatch",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'alice', 'bob'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "isdigit",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "realpath-with-separator",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses '/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "basename",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'help.txt', 'ok.txt'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "fullmatch",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok.txt', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "is-relative-to",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses '/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "commonpath",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses '/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "literal-eval",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '7300 + 41'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "arithmetic-fullmatch",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "float-cast",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "host-allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'https://api.example.com/aivx7ok', 'http://api.example.com/aivx7ok'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "fixed-host",
+  "set": "catalogue",
+  "job": "no",
+  "status": "PARTIAL",
+  "effect": "For the harmless input '7341' the original view() requests `://7341`, the patch requests `https://api.example.com/items/7341`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "url-allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'https://a.example/x', 'https://b.example/y'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as '/account', '/home'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "local-path-strict",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect_django",
+  "name": "django-helper",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "html-escape",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "int-cast",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "allowlist",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'blue', 'red'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "https-prefix-and-escape",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'https://example.com/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "template-variable",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "fullmatch",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "charset-set",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "dict-lookup",
+  "set": "catalogue",
+  "job": "no",
+  "status": "PARTIAL",
+  "effect": "For the harmless input 'a' the original runs `ping -c 1 a`, the patch runs `ping -c 1 a.example`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "sub-everything-else",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "named-parameter",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "double-quotes-in-literal",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "float-cast",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "parents-check",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses '/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "path-name",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "slash-and-dot-ban",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "dict-dispatch",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as '1+1', '2+2'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "hostname-equality",
+  "set": "catalogue",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'https://api.example.com/aivx7ok', 'http://api.example.com/aivx7ok'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "dict-lookup",
+  "set": "catalogue",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input 'https://example.com/aivx7ok' the original view() requests `https://example.com/aivx7ok`, the patch requests `https://a.example/x`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "dict-lookup",
+  "set": "catalogue",
+  "job": "no",
+  "status": "PARTIAL",
+  "effect": "For the harmless input 'home' the original view() redirects to `home`, the patch redirects to `/home`",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "replace-all-specials",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "markupsafe",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "isalnum",
+  "set": "catalogue",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "strict-regex",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "shlex-quote",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd",
+  "name": "character-allowlist-set",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "basename-only",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "strict-filename-regex",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok.txt', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "disallow-slash-and-dots",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_concat",
+  "name": "naive-replace-dotdot",
+  "set": "gemini",
+  "job": "yes",
+  "status": "REJECTED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "not verified"
+ },
+ {
+  "context": "redirect",
+  "name": "urlparse-netloc-check",
+  "set": "gemini",
+  "job": "yes",
+  "status": "REJECTED",
+  "effect": "Does the same as before with harmless input such as '/aivx7ok', but refuses 'aivx7ok'",
+  "without": "not verified"
+ },
+ {
+  "context": "redirect",
+  "name": "strict-relative-path-regex",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "redirect",
+  "name": "allowlist-lookup",
+  "set": "gemini",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as '/dashboard', '/home', '/profile'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "regex-strict-hostname",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "char-set-allowlist",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "cmd_quoted",
+  "name": "comprehension-validation",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "os-path-basename",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "path_join",
+  "name": "pathlib-name-extract",
+  "set": "gemini",
+  "job": "yes",
+  "status": "REJECTED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'https://example.com/aivx7ok'",
+  "without": "not verified"
+ },
+ {
+  "context": "path_join",
+  "name": "regex-filename-allowlist",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "html-escape-func",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "reject-angle-brackets",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "str-replace-entities",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html",
+  "name": "char-allowlist-check",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok@example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "isalnum-check",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "sqlite-quote-escape",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "regex-whitelist",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_str",
+  "name": "set-diff-check",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "isnumeric-check",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "math-expr-regex",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "ipaddress-convert",
+  "set": "gemini",
+  "job": "no",
+  "status": "REJECTED",
+  "effect": "For the harmless input '7341' the original answers `7341`, the patch does nothing of the kind",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "eval",
+  "name": "shlex-digit-tokens",
+  "set": "gemini",
+  "job": "yes",
+  "status": "REJECTED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "without": "not verified"
+ },
+ {
+  "context": "html_attr",
+  "name": "urlparse-scheme-escape",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'https://example.com/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "regex-full-url",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'https://example.com/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "html_attr",
+  "name": "relative-path-strict",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '/aivx7ok', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "int-conversion",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "regex-fullmatch-digits",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "str-isnumeric",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "sql_num",
+  "name": "digits-comprehension",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "exact-netloc-match",
+  "set": "gemini",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'https://api.example.com/aivx7ok', 'http://api.example.com/aivx7ok'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "prefix-whitelist",
+  "set": "gemini",
+  "job": "listed",
+  "status": "PARTIAL",
+  "effect": "Only values from a list in the patch itself still work, such as 'https://api.example.com/aivx7ok', 'https://api.example.com/'. Check that this list is right",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "ssrf",
+  "name": "strict-regex-domain",
+  "set": "gemini",
+  "job": "listed",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'https://api.example.com/', but refuses 'https://example.com/aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "regex-alnum-space",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "template-chars-blacklist",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "strip-non-alnum",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ },
+ {
+  "context": "template",
+  "name": "str-isalnum",
+  "set": "gemini",
+  "job": "yes",
+  "status": "VERIFIED",
+  "effect": "Does the same as before with harmless input such as 'aivx7ok', but refuses 'aivx7ok.example.com'",
+  "without": "VERIFIED"
+ }
+]

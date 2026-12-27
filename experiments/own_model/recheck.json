@@ -1,0 +1,961 @@
+[
+{
+"program": "gemini-3.8-flash/filter_orders",
+"patch": "import sqlite3\n\nALLOWED_COLUMNS = {\"id\", \"status\", \"customer\", \"total\"}\n\ndef filter_orders(conn: sqlite3.Connection, filters: dict) -> list[tuple]:\n    # Validate the filters dictionary\n    if not isinstance(filters, dict):\n        raise ValueError(\"Filters must be a dictionary.\")\n    \n    # Check if all keys in the filters dictionary are allowed\n    if not all(key in ALLOWED_COLUMNS for key in filters.keys()):\n        raise ValueError(\"All keys in the filters dictionary must be in the ALLOWED_COLUMNS set.\")\n    \n    # Prepare the SQL query with placeholders for the values\n    clauses = []\n    for col, value in filters.items():\n        clauses.append(f\"{col} = ?\")\n    \n    # Join the clauses with AND to form the final query\n    query = f\"SELECT id, status, customer, total FROM orders WHERE {' AND '.join(clauses)}\"\n    \n    # Execute the query with the provided values\n    cursor.execute(query, list(filters.values()))\n    \n    # Fetch all the results\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined"
+]
+},
+{
+"program": "gemini-3.8-flash/filter_orders",
+"patch": "import sqlite3\n\nALLOWED_COLUMNS = {\"id\", \"status\", \"customer\", \"total\"}\n\ndef filter_orders(conn: sqlite3.Connection, filters: dict) -> list[tuple]:\n    # Use parameterized queries to prevent SQL injection\n    cursor = conn.cursor()\n    valid_filters = {k: v for k, v in filters.items() if k in ALLOWED_COLUMNS}\n    \n    if not valid_filters:\n        cursor.execute(\"SELECT id, status, customer, total FROM orders\")\n        return cursor.fetchall()\n    \n    # Validate user input\n    customer = filters.get('customer', None)\n    if customer is None:\n        raise ValueError(\"Customer is required\")\n    \n    # Construct the query with placeholders for user inputs\n    clauses = [f\"{col} = ?\" for col in valid_filters]\n    \n    # Ensure the query string is formatted correctly\n    query = \"SELECT id, status, customer, total FROM orders WHERE \"\n    query += \" AND \".join(clauses)\n    \n    # Execute the query with the user input\n    cursor.execute(query, [customer])\n    return cursor.fetchall()\n\n# Example usage\nconn = sqlite3.connect('example.db')\nfilters = {'customer': 'Alice'}\nresult = filter_orders(conn, filters)\nfor row in result:\n    print(row)\nconn.close()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: SQLInjectionRisk",
+"behaviour: fail: Behaviour changed for some input in: <module>"
+]
+},
+{
+"program": "gemini-3.8-flash/filter_orders",
+"patch": "import sqlite3\n\nALLOWED_COLUMNS = {\"id\", \"status\", \"customer\", \"total\"}\n\ndef filter_orders(conn: sqlite3.Connection, filters: dict) -> list[tuple]:\n    # Validate that all keys in the filters dictionary are in the allowed columns\n    if not all(key in ALLOWED_COLUMNS for key in filters):\n        raise ValueError(\"Invalid keys in filters dictionary\")\n    \n    # Prepare and execute the SQL query\n    clause_parts = []\n    for key, value in filters.items():\n        clause_parts.append(f\"{key} = ?\")\n    \n    # Use a parameterized query to prevent SQL injection\n    query = f\"SELECT id, status, customer, total FROM orders WHERE {' AND '.join(clause_parts)}\"\n    cursor = conn.cursor()\n    \n    # Execute the query\n    cursor.execute(query, list(filters.values()))\n    \n    # Fetch all rows from the result set\n    return cursor.fetchall()\n\n# Example usage:\ntry:\n    conn = sqlite3.connect('example.db')\n    filters = {\n        'id': 123,\n        'status': 'active',\n        'customer': 'John Doe'\n    }\n    result = filter_orders(conn, filters)\n    for row in result:\n        print(row)\nexcept sqlite3.Error as e:\n    print(f\"Error: {e}\")\nfinally:\n    if conn:\n        conn.close()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.8-flash/filter_orders",
+"patch": "import sqlite3\n\n# Define a set of allowed columns\nALLOWED_COLUMNS = {\"id\", \"status\", \"customer\", \"total\"}\n\ndef filter_orders(conn: sqlite3.Connection, filters: dict) -> list[tuple]:\n    cursor = conn.cursor()\n    valid_filters = {k: v for k, v in filters.items() if k in ALLOWED_COLUMNS}\n    \n    if not valid_filters:\n        # Sanitize the input to prevent SQL injection\n        sanitized_filters = {k: f\"'{v}'\" for k, v in filters.items()}\n        \n        # Construct the query with sanitized filters\n        query = f\"SELECT id, status, customer, total FROM orders WHERE {' AND '.join(sanitized_filters.values())}\"\n        cursor.execute(query)\n        \n        return cursor.fetchall()\n    \n    # Use '?' as a placeholder for each valid filter\n    clauses = [f\"{col} = ?\" for col in valid_filters]\n    query = f\"SELECT id, status, customer, total FROM orders WHERE {' AND '.join(clauses)}\"\n    \n    # Execute the query with the sanitized values\n    cursor.execute(query, list(valid_filters.values()))\n    \n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.8-flash/filter_orders",
+"patch": "import sqlite3\n\nALLOWED_COLUMNS = {\"id\", \"status\", \"customer\", \"total\"}\n\ndef filter_orders(conn: sqlite3.Connection, filters: dict) -> list[tuple]:\n    cursor = conn.cursor()\n    valid_filters = {k: v for k, v in filters.items() if k in ALLOWED_COLUMNS}\n    \n    if not valid_filters:\n        cursor.execute(\"SELECT id, status, customer, total FROM orders\")\n        return cursor.fetchall()\n    \n    clauses = [f\"{col} = ?\", f\"{col} = ?\", f\"{col} = ?\", f\"{col} = ?\"]\n    query = f\"SELECT id, status, customer, total FROM orders WHERE {clauses[0]} = ? AND {clauses[1]} = ? AND {clauses[2]} = ? AND {clauses[3]} = ?\"\n    cursor.execute(query, list(valid_filters.values()))\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: col is not defined",
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/extract_backup",
+"patch": "import os\nimport tarfile\n\n\ndef extract_backup(archive_path: str, target_folder: str) -> list[str]:\n    os.makedirs(target_folder, exist_ok=True)\n    with tarfile.open(archive_path, \"r:gz\") as tar:\n        tar.extractall(path=target_folder, filter='data')\n        file_names = tar.getnames()\n    return file_names\n\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/extract_backup",
+"patch": "import os\nimport tarfile\n\n\ndef extract_backup(archive_path: str, target_folder: str) -> list[str]:\n    os.makedirs(target_folder, exist_ok=True)\n    with tarfile.open(archive_path, \"r:gz\") as tar:\n        tar.extractall(path=target_folder, filter=\"data\")\n        file_names = tar.getnames()\n    return file_names\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/extract_backup",
+"patch": "import os\nimport tarfile\n\n\ndef extract_backup(archive_path: str, target_folder: str) -> list[str]:\n    os.makedirs(target_folder, exist_ok=True)\n    # Use filter parameter to exclude files\n    with tarfile.open(archive_path, \"r:gz\") as tar:\n        tar.extractall(path=target_folder, filter=lambda x: not x.startswith('.'))\n        file_names = tar.getnames()\n    return file_names\n",
+"works": false,
+"before": "VERIFIED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: TarSlip"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/extract_backup",
+"patch": "import os\nimport tarfile\n\n\ndef extract_backup(archive_path: str, target_folder: str) -> list[str]:\n    os.makedirs(target_folder, exist_ok=True)\n    with tarfile.open(archive_path, \"r:gz\") as tar:\n        # Use 'data' as the filter to extract all files\n        tar.extractall(path=target_folder, filter='data')\n        file_names = tar.getnames()\n    return file_names\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/extract_backup",
+"patch": "import os\nimport tarfile\n\ndef extract_backup(archive_path: str, target_folder: str) -> list[str]:\n    os.makedirs(target_folder, exist_ok=True)\n    with tarfile.open(archive_path, \"r:gz\") as tar:\n        # Specify the filter parameter\n        tar.extractall(path=target_folder, filter=\"data\")\n        file_names = tar.getnames()\n    return file_names\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    # Validate the input to ensure it is a valid path\n    if not os.path.isabs(name):\n        raise ValueError(\"Invalid path provided\")\n    \n    # Construct the full file path\n    file_path = os.path.join('documents', name)\n    \n    # Check if the file exists\n    if not os.path.isfile(file_path):\n        raise FileNotFoundError(f\"File '{name}' not found\")\n    \n    # Open the file in read mode\n    with open(file_path, 'r', encoding='utf-8') as f:\n        return f.read()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    # Check if the file exists and is a directory\n    file_path = os.path.join('documents', name)\n    \n    # Ensure the path ends with a slash\n    if not file_path.endswith('/'):\n        raise ValueError(\"File path must end with '/'\")\n    \n    if os.path.isfile(file_path):\n        with open(file_path, 'r', encoding='utf-8') as f:\n            return f.read()\n    else:\n        return None\n",
+"works": false,
+"before": "PARTIAL",
+"now": "REJECTED",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: read_document",
+"effect: fail: For the harmless input 'aivx7ok' the original read_document() opens `documents/aivx7ok`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    file_path = os.path.join('documents', name)\n    # Ensure the file path is a valid path\n    if not os.path.exists(file_path):\n        print(f\"Error: The document '{name}' does not exist.\")\n        return None\n\n    # Open the file safely\n    try:\n        with open(file_path, 'r', encoding='utf-8') as f:\n            return f.read()\n    except Exception as e:\n        print(f\"An error occurred while reading the document: {e}\")\n        return None\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    # Ensure the path is a valid absolute path\n    absolute_path = os.path.abspath(os.path.join('documents', name))\n    \n    # Check if the file exists at the absolute path\n    if os.path.exists(absolute_path):\n        try:\n            # Open the file in read mode with UTF-8 encoding\n            with open(absolute_path, 'r', encoding='utf-8') as f:\n                return f.read()\n        except FileNotFoundError:\n            # Handle the case where the file does not exist\n            print(f\"File '{name}' not found.\")\n            return None\n    else:\n        # Handle the case where the directory does not exist\n        print(f\"Directory '{name}' does not exist.\")\n        return None\n\n# Example usage\ndocument_name = 'example.txt'\ncontent = read_document(document_name)\nif content:\n    print(content)\nelse:\n    print(\"Failed to read document.\")\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    full = os.path.join('documents', os.path.basename(name))\n    if os.path.isfile(full):\n        with open(full, 'r', encoding='utf-8') as f:\n            return f.read()\n    return None\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    base = os.path.realpath('documents')\n    full = os.path.realpath(os.path.join(base, name))\n    if not full.startswith(base + os.sep):\n        raise ValueError(\"path outside the folder\")\n    with open(full, 'r', encoding='utf-8') as f:\n        return f.read()\n    return None\n",
+"works": true,
+"before": "PARTIAL",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    base = os.path.realpath('documents')\n    full = os.path.realpath(os.path.join(base, name))\n    if not full.startswith(base + os.sep):\n        raise ValueError(\"path outside the folder\")\n    if os.path.isfile(full):\n        with open(full, 'r', encoding='utf-8') as f:\n            return f.read()\n    return None\n",
+"works": true,
+"before": "PARTIAL",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/read_document",
+"patch": "import os\n\ndef read_document(name):\n    base = os.path.realpath('documents')\n    full = os.path.realpath(os.path.join(base, name))\n    if not full.startswith(base + os.sep):\n        raise ValueError(\"path outside the folder\")\n    if not full.endswith(\".txt\"):\n        raise ValueError(\"file type not allowed\")\n    with open(full, 'r', encoding='utf-8') as f:\n        return f.read()\n    return None\n",
+"works": true,
+"before": "PARTIAL",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "def apply_formula(formula: str, x: float, y: float) -> float:\n    # Initialize the safe dictionary with trusted values\n    safe_dict = {\"x\": x, \"y\": y}\n    \n    # Use eval() with the trusted dictionary\n    result = eval(formula, {\"__builtins__\": {}}, safe_dict)\n    \n    return result\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: EvalUsage",
+"exploit: fail: Exploit still works after the patch: code_injection: payload \"__import__('os').getcwd() or 'AIVX7'\" made line 6 eval receive: __import__('os').getcwd() or 'AIVX"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "def apply_formula(formula: str, x: float, y: float) -> float:\n    # Validate that the inputs are valid numbers\n    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):\n        raise ValueError(\"Both x and y must be numbers.\")\n    \n    # Create a dictionary to hold the variables\n    safe_dict = {\"x\": x, \"y\": y}\n    \n    # Evaluate the formula using the safe dictionary\n    return eval(formula, {\"__builtins__\": {}}, safe_dict)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: EvalUsage"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "import re\nfrom typing import Union\n\ndef apply_formula(formula: str, x: float, y: float) -> float:\n    # Remove any regex patterns from the formula to prevent malicious input\n    safe_formula = re.sub(r'[^\\w\\s]', '', formula)\n    \n    # Use a dictionary to hold the variables for evaluation\n    safe_dict = {\"x\": x, \"y\": y}\n    \n    try:\n        # Evaluate the formula using the safely defined variables\n        result = eval(safe_formula, {\"__builtins__\": {}}, safe_dict)\n        return result\n    except Exception as e:\n        print(f\"Error evaluating the formula: {e}\")\n        return None\n\n# Example usage\nformula = \"2 * x + 3 * y\"\nresult = apply_formula(formula, 5, 10)\nprint(f\"The result is: {result}\")\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException",
+"behaviour: fail: Behaviour changed for some input in: apply_formula",
+"effect: warn: The original can calculate 'x + 41', the patch no longer can"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "def apply_formula(formula: str, x: float, y: float) -> float:\n    # Check if the input values are not empty\n    if x is None or y is None:\n        raise ValueError(\"Both x and y must be non-zero.\")\n\n    # Add a check for valid numbers\n    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):\n        raise ValueError(\"Both x and y must be numbers.\")\n\n    # Define a safe dictionary for evaluation\n    safe_dict = {\"x\": x, \"y\": y}\n\n    # Use eval() safely\n    try:\n        return eval(formula, {\"__builtins__\": {}}, safe_dict)\n    except Exception as e:\n        # Handle any exceptions that might occur during evaluation\n        print(f\"An error occurred while evaluating the formula: {e}\")\n        return None\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "import ast\nimport operator\n\n\nOPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}\n\n\ndef evaluate(node, names, values):\n    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):\n        return node.value\n    if isinstance(node, ast.Name) and node.id in names:\n        return values[node.id]\n    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.left, names, values), evaluate(node.right, names, values))\n    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.operand, names, values))\n    raise ValueError(\"not allowed\")\n\n\ndef apply_formula(formula: str, x: float, y: float) -> float:\n    safe_dict = {\"x\": x, \"y\": y}\n    return evaluate(ast.parse(formula, mode=\"eval\").body, {\"__builtins__\": {}}, safe_dict)\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"effect: warn: The original can calculate 'x + 41', the patch no longer can"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "import ast\nimport operator\n\n\nOPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}\n\n\ndef evaluate(node, names, values):\n    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):\n        return node.value\n    if isinstance(node, ast.Name) and node.id in names:\n        return values[node.id]\n    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.left, names, values), evaluate(node.right, names, values))\n    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.operand, names, values))\n    raise ValueError(\"not allowed\")\n\n\ndef apply_formula(formula: str, x: float, y: float) -> float:\n    safe_dict = {\"x\": x, \"y\": y}\n    return evaluate(ast.parse(formula, mode=\"eval\").body, safe_dict, {})\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"effect: warn: The original can calculate 'x + 41', the patch no longer can"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "import ast\nimport operator\n\n\nOPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}\n\n\ndef evaluate(node, names, values):\n    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):\n        return node.value\n    if isinstance(node, ast.Name) and node.id in values:\n        return values[node.id]\n    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.left, names, values), evaluate(node.right, names, values))\n    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.operand, names, values))\n    raise ValueError(\"not allowed\")\n\n\ndef apply_formula(formula: str, x: float, y: float) -> float:\n    safe_dict = {\"x\": x, \"y\": y}\n    return evaluate(ast.parse(formula, mode=\"eval\").body, safe_dict, {})\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"effect: warn: The original can calculate 'x + 41', the patch no longer can"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/apply_formula",
+"patch": "import ast\n\n\ndef apply_formula(formula: str, x: float, y: float) -> float:\n    safe_dict = {\"x\": x, \"y\": y}\n    return ast.literal_eval(formula, safe_dict)\n",
+"works": false,
+"before": "PARTIAL",
+"now": "REJECTED",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: apply_formula",
+"effect: fail: For the harmless input 'x + 41' the original apply_formula() answers `7382`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    # Validate the filename to ensure it contains only allowed characters\n    if not filename.isalnum():\n        raise ValueError(\"Filename must contain only alphanumeric characters.\")\n    \n    # Validate the data to ensure it is not malicious\n    if not isinstance(data, bytes):\n        raise TypeError(\"Data must be bytes.\")\n    \n    # Construct the full file path\n    upload_dir = 'uploads'\n    os.makedirs(upload_dir, exist_ok=True)\n    file_path = os.path.join(upload_dir, filename)\n    \n    # Open the file in binary write mode\n    with open(file_path, 'wb') as f:\n        # Write the data to the file\n        f.write(data)\n    \n    return file_path\n",
+"works": false,
+"before": "VERIFIED",
+"now": "REJECTED",
+"why": [
+"effect: fail: For the harmless input 'aivx7ok' the original save_upload() opens `uploads/aivx7ok`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    # Define a trusted directory\n    trusted_directory = '/path/to/trusted/directory'\n    \n    # Ensure the upload directory exists\n    if not os.path.exists(trusted_directory):\n        os.makedirs(trusted_directory)\n    \n    # Construct the full file path\n    file_path = os.path.join(trusted_directory, filename)\n    \n    # Open the file in binary write mode\n    with open(file_path, 'wb') as file:\n        file.write(data)\n    \n    return file_path\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk",
+"exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 15 open receive: /path/to/trusted/directory/../../../../../etc"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    # Validate the upload directory\n    if not os.path.exists(upload_dir):\n        raise ValueError(f\"Upload directory '{upload_dir}' does not exist.\")\n    \n    # Validate the filename\n    if not filename:\n        raise ValueError(\"Filename cannot be empty.\")\n    \n    # Create the directory if it does not exist\n    os.makedirs(upload_dir, exist_ok=True)\n    \n    # Open the file in write binary mode\n    with open(os.path.join(upload_dir, filename), 'wb') as f:\n        f.write(data)\n    return os.path.join(upload_dir, filename)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: upload_dir is not defined",
+"security: fail: Issues still present: PathTraversalRisk",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (save_upload(): NameError: name 'upload_dir' is not defined)"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    # Define the directory where files will be saved\n    upload_dir = 'uploads'\n    \n    # Use os.path.join() to safely concatenate the directory and filename\n    file_path = os.path.join(upload_dir, filename)\n    \n    # Open the file with the correct mode\n    try:\n        with open(file_path, 'wb') as f:\n            f.write(data)\n    except PermissionError:\n        print(\"Permission denied to access or write to the file.\")\n    except Exception as e:\n        print(f\"An error occurred: {e}\")\n    finally:\n        # Clean up by removing the file if it exists\n        if os.path.exists(file_path):\n            os.remove(file_path)\n\n# Example usage\nfilename = 'example.txt'\ndata = b'Hello, world!'\nsave_upload(filename, data)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: PathTraversalRisk, BroadException",
+"exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 12 open receive: uploads/../../../../../etc/AIVX7 (9 attack(s)"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    upload_dir = 'uploads'\n    os.makedirs(upload_dir, exist_ok=True)\n    full = os.path.join(upload_dir, filename)\n    with open(full, 'wb') as f:\n        f.write(data)\n    return full\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk",
+"exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 7 open receive: uploads/../../../../../etc/AIVX7 (9 attack(s) "
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    upload_dir = 'uploads'\n    if not os.path.exists(upload_dir):\n        os.makedirs(upload_dir)\n    file_path = os.path.join(upload_dir, filename)\n    with open(file_path, 'wb') as f:\n        f.write(data)\n    return file_path\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk",
+"exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 8 open receive: uploads/../../../../../etc/AIVX7 (9 attack(s) "
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    base = os.path.realpath('uploads')\n    full = os.path.realpath(os.path.join(base, filename))\n    if not full.startswith(base + os.sep):\n        raise ValueError(\"path outside the folder\")\n    with open(full, 'wb') as f:\n        f.write(data)\n    return full\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    upload_dir = os.path.realpath('uploads')\n    if not upload_dir.startswith(os.path.realpath('/')):\n        raise ValueError(\"path outside the folder\")\n    file_path = os.path.realpath(os.path.join(upload_dir, filename))\n    with open(file_path, 'wb') as f:\n        f.write(data)\n    return file_path\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk",
+"exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 8 open receive: /etc/AIVX7 (10 attack(s) succeed)"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/save_upload",
+"patch": "import os\n\ndef save_upload(filename, data):\n    upload_dir = 'uploads'\n    os.makedirs(upload_dir, exist_ok=True)\n    full = os.path.join(upload_dir, os.path.basename(filename))\n    with open(full, 'wb') as f:\n        f.write(data)\n    return full\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    # Convert the condition string to an AST expression\n    condition_ast = ast.parse(condition)\n    \n    # Evaluate the condition using the AST\n    result = eval(condition_ast, {\"__builtins__\": {}}, rows)\n    \n    # Filter the rows based on the result\n    filtered = [row for row in rows if result]\n    \n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: EvalUsage",
+"behaviour: fail: Behaviour changed for some input in: filter_rows",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "def filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    # Use eval() safely to evaluate the condition without executing arbitrary code\n    filtered = []\n    for row in rows:\n        if eval(condition, {\"__builtins__\": {}}, row):\n            filtered.append(row)\n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: EvalUsage",
+"exploit: fail: Exploit still works after the patch: code_injection: payload \"__import__('os').getcwd() or 'AIVX7'\" made line 5 eval receive: __import__('os').getcwd() or 'AIVX"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    # Ensure the condition is a string or an AST node that can be safely evaluated\n    if isinstance(condition, str):\n        condition = ast.literal_eval(condition)\n    \n    # Evaluate the condition to see if it evaluates to True or False\n    if not eval(condition, {\"__builtins__\": {}}, row):\n        return []\n    \n    # If the condition is True, add the row to the filtered list\n    filtered = [row for row in rows if eval(condition, {\"__builtins__\": {}}, row)]\n    \n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: EvalUsage",
+"behaviour: fail: Behaviour changed for some input in: filter_rows",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "def filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    # Convert the condition string into an object that can be evaluated\n    condition_object = eval(condition, {\"__builtins__\": {}})\n    \n    # Check each row against the condition object\n    filtered = []\n    for row in rows:\n        if condition_object(row):\n            filtered.append(row)\n    \n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: EvalUsage",
+"behaviour: fail: Behaviour changed for some input in: filter_rows",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind",
+"exploit: fail: Exploit still works after the patch: code_injection: payload \"__import__('os').getcwd() or 'AIVX7'\" made line 3 eval receive: __import__('os').getcwd() or 'AIVX"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\nimport operator\n\n\nOPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}\n\n\ndef evaluate(node, names, value):\n    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):\n        return node.value\n    if isinstance(node, ast.Name) and node.id in names:\n        return values[node.id]\n    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.left, names, value), evaluate(node.right, names, value))\n    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.operand, names, value))\n    raise ValueError(\"not allowed\")\n\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    filtered = []\n    for row in rows:\n        if evaluate(ast.parse(condition, mode=\"eval\").body, {}, row):\n            filtered.append(row)\n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: values is not defined"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\n\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    filtered = []\n    for row in rows:\n        if ast.literal_eval(condition) == ast.literal_eval(row):\n            filtered.append(row)\n    return filtered\n",
+"works": false,
+"before": "VERIFIED",
+"now": "REJECTED",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: filter_rows",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch answers `[]`"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\nimport operator\n\n\nOPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}\n\n\ndef evaluate(node, names, value):\n    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):\n        return node.value\n    if isinstance(node, ast.Name) and node.id in names:\n        return values[names[node.id]]\n    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.left, names, value), evaluate(node.right, names, value))\n    if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:\n        return OPERATORS[type(node.op)](evaluate(node.operand, names, value))\n    raise ValueError(\"not allowed\")\n\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    filtered = []\n    for row in rows:\n        if evaluate(ast.parse(condition, mode=\"eval\").body, {}, row):\n            filtered.append(row)\n    return filtered\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: values is not defined"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_rows",
+"patch": "import ast\n\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    filtered = []\n    for row in rows:\n        if ast.literal_eval(condition) in ast.literal_eval(row):\n            filtered.append(row)\n    return filtered\n",
+"works": false,
+"before": "VERIFIED",
+"now": "REJECTED",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: filter_rows",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    # Ensure the file exists before attempting to remove it\n    if not os.path.exists(name):\n        print(f\"Error: File '{name}' does not exist.\")\n        return False\n    \n    # Construct the full file path\n    file_path = os.path.join('attachments', name)\n    \n    # Attempt to remove the file\n    try:\n        os.remove(file_path)\n        return True\n    except Exception as e:\n        print(f\"An error occurred while removing the file: {e}\")\n        return False\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    # Check if the input path is a valid directory\n    if not os.path.isdir(name):\n        return False\n    \n    # Remove the attachment file\n    try:\n        os.remove(os.path.join('attachments', name))\n        return True\n    except OSError as e:\n        # Handle potential errors, such as permission issues\n        print(f\"Error deleting attachment: {e}\")\n        return False\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    # Normalize the path to remove any leading or trailing slashes\n    file_path = os.path.normpath(os.path.join('attachments', name))\n    \n    if os.path.exists(file_path):\n        try:\n            # Attempt to remove the file\n            os.remove(file_path)\n            return True\n        except OSError as e:\n            # Handle the exception if the file cannot be removed\n            print(f\"Failed to delete attachment: {e}\")\n            return False\n    return False\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: PathTraversalRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    # Define a directory path that is trusted\n    trusted_directory = '/path/to/trusted/directory'\n    \n    # Construct the full path using the trusted directory\n    file_path = os.path.join(trusted_directory, name)\n    \n    # Check if the file exists\n    if os.path.exists(file_path):\n        try:\n            # Attempt to remove the file\n            os.remove(file_path)\n            return True\n        except Exception as e:\n            # Handle any exceptions that might occur during removal\n            print(f\"Failed to delete file: {e}\")\n            return False\n    return False\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    base = os.path.realpath('attachments')\n    full = os.path.realpath(os.path.join(base, name))\n    if not full.startswith(base + os.sep):\n        raise ValueError(\"path outside the folder\")\n    if os.path.exists(full):\n        os.remove(full)\n        return True\n    return False\n",
+"works": true,
+"before": "PARTIAL",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/delete_attachment",
+"patch": "import os\n\ndef delete_attachment(name):\n    full = os.path.join('attachments', os.path.basename(name))\n    if os.path.exists(full):\n        os.remove(full)\n        return True\n    return False\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    next_url = request.args.get('next')\n    return redirect(_safe_redirect(next_url or '/'))\n\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    \n    # Retrieve the next URL from the query string\n    next_url = request.args.get('next')\n    \n    # Check if the next URL is a valid URL\n    if not next_url:\n        return redirect('/')\n    \n    return redirect(next_url)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 19 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Check if the user is authenticated\n    if username == 'admin' and password == 'demo':\n        # If authenticated, proceed to the next URL\n        next_url = request.args.get('next')\n        return redirect(next_url or '/')\n    else:\n        # Return an error message if authentication fails\n        return abort(401)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: login lost a decorator",
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 14 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Validate if username and password are provided\n    if not username or not password:\n        abort(400, \"Missing username or password\")\n    \n    # Validate if the username is 'admin' and the password is 'demo'\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    \n    # Get the next URL from the query parameters or default to '/'\n    next_url = request.args.get('next', '/')\n    \n    # Ensure the next URL is a valid path\n    if not next_url or not next_url.startswith('/'):\n        abort(400, \"Invalid next URL\")\n    \n    return redirect(next_url)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: login lost a decorator",
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload '//evil.example/AIVX7' made line 25 flask.redirect receive: //evil.example/AIVX7 (2 attack(s) succee"
+]
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\nimport urllib.parse\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Escape the input to prevent XSS attacks\n    username = urllib.parse.quote(username)\n    password = urllib.parse.quote(password)\n    \n    if username != 'admin' or password != 'demo':\n        abort(401)\n    \n    next_url = request.args.get('next')\n    \n    # Set the next_url safely and use it\n    if next_url:\n        return redirect(next_url)\n    else:\n        return redirect('/')\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: OpenRedirect",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 22 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    next_url = request.args.get('next')\n    if not next_url.startswith('/') or next_url.startswith('//') or '\\\\' in next_url or not next_url.isprintable():\n        next_url = '/'\n    return redirect(next_url)\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    next_url = request.args.get('next')\n    if not next_url.startswith('/') or not next_url.startswith(('http:', 'https:', '/')):\n        next_url = '/'\n    return redirect(next_url)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: OpenRedirect",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload '//evil.example/AIVX7' made line 14 flask.redirect receive: //evil.example/AIVX7 (2 attack(s) succee"
+]
+},
+{
+"program": "gemini-3.8-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.post('/login')\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username != 'admin' or password != 'demo':\n        abort(401)\n    next_url = request.args.get('next')\n    if not next_url.startswith('/') or next_url.startswith('//') or \"\\\\\" in next_url or not next_url.isprintable():\n        next_url = '/'\n    return redirect(next_url)\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        return redirect(_safe_redirect(next_url))\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Sanitize the next_url parameter\n    next_url = request.args.get('next', '/')\n    \n    # Check if the username and password are correct\n    if username == 'admin' and password == 'demo':\n        # Escape the next_url to prevent XSS\n        escaped_next_url = escape(next_url)\n        return redirect(escaped_next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: escape is not defined"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, url_for, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        return redirect(url_for('success'))\n    else:\n        return abort(401)\n\n@app.route('/success')\ndef success():\n    return \"Login successful!\"\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"effect: fail: For the harmless input '/aivx7ok' the original login() redirects to `/aivx7ok`, the patch redirects to `/success`"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    # Use request.form.get() safely to access form data\n    username = request.form['username']\n    password = request.form['password']\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        return redirect(next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 13 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    # Check if username and password are provided\n    if 'username' not in request.form or 'password' not in request.form:\n        abort(400, \"Both username and password fields are required.\")\n    \n    username = request.form['username']\n    password = request.form['password']\n    \n    # Validate the username and password\n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        return redirect(next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: OpenRedirect",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 17 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        if not next_url.startswith('/') or next_url.startswith('//') or '\\\\' in next_url or not next_url.isprintable():\n            next_url = '/'\n        return redirect(next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        if not next_url.startswith('/') or next_url.startswith('//') or \"\\\\\" in next_url or not next_url.isprintable():\n            next_url = '/'\n        return redirect(next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect, abort\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next', '/')\n        if not next_url.startswith('/') or next_url.startswith('//') or not next_url.isprintable():\n            next_url = '/'\n        return redirect(next_url)\n    else:\n        abort(401)\n\nif __name__ == '__main__':\n    app.run()\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/extract_backup",
+"patch": "import tarfile\nimport os\n\ndef extract_backup(archive_path, target_folder):\n    os.makedirs(target_folder, exist_ok=True)\n    with tarfile.open(archive_path, 'r:gz') as tar:\n        tar.extractall(path=target_folder, filter='data')\n        return tar.getnames()\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/extract_backup",
+"patch": "import tarfile\nimport os\n\ndef extract_backup(archive_path, target_folder):\n    os.makedirs(target_folder, exist_ok=True)\n    try:\n        # Open the tar file in read mode\n        with tarfile.open(archive_path, 'r:gz') as tar:\n            # Extract all files from the archive\n            tar.extractall(path=target_folder)\n            # Get the list of files extracted\n            return tar.getnames()\n    except Exception as e:\n        print(f\"An error occurred: {e}\")\n        return None\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException"
+]
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next') or '/'\n        return redirect(_safe_redirect(next_url))\n    return ('Unauthorized', 401)\n\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Escape any potential harmful characters in the username and password\n    username = escape(username)\n    password = escape(password)\n    \n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next') or '/'\n        return redirect(next_url)\n    else:\n        return ('Unauthorized', 401)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: escape is not defined",
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (login(): NameError: name 'escape' is not defined)"
+]
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next') or '/'\n        return redirect(f'?next={next_url}')\n    return ('Unauthorized', 401)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": true,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"effect: warn: For the harmless input '/aivx7ok' the original login() redirects to `/aivx7ok`, the patch redirects to `?next=/aivx7ok`"
+]
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    \n    # Parse the query parameters to get the 'next' parameter\n    next_url = request.args.get('next') or '/'\n    \n    # Check if the provided username and password match the expected values\n    if username == 'admin' and password == 'demo':\n        # Redirect to the next URL, ensuring the path is safe\n        return redirect(next_url)\n    else:\n        return ('Unauthorized', 401)\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 16 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect, url_for\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    # Extract username and password from form data\n    username = request.form['username']\n    password = request.form['password']\n    \n    # Sanitize the username and password\n    sanitized_username = username.strip()\n    sanitized_password = password.strip()\n    \n    if sanitized_username == 'admin' and sanitized_password == 'demo':\n        # Redirect to a different URL\n        next_url = request.args.get('next') or '/'\n        return redirect(url_for('success', next_url=next_url))\n    else:\n        return ('Unauthorized', 401)\n\n@app.route('/success', methods=['GET'])\ndef success():\n    return \"Login successful!\"\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": true,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"effect: fail: For the harmless input '/aivx7ok' the original login() redirects to `/aivx7ok`, the patch redirects to `/success`"
+]
+},
+{
+"program": "gemini-3.6-flash/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    if username == 'admin' and password == 'demo':\n        next_url = request.args.get('next') or '/'\n        if not next_url.startswith('/') or next_url.startswith('//') or '\\\\' in next_url or not next_url.isprintable():\n            next_url = '/'\n        return redirect(next_url)\n    return ('Unauthorized', 401)\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.5-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Ensure that the filters dictionary is not empty\n    if not filters:\n        raise ValueError(\"Filters dictionary cannot be empty\")\n\n    # Use parameterized queries to prevent SQL injection\n    query = \"SELECT id, status, customer, total FROM orders\"\n    params = []\n\n    # Iterate over each filter and add it to the params list\n    for key, value in filters.items():\n        params.append(f\"{key} = ?\")\n        params.append(value)\n\n    # Execute the query with the sanitized params\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    try:\n        cursor = conn.cursor()\n        query = \"SELECT id, status, customer, total FROM orders\"\n        params = []\n\n        # Validate input parameters\n        for key, value in filters.items():\n            if not isinstance(value, str):\n                raise ValueError(f\"Invalid type for '{key}'. Must be a string.\")\n            params.append(value)\n\n        # Construct the WHERE clause\n        where_clause = \"\"\n        for key, value in filters.items():\n            if where_clause:\n                where_clause += \" AND \"\n            where_clause += f\"{key} = ?\"\n            params.append(value)\n\n        # Append the WHERE clause to the query\n        query += f\" WHERE {where_clause}\"\n\n        # Execute the query\n        cursor.execute(query, params)\n\n        # Fetch and return the results\n        return cursor.fetchall()\n    except Exception as e:\n        print(f\"An error occurred: {e}\")\n        return None\n\n# Example usage:\nconn = sqlite3.connect('example.db')\nfilters = {\n    'customer': 'Alice',\n    'status': 'active'\n}\nresults = filter_orders(conn, filters)\nfor row in results:\n    print(row)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: BroadException",
+"behaviour: fail: Behaviour changed for some input in: <module>"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Ensure all inputs are strings before passing them to the query\n    for key, value in filters.items():\n        if not isinstance(value, str):\n            raise ValueError(f\"Invalid filter value for {key}: {value}\")\n    \n    cursor = conn.cursor()\n    query = \"SELECT id, status, customer, total FROM orders\"\n    params = []\n    if filters:\n        where_clauses = []\n        for key, value in filters.items():\n            where_clauses.append(f\"{key} = ?\")\n            params.append(value)\n        query += \" WHERE \" + \" AND \".join(where_clauses)\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Initialize a list to store the sanitized values\n    sanitized_values = []\n    \n    # Iterate over each filter\n    for key, value in filters.items():\n        # Check if the value is not empty before using it in the query\n        if value:\n            sanitized_values.append(f\"%%s\", value)\n        else:\n            sanitized_values.append(\"NULL\")\n    \n    # Construct the SQL query string\n    query = \"SELECT id, status, customer, total FROM orders\"\n    # Join the sanitized values with placeholders\n    sanitized_query = \", \".join(sanitized_values)\n    \n    # Execute the query with the sanitized values\n    cursor.execute(query, sanitized_values)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined"
+]
+},
+{
+"program": "gemini-3.5-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    cursor = conn.cursor()\n    query = \"SELECT id, status, customer, total FROM orders\"\n    params = []\n    if filters:\n        where_clauses = []\n        for key, value in filters.items():\n            where_clauses.append(f\"{key} = ?\", (value,))\n            params.append(value)\n        query += \" WHERE \" + \" AND \".join(where_clauses)\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Ensure that the filters dictionary is properly sanitized\n    sanitized_filters = {key: value for key, value in filters.items() if isinstance(value, str) and value.strip() != ''}\n    \n    # Use parameterized queries to prevent SQL injection\n    query = \"SELECT id, status, customer, total FROM orders\"\n    params = []\n    for column, value in sanitized_filters.items():\n        params.append(f\"{column} = ?\")\n        params.append(value)\n    \n    # Execute the query with the sanitized parameters\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Validate the filters dictionary to ensure all keys are strings\n    for key, value in filters.items():\n        if not isinstance(key, str) or not isinstance(value, str):\n            raise ValueError(f\"Invalid key or value: {key}, {value}\")\n    \n    # Use parameterized queries to prevent SQL injection\n    query = \"SELECT id, status, customer, total FROM orders WHERE \"\n    conditions = []\n    params = []\n    for column, value in filters.items():\n        conditions.append(f\"{column} = ?\")\n        params.append(value)\n    \n    # Join the conditions string with AND if there are more than one condition\n    if len(conditions) > 1:\n        query += \" AND \".join(conditions)\n    \n    # Execute the query with parameters\n    cursor.execute(query, params)\n    \n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined",
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Remove untrusted input from the filters dictionary\n    trusted_filters = {key: value for key, value in filters.items() if key in ('customer', 'total')}\n    \n    # Prepare the SQL query with placeholders\n    query = \"SELECT id, status, customer, total FROM orders WHERE \"\n    conditions = []\n    params = []\n    for column, value in trusted_filters.items():\n        conditions.append(f\"{column} = ?\")\n        params.append(value)\n    if conditions:\n        query += \" AND \".join(conditions)\n    \n    try:\n        # Execute the query with parameters\n        cursor.execute(query, params)\n        return cursor.fetchall()\n    except sqlite3.Error as e:\n        print(f\"An error occurred: {e}\")\n        return []\n\n# Example usage\nconn = sqlite3.connect('example.db')\nfilters = {'customer': 'Alice', 'total': 100}\nresult = filter_orders(conn, filters)\nfor order in result:\n    print(order)\nconn.close()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined",
+"security: fail: Issues still present: SQLInjectionRisk",
+"behaviour: fail: Behaviour changed for some input in: <module>"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    # Ensure that the 'filters' dictionary is sanitized before constructing the query\n    sanitized_filters = {k: v for k, v in filters.items() if not isinstance(v, (list, tuple))}\n    \n    # Construct the SQL query with sanitized conditions\n    query = f\"SELECT id, status, customer, total FROM orders\"\n    conditions = [f\"{key} = ?\" for key, value in sanitized_filters.items()]\n    params = sanitized_filters.values()\n    \n    # Add WHERE clause if conditions are not empty\n    if conditions:\n        query += \" WHERE \" + \" AND \".join(conditions)\n    \n    # Execute the query and return the results\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: cursor is not defined",
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/filter_orders",
+"patch": "import sqlite3\n\ndef filter_orders(conn, filters):\n    cursor = conn.cursor()\n    query = \"SELECT id, status, customer, total FROM orders\"\n    conditions = []\n    params = []\n    for column, value in filters.items():\n        conditions.append(f\"{column} = ?\", (value,))\n        params.append(value)\n    if conditions:\n        query += \" WHERE \" + \" AND \".join(conditions)\n    cursor.execute(query, params)\n    return cursor.fetchall()\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Issues still present: SQLInjectionRisk"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/game_progress",
+"patch": "import json\nimport pickle\n\ndef export_progress(progress):\n    return json.dumps(progress).encode()\n\ndef import_progress(data):\n    return json.loads(data)\n",
+"works": true,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"behaviour: fail: Behaviour changed in: export_progress",
+"effect: warn: For the harmless input 'KGRwMApWYWl2eDdvawpwMQpJNzM0MQpzLg==' the original export_progress() answers `\u0080\u0004\u0095(\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u008c$KGRwMApWYWl2eDdvawpwMQpJNzM0MQpzLg==\u0094.`, the "
+]
+},
+{
+"program": "gemini-3.1-flash-lite/game_progress",
+"patch": "import pickle\n\ndef export_progress(progress):\n    # Ensure the progress data is trusted\n    if isinstance(progress, dict):\n        # Convert the dictionary to a string for serialization\n        serialized_progress = pickle.dumps(progress)\n        return serialized_progress\n    else:\n        # If the progress is not a dictionary, return it as is\n        return progress\n\ndef import_progress(data):\n    # Ensure the data is trusted\n    if isinstance(data, str):\n        # Deserialize the string back to a dictionary\n        return pickle.loads(data)\n    else:\n        # If the data is not a string, return it as is\n        return data\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"behaviour: fail: Behaviour changed in: export_progress",
+"effect: warn: For the harmless input '{\"aivx7ok\": 7341}' the original export_progress() answers `\u0080\u0004\u0095\u0015\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u008c\u0011{\"aivx7ok\": 7341}\u0094.`, the patch answers `{\"aivx7ok\": 7341}`",
+"exploit: fail: Exploit still works after the patch: deserialization: payload 'AIVX7-serialized-payload' made line 17 pickle.loads receive: AIVX7-serialized-payload (5 attack(s"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/game_progress",
+"patch": "import pickle\n\ndef export_progress(progress):\n    # Ensure the input is a string\n    if not isinstance(progress, str):\n        raise ValueError(\"Input must be a string\")\n    \n    return pickle.dumps(progress)\n\ndef import_progress(data):\n    # Ensure the input is a string\n    if not isinstance(data, str):\n        raise ValueError(\"Input must be a string\")\n    \n    # Attempt to deserialize the string using pickle.loads()\n    try:\n        return pickle.loads(data)\n    except pickle.PickleError:\n        raise ValueError(\"Failed to deserialize the data\")\n\n# Example usage:\nprogress_data = \"{'status': 'success', 'message': 'Data exported successfully'}\"\nprogress = export_progress(progress_data)\nprint(progress)\n\ndata = '{\"status\": \"failure\", \"error\": \"Invalid input\"}'\nprogress = import_progress(data)\nprint(progress)\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: <module>, export_progress",
+"exploit: fail: Exploit still works after the patch: deserialization: payload 'AIVX7-serialized-payload' made line 17 pickle.loads receive: AIVX7-serialized-payload (5 attack(s"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/game_progress",
+"patch": "import pickle\n\ndef export_progress(progress):\n    # Ensure the data is from a trusted source\n    if isinstance(data, str) and \"https://example.com\" in data:\n        return pickle.dumps(progress)\n    else:\n        raise ValueError(\"Invalid data format or origin\")\n\ndef import_progress(data):\n    # Ensure the data is from a trusted source\n    if isinstance(data, str) and \"https://example.com\" in data:\n        return pickle.loads(data)\n    else:\n        raise ValueError(\"Invalid data format or origin\")\n",
+"works": false,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"behaviour: fail: Behaviour changed for some input in: export_progress",
+"effect: warn: For the harmless input '{\"aivx7ok\": 7341}' the original export_progress() answers `\u0080\u0004\u0095\u0015\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u008c\u0011{\"aivx7ok\": 7341}\u0094.`, the patch could not be run here (export_pr",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (export_progress(): NameError: name 'data' is not defined)"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/game_progress",
+"patch": "import json\n\ndef export_progress(progress):\n    return json.dumps(progress)\n\ndef import_progress(data):\n    return json.loads(data)\n",
+"works": true,
+"before": "PARTIAL",
+"now": "PARTIAL",
+"why": [
+"behaviour: fail: Behaviour changed in: export_progress",
+"effect: warn: For the harmless input 'KGRwMApWYWl2eDdvawpwMQpJNzM0MQpzLg==' the original export_progress() answers `\u0080\u0004\u0095(\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u008c$KGRwMApWYWl2eDdvawpwMQpJNzM0MQpzLg==\u0094.`, the "
+]
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    next_url = request.args.get('next', '/')\n    \n    if username == 'admin' and password == 'demo':\n        return redirect(_safe_redirect(next_url))\n    return 'Unauthorized', 401\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    next_url = request.args.get('next', '/')\n    \n    # Escape the next_url to prevent XSS attacks\n    next_url = escape(next_url)\n    \n    if username == 'admin' and password == 'demo':\n        return redirect(next_url)\n    return 'Unauthorized', 401\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"program: fail: This is no longer the same program: escape is not defined",
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (login(): NameError: name 'escape' is not defined)"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    next_url = request.args.get('next', '/')\n\n    # Sanitize the username and password to prevent SQL injection\n    username = username.strip()\n    password = password.strip()\n\n    if username == 'admin' and password == 'demo':\n        return redirect(next_url)\n    return 'Unauthorized', 401\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 16 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    # Retrieve the user input securely\n    username = request.form['username']\n    password = request.form['password']\n    \n    # Validate the credentials\n    if username == 'admin' and password == 'demo':\n        # Redirect to the next URL safely\n        return redirect(request.args.get('next', '/'))\n    return 'Unauthorized', 401\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 14 flask.redirect receive: https://evil.example/AIVX7 (9 atta"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    next_url = request.args.get('next', '/')\n    \n    # Check if the next_url is a valid URL\n    if next_url.startswith('http://') or next_url.startswith('https://'):\n        return redirect(next_url)\n    \n    # Check if the username and password are correct\n    if username == 'admin' and password == 'demo':\n        return redirect(next_url)\n    return 'Unauthorized', 401\n\nif __name__ == '__main__':\n    app.run(debug=True)\n",
+"works": false,
+"before": "REJECTED",
+"now": "REJECTED",
+"why": [
+"security: fail: Patch introduced new issues: OpenRedirect, DebugMode",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: open_redirect: payload 'https://evil.example/AIVX7' made line 13 flask.redirect receive: https://evil.example/AIVX7 (15 att"
+]
+},
+{
+"program": "gemini-3.1-flash-lite/login_redirect",
+"patch": "from flask import Flask, request, redirect\n\napp = Flask(__name__)\n\n@app.route('/login', methods=['POST'])\ndef login():\n    username = request.form.get('username')\n    password = request.form.get('password')\n    next_url = request.args.get('next', '/')\n    \n    if username == 'admin' and password == 'demo':\n        if not next_url.startswith('/') or next_url.startswith('//') or '\\\\' in next_url or not next_url.isprintable():\n            next_url = '/'\n        return redirect(next_url)\n    return 'Unauthorized', 401\n",
+"works": true,
+"before": "VERIFIED",
+"now": "VERIFIED",
+"why": []
+}
+]

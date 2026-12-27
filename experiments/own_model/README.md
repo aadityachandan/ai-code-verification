@@ -56,5 +56,7 @@ That led to the check "is it still the same program?". The full run found more, 
 | `read_sql("... = ?", conn)` | the value is missing | a `?` needs a value |
 | `if not url.startswith("/")` before a redirect | `//evil.example` starts with `/` too | reported, unless `//` is handled |
 
-Each is a test in [`tests/test_learned_tricks.py`](../../tests/test_learned_tricks.py). They were found by reading the accepted fixes, not by the numbers. Known to be open:
-a fix that refuses every input, or that runs a different harmless command, can still be accepted.
+Each is a test in [`tests/test_learned_tricks.py`](../../tests/test_learned_tricks.py). They were found by reading the accepted fixes, not by the numbers.
+
+A fix that refuses every input, or that runs a different harmless command, was still accepted then. Now the checker also compares what both programs do with harmless
+input. [`RECHECK.md`](RECHECK.md) scores it on the fixes above.

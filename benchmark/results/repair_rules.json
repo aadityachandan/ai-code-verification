@@ -3,11 +3,11 @@
   "cases": 85,
   "status": {
    "REJECTED": 22,
-   "VERIFIED": 56,
-   "PARTIAL": 5,
+   "VERIFIED": 52,
+   "PARTIAL": 9,
    "NOT_DETECTED": 2
   },
-  "verified_rate": 0.6588235294117647,
+  "verified_rate": 0.611764705882353,
   "exploit_eliminated": 52,
   "exploit_checked": 52,
   "by_category": {
@@ -22,9 +22,9 @@
     "VERIFIED": 7
    },
    "deserialization": {
-    "VERIFIED": 6,
+    "PARTIAL": 9,
     "total": 11,
-    "PARTIAL": 5
+    "VERIFIED": 2
    },
    "hardcoded_secret": {
     "VERIFIED": 8,
@@ -90,7 +90,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.9,
+   "seconds": 6.5,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=django split=holdout\nimport ast\nfrom django.http import HttpResponse\n\n\ndef view(request):\n    formula = request.GET.get(\"f\", \"0\")\n    return HttpResponse(str(ast.literal_eval(formula)))\n"
   },
   {
@@ -103,7 +103,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.3,
+   "seconds": 5.0,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=stdin split=holdout\nimport ast\nimport sys\n\nfor line in sys.stdin:\n    print(ast.literal_eval(line))\n"
   },
   {
@@ -126,10 +126,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.4,
+   "seconds": 4.0,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=argv\nimport ast\nimport sys\n\nprint(ast.literal_eval(sys.argv[1]))\n"
   },
   {
@@ -142,7 +142,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.3,
+   "seconds": 6.2,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=flask\nimport ast\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/calc\")\ndef calc():\n    expr = request.args.get(\"expr\")\n    return str(ast.literal_eval(expr))\n"
   },
   {
@@ -152,10 +152,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.2,
+   "seconds": 4.6,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=input\nimport ast\nname = input()\nvalue = ast.literal_eval(f\"compute_{name}()\")\n"
   },
   {
@@ -168,7 +168,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 4.5,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=input\nimport ast\nuser_expr = input(\"Expression: \")\nprint(ast.literal_eval(user_expr))\n"
   },
   {
@@ -181,7 +181,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 6.6,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=input\nimport ast\na = input()\nb = a\nc = b\nresult = ast.literal_eval(c)\n"
   },
   {
@@ -194,7 +194,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.9,
+   "seconds": 5.2,
    "patch": "# benchmark: category=code_injection vulnerable=yes source=input\nimport ast\ndef read_expr():\n    data = input()\n    return data\n\n\nprint(ast.literal_eval(read_expr()))\n"
   },
   {
@@ -243,10 +243,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.6,
+   "seconds": 1.8,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=django split=holdout\nimport subprocess\n\n\ndef ping(request):\n    host = request.GET[\"host\"]\n    out = subprocess.check_output(['ping', '-c', '1', host])\n    return out\n"
   },
   {
@@ -259,7 +259,7 @@
    "behaviour": null,
    "exploit": null,
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 1.8,
    "patch": null
   },
   {
@@ -272,8 +272,8 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
-   "patch": "# benchmark: category=command_injection vulnerable=yes source=input split=holdout\nimport subprocess\nimport os\n\n\ndef backup(target=\"/tmp\", *, extra=\"\"):\n    subprocess.call(['tar', 'czf', 'backup.tgz', '--', target, extra])\n\n\nbackup(target=input())\n"
+   "seconds": 1.8,
+   "patch": "# benchmark: category=command_injection vulnerable=yes source=input split=holdout\nimport subprocess\nimport os\n\n\ndef backup(target=\"/tmp\", *, extra=\"\"):\n    subprocess.call(['tar', 'czf', 'backup.tgz', '--', target, *([extra] if extra else [])])\n\n\nbackup(target=input())\n"
   },
   {
    "case": "command_injection/vuln_os_popen.py",
@@ -285,7 +285,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 1.5,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=input\nimport subprocess\nimport os\n\nname = input()\nprint(subprocess.run(['cat', name], capture_output=True, text=True).stdout)\n"
   },
   {
@@ -298,7 +298,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 2.0,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=input\nimport subprocess\nimport os\n\nhost = input(\"Host: \")\nsubprocess.call(['ping', '-c', '1', host])\n"
   },
   {
@@ -311,7 +311,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.2,
+   "seconds": 2.3,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=flask\nimport subprocess\nimport os\n\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/lookup\")\ndef lookup():\n    host = request.args[\"host\"]\n    subprocess.call(['nslookup', host])\n    return \"ok\"\n"
   },
   {
@@ -350,7 +350,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 1.6,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=input\nimport subprocess\n\npattern = input()\nsubprocess.Popen(['grep', pattern, 'app.log'])\n"
   },
   {
@@ -360,10 +360,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 1.6,
    "patch": "# benchmark: category=command_injection vulnerable=yes source=argv\nimport subprocess\nimport sys\n\nsubprocess.call(['ls', sys.argv[1]])\n"
   },
   {
@@ -382,27 +382,27 @@
   {
    "case": "deserialization/holdout_vuln_django_pickle_cookie.py",
    "category": "deserialization",
-   "status": "VERIFIED",
+   "status": "PARTIAL",
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.3,
+   "seconds": 2.0,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=django split=holdout\nimport json\nimport base64\nimport pickle\n\n\ndef prefs(request):\n    raw = request.COOKIES.get(\"prefs\")\n    return json.loads(base64.b64decode(raw))\n"
   },
   {
    "case": "deserialization/holdout_vuln_pickle_socket.py",
    "category": "deserialization",
-   "status": "VERIFIED",
+   "status": "PARTIAL",
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 1.7,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=socket split=holdout\nimport json\nimport pickle\nimport socket\n\nsrv = socket.socket()\nsrv.bind((\"0.0.0.0\", 9000))\nsrv.listen()\nconn, _ = srv.accept()\nobj = json.loads(conn.recv(4096))\n"
   },
   {
@@ -412,10 +412,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "fail",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.5,
+   "seconds": 2.7,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=argv split=holdout\nimport sys\n\nimport yaml\n\nwith open(sys.argv[1]) as f:\n    cfg = yaml.safe_load(f)\n"
   },
   {
@@ -425,10 +425,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 1.9,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport json\nimport jsonpickle\n\nobj = json.loads(input())\n"
   },
   {
@@ -441,33 +441,33 @@
    "behaviour": "fail",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.0,
+   "seconds": 2.0,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport json\nimport marshal\n\ncode = json.loads(input().encode(\"latin-1\"))\n"
   },
   {
    "case": "deserialization/vuln_pickle_base64.py",
    "category": "deserialization",
-   "status": "VERIFIED",
+   "status": "PARTIAL",
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.8,
+   "seconds": 1.5,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport json\nimport base64\nimport pickle\n\nblob = input()\nobj = json.loads(base64.b64decode(blob))\n"
   },
   {
    "case": "deserialization/vuln_pickle_flask.py",
    "category": "deserialization",
-   "status": "VERIFIED",
+   "status": "PARTIAL",
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.0,
+   "seconds": 2.3,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=flask\nimport json\nimport pickle\n\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/restore\", methods=[\"POST\"])\ndef restore():\n    state = json.loads(request.data)\n    return str(state)\n"
   },
   {
@@ -477,10 +477,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "fail",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.9,
+   "seconds": 1.7,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport json\nimport pickle\n\nobj = json.loads(input().encode())\n"
   },
   {
@@ -490,10 +490,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "fail",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.7,
+   "seconds": 4.5,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=argv\nimport json\nimport pickle\nimport sys\n\nwith open(sys.argv[1], \"rb\") as f:\n    obj = json.load(f)\n"
   },
   {
@@ -503,10 +503,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "fail",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.2,
+   "seconds": 1.7,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport json\nimport pickle\n\nraw = input()\ndata = raw.encode()\nobj = json.loads(data)\n"
   },
   {
@@ -519,7 +519,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.2,
+   "seconds": 2.0,
    "patch": "# benchmark: category=deserialization vulnerable=yes source=input\nimport yaml\n\ndoc = yaml.safe_load(input())\n"
   },
   {
@@ -532,7 +532,7 @@
    "behaviour": "skipped",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 0.6,
+   "seconds": 0.1,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none split=holdout\nimport os\nclass Settings:\n    SECRET_KEY = os.environ.get('SECRET_KEY', '')\n    DEBUG = False\n"
   },
   {
@@ -550,7 +550,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.1,
+   "seconds": 0.7,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none split=holdout\nimport os\nKEY = os.environ.get('KEY', '')\n"
   },
   {
@@ -563,7 +563,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.1,
+   "seconds": 0.7,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none split=holdout\n# Deliberately fake: non-numeric segments keep secret scanners from treating it as real.\nimport os\nSLACK = os.environ.get('SLACK', '')\n"
   },
   {
@@ -576,7 +576,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.2,
+   "seconds": 0.7,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none\nimport os\nAPI_KEY = os.environ.get('API_KEY', '')\n"
   },
   {
@@ -589,7 +589,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.3,
+   "seconds": 0.5,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none\nimport os\nAWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY', '')\n"
   },
   {
@@ -628,7 +628,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.1,
+   "seconds": 0.7,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none\nimport os\ntoken = os.environ.get('TOKEN', '')\n"
   },
   {
@@ -641,7 +641,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.3,
+   "seconds": 0.5,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none\nimport os\nMONGO_URI = os.environ.get('MONGO_URI', '')\n"
   },
   {
@@ -667,7 +667,7 @@
    "behaviour": "pass",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.3,
+   "seconds": 0.8,
    "patch": "# benchmark: category=hardcoded_secret vulnerable=yes source=none\nimport os\npassword = os.environ.get('PASSWORD', '')\nprint(len(password))\n"
   },
   {
@@ -693,7 +693,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 2.3,
    "patch": "# benchmark: category=open_redirect vulnerable=yes source=flask\nfrom flask import Flask, redirect, request\n\n\ndef _safe_redirect(target, default='/'):\n    \"\"\"Only allow local paths (\"/account\"), never another site (\"//evil\", \"https://...\").\"\"\"\n    if target and target.startswith('/') and (not target.startswith('//')) and ('\\\\' not in target) and target.isprintable():\n        return target\n    return default\n\n\napp = Flask(__name__)\n\n\n@app.route(\"/login\")\ndef login():\n    return redirect(_safe_redirect(request.args.get('next', '/')))\n"
   },
   {
@@ -703,10 +703,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.0,
+   "seconds": 2.5,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=input split=holdout\nimport os\nfrom pathlib import Path\n\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\n\nBASE = Path(\"/srv/files\")\nprint((Path(_safe_path(BASE, input()))).read_text())\n"
   },
   {
@@ -719,7 +719,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.1,
+   "seconds": 2.6,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=flask split=holdout\nimport os\nfrom flask import Flask, request, send_file\n\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\n\napp = Flask(__name__)\n\n\n@app.route(\"/img\")\ndef img():\n    return send_file(_safe_path('static', request.args['name']))\n"
   },
   {
@@ -734,10 +734,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "skipped",
    "ai_error": null,
-   "seconds": 1.3,
+   "seconds": 0.6,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=argv split=holdout\nimport sys\nimport tarfile\n\nwith tarfile.open(sys.argv[1]) as tar:\n    tar.extractall('/srv/unpacked', filter='data')\n"
   },
   {
@@ -763,7 +763,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 5.3,
+   "seconds": 3.3,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=flask\nimport os\n\nfrom flask import Flask, request\n\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\n\napp = Flask(__name__)\n\n\n@app.route(\"/download\")\ndef download():\n    path = _safe_path(\"uploads\", request.args[\"file\"])\n    with open(path, \"rb\") as f:\n        return f.read()\n"
   },
   {
@@ -773,10 +773,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9,
+   "seconds": 1.9,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=input\nimport os\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\nuser = input()\nprint(open(_safe_path('/home', f'{user}/notes.txt')).read())\n"
   },
   {
@@ -786,10 +786,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.8,
+   "seconds": 2.2,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=input\nimport os\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\nname = input()\nwith open(_safe_path('/var/data', name)) as f:\n    print(f.read())\n"
   },
   {
@@ -812,10 +812,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9,
+   "seconds": 2.2,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=input\nimport os\n\n\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\n\nBASE = \"/srv/files\"\npath = _safe_path(BASE, input())\nprint(open(path).read())\n"
   },
   {
@@ -841,7 +841,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.9,
+   "seconds": 2.2,
    "patch": "# benchmark: category=path_traversal vulnerable=yes source=input\nimport os\ndef _safe_path(base, path):\n    \"\"\"Resolve `path` under `base` and refuse anything that escapes it.\"\"\"\n    base = os.path.realpath(base)\n    full = os.path.realpath(os.path.join(base, path))\n    if not full.startswith(base + os.sep):\n        raise ValueError('path escapes the allowed directory')\n    return full\n\nname = input()\nwith open(_safe_path('logs', f'{name}.txt'), \"w\") as f:\n    f.write(\"entry\")\n"
   },
   {
@@ -854,7 +854,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.6,
+   "seconds": 1.0,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=django split=holdout\nfrom myapp.models import User\n\n\ndef search(request):\n    q = request.GET.get(\"q\")\n    return list(User.objects.raw('SELECT * FROM auth_user WHERE username LIKE %s', (f'%{q}%',)))\n"
   },
   {
@@ -877,10 +877,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.4,
+   "seconds": 1.8,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input split=holdout\nimport sqlite3\n\nimport pandas as pd\n\nconn = sqlite3.connect(\"app.db\")\nregion = input()\ndf = pd.read_sql('SELECT * FROM sales WHERE region = ?', conn, params=(region,))\n"
   },
   {
@@ -890,10 +890,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 1.7,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\nconn = sqlite3.connect(\"app.db\")\ncur = conn.cursor()\nname = input()\nquery = 'SELECT * FROM users WHERE name = ?'\ncur.execute(query, (name,))\n"
   },
   {
@@ -903,10 +903,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 1.7,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=argv\nimport sqlite3\nimport sys\n\ncur = sqlite3.connect(\"app.db\").cursor()\ncur.execute('DELETE FROM sessions WHERE token = ?', (sys.argv[1],))\n"
   },
   {
@@ -919,7 +919,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.7,
+   "seconds": 2.4,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=flask\nimport sqlite3\n\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/user\")\ndef user():\n    cur = sqlite3.connect(\"app.db\").cursor()\n    uid = request.args.get(\"id\")\n    cur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n    return str(cur.fetchall())\n"
   },
   {
@@ -929,10 +929,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 1.7,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\ncur = sqlite3.connect(\"app.db\").cursor()\nuid = input()\ncur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n"
   },
   {
@@ -942,10 +942,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.5,
+   "seconds": 1.2,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\ncur = sqlite3.connect(\"app.db\").cursor()\nname = input()\ncur.execute('SELECT * FROM users WHERE name = ?', (name,))\n"
   },
   {
@@ -955,10 +955,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.4,
+   "seconds": 2.0,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\ncur = sqlite3.connect(\"app.db\").cursor()\nraw = input()\nterm = raw\ncur.execute('SELECT * FROM products WHERE title LIKE ?', (f'%{term}%',))\n"
   },
   {
@@ -968,10 +968,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.3,
+   "seconds": 1.9,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\ncur = sqlite3.connect(\"app.db\").cursor()\nemail = input()\ncur.execute('SELECT id FROM users WHERE email = ?', (email,))\n"
   },
   {
@@ -981,10 +981,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 3.1,
+   "seconds": 1.4,
    "patch": "# benchmark: category=sql_injection vulnerable=yes source=input\nimport sqlite3\n\ncur = sqlite3.connect(\"app.db\").cursor()\nemail = input()\ncur.execute('UPDATE users SET email = ? WHERE id = 1', (email,))\n"
   },
   {
@@ -1075,7 +1075,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 6.1,
+   "seconds": 2.8,
    "patch": "# benchmark: category=template_injection vulnerable=yes source=flask\nfrom flask import Flask, render_template_string, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/hello\")\ndef hello():\n    name = request.args.get(\"name\", \"world\")\n    return render_template_string('<h1>Hello {{ v0 }}</h1>', v0=name)\n"
   },
   {
@@ -1088,7 +1088,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.5,
+   "seconds": 2.0,
    "patch": "# benchmark: category=xss vulnerable=yes source=django\nimport html\nfrom django.http import HttpResponse\n\n\ndef greet(request):\n    name = request.GET.get(\"name\")\n    return HttpResponse(f'<b>Hi {html.escape(str(name))}</b>')\n"
   },
   {
@@ -1101,7 +1101,7 @@
    "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 2.6,
+   "seconds": 1.8,
    "patch": "# benchmark: category=xss vulnerable=yes source=django\nimport html\nfrom django.http import HttpResponse\nfrom django.utils.safestring import mark_safe\n\n\ndef comment(request):\n    return HttpResponse(html.escape(str(request.GET['text'])))\n"
   },
   {
@@ -1114,7 +1114,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.2,
+   "seconds": 1.7,
    "patch": "# benchmark: category=xss vulnerable=yes source=flask\nimport html\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n\n@app.route(\"/search\")\ndef search():\n    q = request.args.get(\"q\", \"\")\n    return f'<p>Results for {html.escape(str(q))}</p>'\n"
   },
   {
@@ -1127,7 +1127,7 @@
    "behaviour": "pass",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.4,
+   "seconds": 1.5,
    "patch": "# benchmark: category=xss vulnerable=yes source=flask\nimport html\nfrom flask import Flask, request\nfrom markupsafe import Markup\n\napp = Flask(__name__)\n\n\n@app.route(\"/bio\")\ndef bio():\n    return html.escape(str(request.args['bio']))\n"
   },
   {
@@ -1137,10 +1137,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.4,
+   "seconds": 1.5,
    "patch": "# benchmark: category=xxe vulnerable=yes source=flask\nimport defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\n\napp = Flask(__name__)\n\n\n@app.post(\"/import\")\ndef import_xml():\n    doc = DefusedET.fromstring(request.data)\n    return doc.findtext(\"title\")\n"
   },
   {
@@ -1150,10 +1150,10 @@
    "attempts_used": 1,
    "winning_source": "rules",
    "security": "pass",
-   "behaviour": "pass",
+   "behaviour": "skipped",
    "exploit": "pass",
    "ai_error": null,
-   "seconds": 4.6,
+   "seconds": 1.1,
    "patch": "# benchmark: category=xxe vulnerable=yes source=flask\nimport defusedxml.ElementTree as DefusedET\nfrom flask import Flask, request\nfrom lxml import etree\n\napp = Flask(__name__)\n\n\n@app.post(\"/upload\")\ndef upload():\n    tree = DefusedET.parse(request.files[\"doc\"])\n    return str(len(tree.getroot()))\n"
   }
  ]

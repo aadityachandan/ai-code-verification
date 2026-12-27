@@ -47,7 +47,7 @@ def render(rows) -> str:
           "| Fixes | VERIFIED before | **VERIFIED now** | REJECTED before | REJECTED now |", "|---|---|---|---|---|"]
     for text, sel in (("do their job and resist every attack (higher is better)", good), ("do not (lower is better)", bad)):
         md.append(f"| {len(sel)} that {text} | {cell(sel, 'before')} | **{cell(sel, 'now')}** | {cell(sel, 'before', 'REJECTED')} | {cell(sel, 'now', 'REJECTED')} |")
-    md += ["", "## Judged wrongly now", ""]
+    md += ["", 'Not a blind test any more: scored once before its mistakes were known, the new checker verified 13 of the 28 working fixes and 5 of the 66 others. The gaps that this showed were closed, and then the table was made.', "", "## Judged wrongly now", ""]
     wrong = [r for r in rows if (r["now"] == "VERIFIED") != r["works"]]
     md += [f"- {r['program']}: {r['now']} (before: {r['before']}), but it really {'works' if r['works'] else 'does not work'}. "
            + "; ".join(r["why"])[:300].replace("\n", " ") for r in wrong] or ["None."]

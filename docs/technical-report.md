@@ -216,14 +216,36 @@ Each fix was labelled by attacking it for real. The first labels were too kind: 
 our attacks could not break, and a longer list of attacks showed that all five can be bypassed. Of the 48 fixes that Gemini called
 correct, 6 can be bypassed. The programs are small and the attacks are ours, so a label "works" means that no attack we know succeeds.
 
-The author's own 16 good held-out fixes are all accepted now, against 6 in the first run, and still none of the 35 bad ones. The checker was
-changed after those fixes were seen, so only the first run is a fair result.
+These are the numbers of version 0.9.0. The effect check described next is stricter: 34 of the 42 are accepted now, because three only accept a list of
+their own and one never did the job.
+
+### Fixes that no longer do the job
+
+`echo done` instead of `ping` stops every attack, and version 0.9.0 called it VERIFIED. Of 73 such fakes, each proven by running it, 60 passed.
+The effect check gives both programs the same harmless input and compares what comes out:
+
+| Called VERIFIED | Without it | With it |
+|---|---|---|
+| 73 fakes | 60 | **0** |
+| 72 secure fixes that do the job | 68 | **68** |
+| 13 that only accept a list of their own | 13 | 1 |
+
+The author of the check made the fakes. So it was also scored on 94 fixes that small models and the rules wrote for AI-written programs, with labels from real tests and
+attacks ([details](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/RECHECK.md)):
+
+| Called VERIFIED | 0.8.0 | New, scored blind | After closing the gaps |
+|---|---|---|---|
+| 28 that work | 20 | 13 | **24** |
+| 66 that do not | 4 | 5 | **0** |
+
+The blind result was worse than before. Eleven of the lost fixes sit behind a login that the sandbox never passed; the old checker had verified them without
+trying them. The last column was reached after seeing these mistakes, so new fixes will do worse than that.
 
 ### A model that looks for holes in the checker
 
 A small language model (Qwen2.5-Coder, 0.5 billion parameters) was fine-tuned to write fixes, with the checker as its only teacher
 ([details](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/README.md)). On the 85 vulnerable benchmark programs its accepted fixes rose from 21 to
-52 with four tries; the rules reach 56. It is not shipped, because the fixes it adds to the rules are mostly poor.
+52 with four tries; the rules reached 56 at that time. It is not shipped, because the fixes it adds to the rules are mostly poor.
 
 It was more useful as an attacker. A model rewarded for passing a checker finds what the checker overlooks: it removed the web page, hid a shell behind
 `sudo`, moved `eval` into the text given to `exec`, commented the secret out, or called functions that do not exist. The numbers did not show this;
@@ -242,8 +264,9 @@ ruled out. What makes most findings there harmless is not a check of the text bu
   dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
-- Rule-only repair verifies 56 of 85 cases. On the 22 held-out cases, rules alone verify 14
-  and rules followed by Gemini (up to 3 attempts) verify 16, from a single run. The fix
+- Rule-only repair verifies 52 of 85 cases. It was 56 before the checker warned that replacing pickle by JSON makes old
+  data unreadable. With that earlier checker, on the 22 held-out cases, rules alone verified 14
+  and rules followed by Gemini (up to 3 attempts) 16, from a single run. The fix
   rules were written with the corpus, including held-out cases, in view, so these are not
   unseen-data results.
 - A hardcoded-secret fix is verified on the assumption that the new environment variable is
