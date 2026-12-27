@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from aiverify.detectors.taint.knowledge import DERIVING_CALLS, GUARD_METHODS, HOST_ATTRS, NAMED_CHECK, SAFE_URL_CHECKS
+from aiverify.detectors.taint.knowledge import DERIVING_CALLS, GUARD_METHODS, HOST_ATTRS, NAMED_CHECK, SAFE_URL_CHECKS, SCHEME_ONLY
 from aiverify.detectors.taint.syntax import dotted, walk
 
 
@@ -96,6 +96,9 @@ class Guards:
                     and isinstance(test.args[0], ast.Name):
                 return {test.args[0].id}, set()  # if is_safe_path(name): ...
             if isinstance(func, ast.Attribute) and func.attr in GUARD_METHODS:
+                texts = [n.value for a in test.args for n in walk(a) if isinstance(n, ast.Constant)]
+                if func.attr == "startswith" and texts and all(isinstance(t, str) and SCHEME_ONLY.match(t) for t in texts):
+                    return set(), set()
                 if isinstance(func.value, ast.Name) and func.attr not in ("match", "fullmatch"):
                     if func.attr == "startswith" and any(
                             isinstance(n, ast.Constant) and n.value == "/" for a in test.args for n in walk(a)):

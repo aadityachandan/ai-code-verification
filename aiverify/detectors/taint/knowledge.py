@@ -16,7 +16,7 @@ CWE = {
     "UnsafeDeserialization": "CWE-502", "UnsafeDeserializationRisk": "CWE-502",
     "HardcodedSecret": "CWE-798", "MongoURI": "CWE-798",
     "EmptyExcept": "CWE-390", "BroadException": "CWE-396",
-    "SSRF": "CWE-918",
+    "SSRF": "CWE-918", "SSRFRisk": "CWE-918",
     "TemplateInjection": "CWE-1336", "TemplateInjectionRisk": "CWE-1336",
     "XSS": "CWE-79", "XSSRisk": "CWE-79",
     "OpenRedirect": "CWE-601",
@@ -63,6 +63,8 @@ GUARD_METHODS = {"startswith", "endswith", "isdigit", "isdecimal", "isnumeric", 
 DERIVING_CALLS = {"abspath", "realpath", "normpath", "join", "resolve", "absolute", "joinpath",
                   "Path", "PurePath", "urlparse", "urlsplit", "safe_join"}
 HOST_ATTRS = {"hostname", "netloc"}
+# url.startswith("https://") says nothing about the server
+SCHEME_ONLY = re.compile(r"^(?:https?|ftp)(?::/{0,2})?$")
 SAFE_URL_CHECKS = {"url_has_allowed_host_and_scheme", "is_safe_url"}
 
 SUBPROCESS_FUNCS = {"run", "call", "check_call", "check_output", "Popen"}
@@ -141,6 +143,8 @@ HTTP_CLIENT_FUNCS = {
     "urllib.request.urlopen", "urllib.request.Request", "urlopen", "urllib.urlopen",
     "urllib2.urlopen",
 }
+HTTP_CLIENTS = {"requests.Session", "requests.session", "requests.sessions.Session", "httpx.Client", "httpx.AsyncClient",
+                "aiohttp.ClientSession"}
 TEMPLATE_FUNCS = {"render_template_string", "flask.render_template_string", "jinja2.Template",
                   "mako.template.Template", "Environment.from_string"}
 UNSAFE_MARKUP = {"Markup", "markupsafe.Markup", "flask.Markup", "mark_safe",

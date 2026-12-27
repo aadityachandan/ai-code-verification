@@ -58,7 +58,8 @@ fixed before any model was asked. The lead over Bandit there is significant (p =
 **Known weak spots**
 
 - **False alarms:** on ten large projects (1.28 million lines), 14 of the 20 critical findings were false alarms and [none was a real vulnerability](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/LARGE.md).
-- **Fetching addresses chosen by a user (SSRF):** all 8 AI-written programs that do this were vulnerable, and no tool reported any of them.
+- **Fetching addresses chosen by a user (SSRF):** all 8 AI-written programs that do this were vulnerable, and no tool in that test reported any.
+  aiverify now warns about them, but on real SSRF bugs it still points to the right place in only 4 of 40 (1 before).
 - **Command injection:** Bandit finds more of it in real projects (51% against 39%).
 - **Ranking:** on real projects the exploitability score puts real bugs first [better than severity does](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/ranking/RESULTS.md) (AUC 0.62 against 0.46),
   but that is still far from reliable.

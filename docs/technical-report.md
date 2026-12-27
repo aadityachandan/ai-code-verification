@@ -138,7 +138,14 @@ Of 114 working programs, **24 are vulnerable (21%, 95% interval 15–29%)**, fro
 
 The difference is significant against both (exact McNemar p = 0.02 and 0.002). Eight of the nine misses are one class: every
 program that downloads an address given by a user can be pointed at an internal server (SSRF), and no tool said so. aiverify reports SSRF only when it sees
-where the address comes from, and here it is a function's parameter. The models never wrote a command injection or a page
+where the address comes from, and here it is a function's parameter.
+
+**Changed since:** version 0.8.0 and earlier stayed silent there. Now a function that fetches an address it was given is a medium risk, unless the
+scanned code shows who calls it. That covers all 8 programs, but the rule was written after seeing them, so it is not a result and the
+table keeps the original run. On the 343 CVEs of the former unseen set, only totals were read: SSRF localized 4 of 40 (1 before), detected 6 (2 before),
+other classes unchanged. On ten large projects (1.28 million lines) the rule added 4 findings.
+
+The models never wrote a command injection or a page
 that runs a visitor's script.
 
 For 9 of the 15 a rule wrote a fix that passed the checks. Run for real, 6 of them resist every attack and still work. The other 3 no

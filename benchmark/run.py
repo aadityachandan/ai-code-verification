@@ -57,7 +57,7 @@ OURS_MAP = {
     "UnsafeDeserialization": "deserialization", "UnsafeDeserializationRisk": "deserialization",
     "ArgumentInjection": "command_injection",
     "HardcodedSecret": "hardcoded_secret", "MongoURI": "hardcoded_secret",
-    "SSRF": "ssrf",
+    "SSRF": "ssrf", "SSRFRisk": "ssrf",
     "TemplateInjection": "template_injection", "TemplateInjectionRisk": "template_injection",
     "XSS": "xss", "XSSRisk": "xss",
     "OpenRedirect": "open_redirect",

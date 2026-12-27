@@ -32,7 +32,7 @@ def test_new_classes_detected(code, expected):
 
 
 @pytest.mark.parametrize("code", [
-    'import requests\ndef fetch(url):\n    return requests.get(url, timeout=5)\n',
+    'import requests\ndef fetch(base):\n    return requests.get(base + "/health", timeout=5)\n',
     FLASK + '@app.route("/h")\ndef h():\n    return render_template_string("Hi {{ n }}", n=request.args["n"])\n',
     FLASK + 'from markupsafe import escape\n@app.route("/s")\ndef s():\n    q = escape(request.args["q"])\n    return f"<p>{q}</p>"\n',
     'import tarfile\nwith tarfile.open(p) as t:\n    t.extractall("out", filter="data")\n',
