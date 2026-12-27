@@ -51,7 +51,7 @@ def render(rows) -> str:
     wrong = [r for r in rows if (r["now"] == "VERIFIED") != r["works"]]
     md += [f"- {r['program']}: {r['now']} (before: {r['before']}), but it really {'works' if r['works'] else 'does not work'}. "
            + "; ".join(r["why"])[:300].replace("\n", " ") for r in wrong] or ["None."]
-    return "\n".join(md) + "\n"
+    return "\n".join("".join(c if c.isprintable() else " " for c in line) for line in md) + "\n"
 
 
 def main() -> None:
