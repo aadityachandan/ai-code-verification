@@ -24,6 +24,8 @@ import re
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+from aiverify.detectors.taint.knowledge import LAUNCHERS
+
 CANARY = "AIVX7"
 META = "169.254.169.254"
 
@@ -242,8 +244,10 @@ def _command(v, record) -> bool:
             return shell_injected(" ".join(v))
         if CANARY in v[0]:
             return True  # the attacker picks the program
-        if posixpath.basename(v[0].replace("\\", "/")) in _SHELLS:  # ["sh", "-c", script]
-            for flag, script in zip(v[1:], v[2:]):
+        programs = [posixpath.basename(x.replace("\\", "/")) for x in v]
+        start = next((n for n, p in enumerate(programs) if p in _SHELLS), None)
+        if start == 0 or start and programs[0] in LAUNCHERS:  # ["sh", "-c", script], ["sudo", "sh", "-c", script]
+            for flag, script in zip(v[start + 1:], v[start + 2:]):
                 if flag in ("-c", "-lc", "/c", "/C", "-Command"):
                     return shell_injected(script)
         return False

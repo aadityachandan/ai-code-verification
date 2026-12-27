@@ -77,8 +77,19 @@ def contains_secret(text: str, secret: str) -> bool:
 
 def leaked_secrets(secrets: list[tuple[Optional[str], str]], patched: str) -> list[Optional[str]]:
     """Names of the secrets whose value can still be read from the patched source."""
-    texts = [t for n in ast.walk(ast.parse(patched)) if (t := _fold(n)) is not None]
-    return [name for name, value in secrets if any(contains_secret(t, value) for t in texts)]
+    tree = ast.parse(patched)
+    texts = [t for n in ast.walk(tree) if (t := _fold(n)) is not None]
+    return [name for name, value in secrets if any(contains_secret(t, value) for t in texts)
+            or len(value) >= 8 and value in patched]  # in a comment it can be read as well
+
+
+def replaced_by_text(original: str, patched: str) -> list[str]:
+    """Names of secrets that got another fixed text: password="your_password" is no fix, only a program
+    that cannot log in any more."""
+    names = {name for name, _ in find_secrets(original) if name}
+    before = {(name, _fold(value)) for name, value in _bindings(ast.parse(original))}
+    now = {(name, _fold(value)) for name, value in _bindings(ast.parse(patched)) if name in names}
+    return sorted({name for name, text in now - before if text})
 
 
 def _env_reads(tree: ast.AST) -> set[str]:

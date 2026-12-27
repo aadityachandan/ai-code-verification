@@ -1,7 +1,7 @@
 # Built, measured, not shipped
 
-Two ideas against the same weakness: the scanner reports too much on large projects. Both work, neither beats what
-aiverify already does, so neither is part of it.
+Three ideas that were built and measured. None beats what aiverify already does by enough, so none is part of it. The first two are aimed at
+the same weakness: the scanner reports too much on large projects.
 
 ## An AI agent that investigates findings
 
@@ -35,3 +35,17 @@ The models are no better than the score that is already there and can explain it
   0.93, 24 findings). On findings from real projects it is better by 0.16 (95% interval 0.06 to 0.28).
 
 "Not real" here means that no fix touched the finding. Some of those may be undiscovered bugs, which pushes every score down.
+
+## A small model trained to write fixes
+
+[`own_model/`](own_model/README.md) fine-tunes a model with half a billion parameters, using aiverify's checker as the teacher.
+
+| Accepted fixes, up to four tries | 85 benchmark programs | 24 AI-written vulnerable programs, attacked for real |
+|---|---|---|
+| fix rules (one try) | 56 | 6 |
+| untrained model | 21 | 2 |
+| **trained model** | **52** | **8** |
+| rules, then the trained model | 64 | 9 |
+
+It learned a lot, but too many of its extra fixes are useless when a person reads them. The real gain was for the checker: the model found eight
+kinds of bad fix that it accepted, and all eight are closed now.

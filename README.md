@@ -81,4 +81,5 @@ pytest
 ```
 
 `aiverify/` is the scanner, verifier, repair and server. `web/` is the frontend, `benchmark/` the test sets and results.
-[`experiments/`](experiments/README.md) holds ideas that were built, measured and not good enough to ship.
+[`experiments/`](experiments/README.md) holds ideas that were built, measured and not good enough to ship, such as
+[a small model trained to write fixes](experiments/own_model/README.md).

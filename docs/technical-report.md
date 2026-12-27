@@ -191,6 +191,17 @@ Each fix was labelled by attacking it for real. The first labels were too kind: 
 our attacks could not break, and a longer list of attacks showed that all five can be bypassed. Of the 48 fixes that Gemini called
 correct, 6 can be bypassed. The programs are small and the attacks are ours, so a label "works" means that no attack we know succeeds.
 
+### A model that looks for holes in the checker
+
+A small language model (Qwen2.5-Coder, 0.5 billion parameters) was fine-tuned to write fixes, with the checker as its only teacher
+([details](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/README.md)). On the 85 vulnerable benchmark programs its accepted fixes rose from 21 to
+52 with four tries; the rules reach 56. It is not shipped, because the fixes it adds to the rules are mostly poor.
+
+It was more useful as an attacker. A model rewarded for passing a checker finds what the checker overlooks: it removed the web page, hid a shell behind
+`sudo`, moved `eval` into the text given to `exec`, commented the secret out, or called functions that do not exist. The numbers did not show this;
+reading the accepted fixes did. Eight kinds of bad fix were closed this way. The first tables in this section were measured before that. Afterwards
+the author's 122 bad fixes are still all refused.
+
 The proofs matter less for finding bugs in large projects: in eight of the ten projects above, scanned with them, three findings were
 ruled out. What makes most findings there harmless is not a check of the text but where the value comes from.
 
@@ -203,7 +214,7 @@ ruled out. What makes most findings there harmless is not a check of the text bu
   dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
-- Rule-only repair verifies 55 of 85 cases. On the 22 held-out cases, rules alone verify 14
+- Rule-only repair verifies 56 of 85 cases. On the 22 held-out cases, rules alone verify 14
   and rules followed by Gemini (up to 3 attempts) verify 16, from a single run. The fix
   rules were written with the corpus, including held-out cases, in view, so these are not
   unseen-data results.

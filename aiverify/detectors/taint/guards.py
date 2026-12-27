@@ -97,6 +97,9 @@ class Guards:
                 return {test.args[0].id}, set()  # if is_safe_path(name): ...
             if isinstance(func, ast.Attribute) and func.attr in GUARD_METHODS:
                 if isinstance(func.value, ast.Name) and func.attr not in ("match", "fullmatch"):
+                    if func.attr == "startswith" and any(
+                            isinstance(n, ast.Constant) and n.value == "/" for a in test.args for n in walk(a)):
+                        self._slash_checked.add(func.value.id)
                     return {func.value.id}, set()
                 if func.attr in ("match", "fullmatch") and len(test.args) >= 2 \
                         and isinstance(test.args[1], ast.Name):

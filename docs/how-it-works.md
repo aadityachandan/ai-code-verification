@@ -84,9 +84,10 @@ Rule-based fixes are tried first, then an LLM with structured JSON output and th
 verifier's feedback on each failed attempt. A candidate is **VERIFIED** only if:
 
 1. **syntax** – it parses;
-2. **program** – it is still the same program: no function, web address or input is gone, and it uses no invented
-   module or undefined name;
-3. **security** – re-analysis shows the targeted findings gone and nothing new;
+2. **program** – it is still the same program: no function, web address, setting or input is gone, it uses no invented
+   module or undefined name, and no query lacks its value;
+3. **security** – re-analysis shows the targeted findings gone and nothing new, and a hardcoded secret is neither left
+   in the file nor replaced by another fixed text;
 4. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
    functions behave differently (minimal counterexamples are fed back to the LLM);
 5. **exploit** – when an attack works on the original, the patch is attacked with every payload
