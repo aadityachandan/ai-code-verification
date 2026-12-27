@@ -48,19 +48,19 @@ secrets and unsafe settings, including [code written for AI agents](https://aadi
 | 35 wrong fixes: accepted | **0** | 17 (by re-scanning) | not run |
 | 94 fixes written by Gemini: broken ones accepted / working ones accepted | **0 of 52** / 37 of 42 | not run | not run |
 
-The CVE test was [fixed in advance](benchmark/realworld/UNSEEN.md) and [scored once](benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
+The CVE test was [fixed in advance](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/realworld/UNSEEN.md) and [scored once](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
 significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 against 2.2). The wrong fixes were written by the author of the tool.
 [All results and how to reproduce them](https://aadityachandan.github.io/ai-code-verification/benchmarks/)
 
-The AI-written programs were requested without a word about security, then [attacked for real in a container](benchmark/aicode/PROTOCOL.md). The rules were
+The AI-written programs were requested without a word about security, then [attacked for real in a container](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/aicode/PROTOCOL.md). The rules were
 fixed before any model was asked. The lead over Bandit there is significant (p = 0.02), but the author of the scanner chose the 29 tasks.
 
 **Known weak spots**
 
-- **False alarms:** on ten large projects (1.28 million lines), 14 of the 20 critical findings were false alarms and [none was a real vulnerability](benchmark/results/LARGE.md).
+- **False alarms:** on ten large projects (1.28 million lines), 14 of the 20 critical findings were false alarms and [none was a real vulnerability](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/LARGE.md).
 - **Fetching addresses chosen by a user (SSRF):** all 8 AI-written programs that do this were vulnerable, and no tool reported any of them.
 - **Command injection:** Bandit finds more of it in real projects (51% against 39%).
-- **Ranking:** on real projects the exploitability score puts real bugs first [better than severity does](experiments/ranking/RESULTS.md) (AUC 0.62 against 0.46),
+- **Ranking:** on real projects the exploitability score puts real bugs first [better than severity does](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/ranking/RESULTS.md) (AUC 0.62 against 0.46),
   but that is still far from reliable.
 
 ## Documentation
@@ -81,5 +81,5 @@ pytest
 ```
 
 `aiverify/` is the scanner, verifier, repair and server. `web/` is the frontend, `benchmark/` the test sets and results.
-[`experiments/`](experiments/README.md) holds ideas that were built, measured and not good enough to ship, such as
-[a small model trained to write fixes](experiments/own_model/README.md).
+[`experiments/`](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/README.md) holds ideas that were built, measured and not good enough to ship, such as
+[a small model trained to write fixes](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/README.md).
