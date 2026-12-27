@@ -4,6 +4,8 @@
            replaced by recorders, but it is NOT a security boundary against hostile code.
   docker   a throwaway container: no network, read-only file system, no capabilities,
            unprivileged user, and memory, CPU and process limits. Use it for code you do not trust.
+  page     inside a web page, where Python is compiled to WebAssembly and cannot start processes
+           (see aiverify/browser.py). The browser's own sandbox is the boundary. Not available elsewhere.
 
 Selected with AIVERIFY_SANDBOX, `aiverify --sandbox docker`, or set_mode(). Docker mode never
 falls back to the weaker one: if Docker is unavailable the check fails with SandboxError.
@@ -12,12 +14,14 @@ falls back to the weaker one: if Docker is unavailable the check fails with Sand
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
@@ -49,6 +53,8 @@ def set_mode(mode: str | None) -> None:
 
 
 def mode() -> str:
+    if sys.platform == "emscripten":
+        return "page"
     m = _mode or os.getenv("AIVERIFY_SANDBOX", "process").strip().lower() or "process"
     if m not in MODES:
         raise SandboxError(f"AIVERIFY_SANDBOX={m!r} is not one of {', '.join(MODES)}")
@@ -112,11 +118,46 @@ def _run_processes(harness, requests, timeout, flags, env, jobs) -> list[dict]:
             return list(ex.map(run, requests))
 
 
+def _run_in_page(harness, requests) -> list[dict]:
+    """The harness in this interpreter. It replaces functions such as open() and os.system(), so
+    afterwards every module gets its old contents back."""
+    with open(os.path.join(HERE, harness), encoding="utf-8") as f:
+        program = compile(f.read(), harness, "exec")
+    results = []
+    for request in requests:
+        modules = dict(sys.modules)
+        contents = {n: dict(vars(m)) for n, m in modules.items() if isinstance(m, types.ModuleType)}
+        streams = sys.stdin, sys.stdout, sys.stderr
+        lists = [(x, list(x)) for x in (sys.argv, sys.meta_path, sys.path)]
+        out, error = io.StringIO(), ""
+        try:
+            sys.stdin, sys.stdout = io.StringIO(json.dumps(request)), out
+            exec(program, {"__name__": "__main__", "__file__": harness})
+        except BaseException as e:  # noqa: BLE001 - reported like the error output of a process
+            error = f"{type(e).__name__}: {e}"
+        finally:
+            for name, before in contents.items():
+                now = vars(modules[name])
+                for key in [k for k in now if k not in before]:
+                    del now[key]
+                now.update(before)
+            for name in [n for n in sys.modules if n not in modules]:
+                del sys.modules[name]
+            sys.modules.update(modules)
+            sys.stdin, sys.stdout, sys.stderr = streams
+            for x, before in lists:
+                x[:] = before
+        results.append({"out": out.getvalue(), "err": error, "timeout": False})
+    return results
+
+
 def run_harness(harness: str, requests: list[dict], timeout: float, flags=("-E", "-I"),
                 env: dict | None = None, jobs: int = 6) -> list[dict]:
     """Run each request through `harness` in the selected sandbox, in order."""
     if not requests:
         return []
+    if mode() == "page":
+        return _run_in_page(harness, requests)
     if mode() != "docker":
         return _run_processes(harness, requests, timeout, flags, env, jobs)
     jobs = min(jobs, 2)

@@ -11,6 +11,8 @@
 
 ## Try it
 
+**[In your browser](https://aadityachandan.github.io/ai-code-verification/try/)**, with nothing to install. Your code stays on your computer. Or:
+
 ```bash
 pip install "aiverify-scanner[api] @ git+https://github.com/aadityachandan/ai-code-verification"
 

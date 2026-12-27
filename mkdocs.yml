@@ -17,8 +17,11 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
   - toc:
       permalink: true
+hooks:
+  - tools/docs_hooks.py
 nav:
   - Home: index.md
+  - Try it in your browser: try/index.html
   - Getting started: getting-started.md
   - How it works: how-it-works.md
   - Architecture: architecture.md

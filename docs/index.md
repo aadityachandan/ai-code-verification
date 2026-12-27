@@ -14,5 +14,7 @@ that must pass four independent checks** before they are accepted.
 | **194 real CVEs never used in development**, scored once | points at the fixed function in **40%** (Bandit 36%, not a significant difference; Semgrep 22%) |
 | 266 real CVEs (GitHub Advisory Database) | detected 46% (Bandit 40%), localized 35% (Bandit 26%); used during development |
 
+**[Try it in your browser](try/index.html)**: nothing to install, and your code stays on your computer.
+
 Start with [Getting started](getting-started.md), or read [How it works](how-it-works.md)
 and the [technical report](technical-report.md).

@@ -11,11 +11,12 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass, field
 from typing import Optional, Protocol
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+from aiverify.repair.patch import Patch
 
 load_dotenv()
 
@@ -31,15 +32,6 @@ class PatchSchema(BaseModel):
     addressed_issues: list[str] = Field(
         default_factory=list, description="Issue types this patch addresses."
     )
-
-
-@dataclass
-class Patch:
-    code: str
-    explanation: str
-    confidence: int = 50
-    addressed_issues: list[str] = field(default_factory=list)
-    source: str = "ai"
 
 
 class LLMBackend(Protocol):

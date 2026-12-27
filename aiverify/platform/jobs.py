@@ -86,14 +86,14 @@ def scan(files: dict[str, str]) -> list[dict]:
 
 def fix(files: dict[str, str], path: str, kind: str, line: int) -> dict:
     """Fix one finding with the deterministic rules, then scan the whole project again with the fix."""
-    from aiverify.repair.repair_loop import RepairAgent
+    from aiverify.repair.patch import rule_patch
     before = _detect(files)
     issue = next((i for i in before.get(path, {"issues": []})["issues"]
                   if i["type"] == kind and (i.get("line") or 0) == line), None)
     if issue is None:
         return {"status": "REJECTED", "reason": "The finding is no longer reported by this version of the scanner"}
     original = files[path]
-    fixed = RepairAgent(use_ai=False)._rule_patch(original, [issue]).code
+    fixed = rule_patch(original, [issue]).code
     if fixed.strip() == original.strip():
         return {"status": "NO_RULE", "reason": "There is no automatic fix for this code"}
     diff = "".join(difflib.unified_diff(original.splitlines(True), fixed.splitlines(True), f"a/{path}", f"b/{path}"))

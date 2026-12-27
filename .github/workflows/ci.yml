@@ -80,6 +80,23 @@ jobs:
       - name: The committed build is up to date
         run: git diff --exit-code --stat -- ../aiverify/platform/static
 
+  browser:
+    name: the scanner in WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install .
+      - run: python tools/docs_hooks.py
+      - run: python tests/browser/expected.py > expected.json
+      - run: node tests/browser/check.mjs expected.json
+
   self-scan:
     name: scan this repo with its own action
     runs-on: ubuntu-latest

@@ -1,12 +1,12 @@
 """Shapes of code that the fix rules met in real applications."""
 
 from aiverify.analyzer.engine import detect_issues
-from aiverify.repair.repair_loop import RepairAgent
+from aiverify.repair.patch import rule_patch
 
 
 def fixed(code, kind):
     issue = next(i for i in detect_issues(code)["issues"] if i["type"] == kind)
-    return RepairAgent(use_ai=False)._rule_patch(code, [issue]).code
+    return rule_patch(code, [issue]).code
 
 
 def test_every_branch_of_a_command_is_fixed():

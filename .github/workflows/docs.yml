@@ -3,9 +3,9 @@ name: docs
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "mkdocs.yml", "benchmark/results/**"]
+    paths: ["docs/**", "mkdocs.yml", "tools/docs_hooks.py", "benchmark/results/**", "aiverify/**"]  # the page runs aiverify/
   pull_request:
-    paths: ["docs/**", "mkdocs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "tools/docs_hooks.py"]
 
 permissions:
   contents: write  # gh-deploy pushes the built site to the gh-pages branch
