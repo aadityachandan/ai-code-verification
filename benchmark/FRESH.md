@@ -41,6 +41,6 @@ each topic that remained were taken. A project that appears under two topics cou
 Added later on 2026-12-27. The first round was scored as planned: 190 critical findings before and 135 after, and one real
 weakness among them. Its false alarms had a few general causes, which were then fixed, so the twelve projects became development data.
 
-The version made after that is scored on **twelve more projects** (`SECOND` in `fresh_projects.py`), the next four of each topic
-in the list saved on the first day. They were chosen and committed before any finding in them was read. The same rules apply. The versions
+The version made after that is scored on **ten more projects** (`SECOND` in `fresh_projects.py`), the next four of each topic
+in the list saved on the first day. Only two Flask projects in that list were left that are large enough. They were chosen and committed before any finding in them was read. The same rules apply. The versions
 compared are again 0.8.0 and the state of the branch when the changes are done.
