@@ -63,6 +63,7 @@ def proven(template, check_code):
     (NUMBER, "v = str(int(v))"),
     (NUMBER, "if not v.isdigit():\n    exit()"),
     (NUMBER, "try:\n    int(v)\nexcept ValueError:\n    exit()"),
+    (NUMBER, "if not (v and all(c in string.digits for c in v)):\n    exit()"),
     (PATH, "if '/' in v or '\\\\' in v or ':' in v: abort(400)"),
     (PATH, "if not re.fullmatch(r'\\w+\\.txt', v): abort(400)"),
     (FOLDER, "if not v.isidentifier(): abort(400)"),
@@ -97,6 +98,7 @@ def test_checks_that_work_are_proven(template, code):
     (QUOTED, "v = v.replace(\"'\", \"\\\\'\")"),
     (QUOTED, "v = v[:20]"),
     (NUMBER, "if not v[0].isdigit():\n    exit()"),
+    (NUMBER, "if not all(c in string.digits for c in v):\n    exit()"),  # nothing at all passes too
     (NUMBER, "if not v.isidentifier():\n    exit()"),                 # WHERE id = id is true for every row
     (PATH, "if '..' in v: abort(400)"),                               # /etc/passwd
     (PATH, "if not v.endswith('.txt'): abort(400)"),

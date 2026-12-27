@@ -36,11 +36,21 @@ def add_ast_import(tree):
     return tree
 
 
+def _without_names(node):
+    """None, {} or {"__builtins__": ...}: a scope that gives eval() no variables."""
+    if isinstance(node, ast.Constant):
+        return node.value is None
+    return isinstance(node, ast.Dict) and all(isinstance(k, ast.Constant) and k.value == "__builtins__" for k in node.keys)
+
+
 class ASTFixer(ast.NodeTransformer):
 
     def visit_Call(self, node):
         # Fix eval() → ast.literal_eval()
-        if isinstance(node.func, ast.Name) and node.func.id == "eval":
+        # eval(text, {"x": x}) needs its variables, which literal_eval() does not know: no fix.
+        extra = [*node.args[1:], *(k.value for k in node.keywords)]
+        if isinstance(node.func, ast.Name) and node.func.id == "eval" and all(map(_without_names, extra)):
+            node.args, node.keywords = node.args[:1], []
             node.func = ast.Attribute(
                 value=ast.Name(id="ast", ctx=ast.Load()),
                 attr="literal_eval",
@@ -74,7 +84,10 @@ class RepairGenerator:
             try:
                 tree = ast.parse(code)
                 fixer = ASTFixer()
+                before = ast.dump(tree)
                 new_tree = fixer.visit(tree)
+                if ast.dump(new_tree) == before:
+                    return code
                 new_tree = add_ast_import(new_tree)
                 
 

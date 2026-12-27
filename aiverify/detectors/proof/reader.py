@@ -480,7 +480,11 @@ class Reader:
                 out = Condition(out.yes & c.yes, out.no | c.no) if isinstance(node.op, ast.And) else \
                     Condition(out.yes | c.yes, out.no & c.no)
             return out
-        return self.truth(self.value(node, state))
+        value = self.value(node, state)
+        if isinstance(value, Text) and value.vars and self._certain(value, state):  # `if name:` for a str
+            something = z3.InRe(value.z(), z3.Plus(one_of(LETTERS)))
+            return Condition(fact(something, value), fact(z3.Not(something), value, ()))
+        return self.truth(value)
 
     def truth(self, value) -> Condition:
         if isinstance(value, Condition):
