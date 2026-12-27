@@ -13,7 +13,7 @@ that must pass five independent checks** before they are accepted.
 | AI agent code (25 held-out programs) | **15/15** found, 0 false alarms (Bandit 11/15 and 4, Semgrep 8/15 and 2) |
 | **Code written by four AI models**, attacked for real | 24 of 114 working programs are vulnerable; reports **15** of them (Bandit 7, Semgrep 5) |
 | **194 real CVEs never used in development**, scored once | points at the fixed function in **40%** (Bandit 36%, not a significant difference; Semgrep 22%) |
-| 266 real CVEs (GitHub Advisory Database) | detected 46% (Bandit 40%), localized 35% (Bandit 26%); used during development |
+| 266 real CVEs (GitHub Advisory Database) | detected 46% (Bandit 40%), localized 34% (Bandit 26%); used during development |
 
 **[Try it in your browser](try/index.html)**: nothing to install, and your code stays on your computer.
 

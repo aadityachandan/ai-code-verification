@@ -31,7 +31,7 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Findings confirmed by exploit replay | **69/72** | n/a |
 | Exploitability vs severity ranking, held-out ROC AUC (2 noise findings, so it says little) | 0.976 vs 0.976 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
-| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **35%** / **18%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **34%** / **18%** | 40% / 26% / 11% |
 
 ### CVEs never used in development
 
@@ -82,7 +82,7 @@ other modules), added sinks such as `asyncio.create_subprocess_shell`, `np.load(
 | Command injection | 6% | 14% | 17% | 18% | **24%** |
 
 The rules for unknown libraries, labelled by a language model (see [Unknown libraries](library-rules.md)), and the fixes below
-brought the total to 92 of 266 (35%).
+brought the total to 92 of 266 (35%). Version 0.9.0 localizes 91 (34%): one earlier match was the type of a token mistaken for a secret.
 
 These changes were guided by misses in this same CVE set, so the later columns are not
 results on unseen CVEs.

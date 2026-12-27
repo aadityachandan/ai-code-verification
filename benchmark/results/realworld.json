@@ -3,14 +3,14 @@
   "all": {
    "advisories": 266,
    "This project (all)": {
-    "detected": 123,
-    "localized": 92,
-    "fix_sensitive": 47
+    "detected": 122,
+    "localized": 91,
+    "fix_sensitive": 48
    },
    "This project (confirmed taint)": {
-    "detected": 21,
-    "localized": 17,
-    "fix_sensitive": 8
+    "detected": 18,
+    "localized": 15,
+    "fix_sensitive": 7
    },
    "Bandit": {
     "detected": 107,
@@ -26,9 +26,9 @@
     "fix_sensitive": 16
    },
    "This project (confirmed taint)": {
-    "detected": 4,
-    "localized": 3,
-    "fix_sensitive": 2
+    "detected": 3,
+    "localized": 2,
+    "fix_sensitive": 1
    },
    "Bandit": {
     "detected": 19,
@@ -44,7 +44,7 @@
     "fix_sensitive": 3
    },
    "This project (confirmed taint)": {
-    "detected": 1,
+    "detected": 0,
     "localized": 0,
     "fix_sensitive": 0
    },
@@ -75,13 +75,13 @@
   "hardcoded_secret": {
    "advisories": 8,
    "This project (all)": {
-    "detected": 6,
-    "localized": 6,
+    "detected": 5,
+    "localized": 5,
     "fix_sensitive": 4
    },
    "This project (confirmed taint)": {
-    "detected": 6,
-    "localized": 6,
+    "detected": 5,
+    "localized": 5,
     "fix_sensitive": 4
    },
    "Bandit": {
@@ -95,7 +95,7 @@
    "This project (all)": {
     "detected": 26,
     "localized": 21,
-    "fix_sensitive": 4
+    "fix_sensitive": 5
    },
    "This project (confirmed taint)": {
     "detected": 7,
@@ -640,11 +640,11 @@
      "fix_sensitive": true
     },
     "This project (confirmed taint)": {
-     "detected": true,
-     "localized": true,
-     "vuln_n": 2,
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
      "fixed_n": 0,
-     "fix_sensitive": true
+     "fix_sensitive": false
     },
     "Bandit": {
      "detected": true,
@@ -2469,10 +2469,10 @@
      "fix_sensitive": false
     },
     "This project (confirmed taint)": {
-     "detected": true,
+     "detected": false,
      "localized": false,
-     "vuln_n": 1,
-     "fixed_n": 1,
+     "vuln_n": 0,
+     "fixed_n": 0,
      "fix_sensitive": false
     },
     "Bandit": {
@@ -5810,17 +5810,17 @@
    "parsed": true,
    "tools": {
     "This project (all)": {
-     "detected": true,
-     "localized": true,
-     "vuln_n": 1,
-     "fixed_n": 2,
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 1,
      "fix_sensitive": false
     },
     "This project (confirmed taint)": {
-     "detected": true,
-     "localized": true,
-     "vuln_n": 1,
-     "fixed_n": 2,
+     "detected": false,
+     "localized": false,
+     "vuln_n": 0,
+     "fixed_n": 1,
      "fix_sensitive": false
     },
     "Bandit": {
@@ -6625,8 +6625,8 @@
     "This project (confirmed taint)": {
      "detected": true,
      "localized": false,
-     "vuln_n": 3,
-     "fixed_n": 3,
+     "vuln_n": 2,
+     "fixed_n": 2,
      "fix_sensitive": false
     },
     "Bandit": {
@@ -6742,15 +6742,15 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 6,
-     "fixed_n": 6,
+     "vuln_n": 4,
+     "fixed_n": 4,
      "fix_sensitive": false
     },
     "This project (confirmed taint)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 4,
-     "fixed_n": 4,
+     "vuln_n": 2,
+     "fixed_n": 2,
      "fix_sensitive": false
     },
     "Bandit": {
@@ -6960,8 +6960,8 @@
      "detected": true,
      "localized": true,
      "vuln_n": 1,
-     "fixed_n": 1,
-     "fix_sensitive": false
+     "fixed_n": 0,
+     "fix_sensitive": true
     },
     "This project (confirmed taint)": {
      "detected": false,
@@ -7486,8 +7486,8 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 14,
-     "fixed_n": 5,
+     "vuln_n": 12,
+     "fixed_n": 3,
      "fix_sensitive": true
     },
     "This project (confirmed taint)": {
@@ -7982,7 +7982,7 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 16,
+     "vuln_n": 11,
      "fixed_n": 1,
      "fix_sensitive": true
     },
@@ -8013,7 +8013,7 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 16,
+     "vuln_n": 11,
      "fixed_n": 1,
      "fix_sensitive": true
     },
@@ -8106,7 +8106,7 @@
     "This project (all)": {
      "detected": true,
      "localized": true,
-     "vuln_n": 16,
+     "vuln_n": 11,
      "fixed_n": 1,
      "fix_sensitive": true
     },
