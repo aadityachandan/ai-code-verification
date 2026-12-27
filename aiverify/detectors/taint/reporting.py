@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 
 from aiverify.detectors.ai_sources import MODEL_OUTPUT, owasp_llm
-from aiverify.detectors.taint.knowledge import CWE, LOCAL_IS_NORMAL, LOCAL_SOURCE, NOT_AN_ENTRY, TAINTED, UNKNOWN
+from aiverify.detectors.taint.knowledge import CWE, LOCAL_IS_NORMAL, LOCAL_SOURCE, NOT_AN_ENTRY, OPERATOR_SOURCE, TAINTED, UNKNOWN
 from aiverify.detectors.taint.syntax import dotted, walk
 from aiverify.utils.scorer import compute_confidence
 
@@ -48,9 +48,15 @@ class Reporting:
             local = confirmed in LOCAL_IS_NORMAL and entries and all(map(LOCAL_SOURCE.match, entries))
             if local:
                 who = "Command-line or standard input reaches"
+            operator = entries and all(map(OPERATOR_SOURCE.match, entries))
+            if operator and not local:
+                who = "Command-line arguments or standard input reach"
+            elif not entries and not owasp:
+                who = "Untrusted data, whose entry point is not known, reaches"
+            severity = "MEDIUM" if local else "HIGH" if operator or not entries and not owasp else "CRITICAL"
             self._add_issue(confirmed, node, f"{who} {what}" + (
                                 "; a prompt injection can control it" if owasp else ""),
-                            "MEDIUM" if local else "CRITICAL", 2,
+                            severity, 2,
                             taint="tainted", sources=sources, sink=sink, **({"owasp": owasp} if owasp else {}))
             self._edge_to_sink(node, label or what)
         elif value == UNKNOWN:

@@ -5,11 +5,29 @@ from __future__ import annotations
 import ast
 import re
 
-from aiverify.detectors.taint.knowledge import CLEAN, SQL_SHAPE_RE, SQL_UPPER_RE, TAINTED
+from aiverify.detectors.taint.knowledge import CLEAN, NOT_AN_ENTRY, QUERY_BUILDERS, SQL_SHAPE_RE, SQL_UPPER_RE, TAINTED
 from aiverify.detectors.taint.syntax import walk
 
 
 class SqlText:
+    def _is_query_object(self, node) -> bool:
+        """`sa.select(t).where(t.c.id == x)` or a variable that holds one, as opposed to SQL text."""
+        if isinstance(node, ast.Name):
+            return node.id in self._queries
+        while isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name):
+                return func.id in QUERY_BUILDERS and self._from_imports.get(func.id, "").startswith("sqlalchemy")
+            if not isinstance(func, ast.Attribute):
+                return False
+            if func.attr in QUERY_BUILDERS and not isinstance(func.value, ast.Constant) \
+                    and (func.attr != "join" or self._is_query_object(func.value)):
+                return True
+            node = func.value
+            if isinstance(node, ast.Name):
+                return node.id in self._queries
+        return False
+
     @staticmethod
     def _const_fragments(node) -> list[str]:
         """The literal pieces of an interpolated SQL string, longest-first, for matching the
@@ -67,10 +85,12 @@ class SqlText:
             # an enclosing build on the same line is the same statement
             reported_lines.add(node.lineno)
             if value == TAINTED:
+                sources = sorted(getattr(self, "_sql_prov", {}).get(key, set()))
+                known = any(not NOT_AN_ENTRY.match(s) for s in sources)
                 self._add_issue("SQLInjection", node,
                                 "SQL statement built from attacker-controlled input "
-                                "(use bound parameters)", "CRITICAL", 2, taint="tainted",
-                                sources=sorted(getattr(self, "_sql_prov", {}).get(key, set())),
+                                "(use bound parameters)", "CRITICAL" if known else "HIGH", 2, taint="tainted",
+                                sources=sources,
                                 sink=f"SQL text (line {node.lineno})",
                                 sql_fragments=self._const_fragments(node))
             else:

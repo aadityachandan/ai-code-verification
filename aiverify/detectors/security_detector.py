@@ -94,6 +94,7 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
         self._derived: dict[str, set] = {}  # path/URL variable -> names it was built from
         self._slash_checked: set[str] = set()  # names of which only a leading "/" was checked
         self._knows_double_slash = False
+        self._queries: set[str] = set()  # names that hold a query object, not SQL text
         self._uploads: set[str] = set()  # names that hold an uploaded file, not a file name
         self._ret_prov: dict[str, set] = {}
         self._fn_stack: list[FunctionInfo] = []
@@ -139,6 +140,8 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
                 a = fn.node.args
                 fn.is_tool = True
                 fn.model_params = {p.arg for p in a.posonlyargs + a.args if AISources.model_chooses(p)}
+        # `import app.reports`, then app.reports.execute(name): a function of that module, not a database
+        self._modules = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
         self._prepare_fetches(tree)
         self._prepass(tree)
         self._prepared = True

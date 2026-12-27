@@ -7,7 +7,7 @@ import re
 from typing import Optional
 
 from aiverify.detectors.taint.knowledge import (
-    LABEL_VALUE_RE, MONGO_URI_RE, NOT_SECRET_VALUES, SECRET_NAME_RE, SECRET_VALUE_RES,
+    ABOUT_A_SECRET, FILLED_IN_LATER, LABEL_VALUE_RE, MONGO_URI_RE, NOT_SECRET_VALUES, SECRET_NAME_RE, SECRET_VALUE_RES,
 )
 
 
@@ -27,7 +27,7 @@ class HardcodedSecrets:
                 return None
             if len(text) < 4 or re.fullmatch(r"[a-z_]+", text) and low in name.lower():
                 return None
-            if name.upper().endswith(("_FIELD", "_NAME", "_KEY_NAME", "_LABEL", "_PROMPT", "_URL")):
+            if name.upper().endswith(ABOUT_A_SECRET) or FILLED_IN_LATER.fullmatch(text):
                 return None
             # Label-like values ("HIGH", "CWE-798", "hardcoded_secret") are enum/config
             # constants, not credentials.

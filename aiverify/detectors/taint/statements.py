@@ -186,6 +186,7 @@ class Statements:
             fixed_host = value == TAINTED and rhs is not None and self._url_host(rhs, env, value) != TAINTED
             env[target.id] = value
             env.pop(target.id + HOST, None)
+            (self._queries.add if self._is_query_object(rhs) else self._queries.discard)(target.id)
             if fixed_host:  # attacker data, but not in the part of a URL that picks the server
                 env[target.id + HOST] = CLEAN
             kind = self._type_of(rhs) if rhs is not None else None

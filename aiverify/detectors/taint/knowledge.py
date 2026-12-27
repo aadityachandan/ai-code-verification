@@ -82,7 +82,7 @@ OPTION_PROGRAMS = {"git", "hg", "svn", "ssh", "scp", "sftp", "rsync", "tar", "zi
                    "ansible-playbook", "psql", "pg_dump", "mysql", "mysqldump", "chromium", "chrome", "java",
                    "latex", "pdflatex", "xelatex", "gs", "convert", "magick", "pandoc", "gdb", "vim", "less"}
 # `sandbox.execute(code)`, `tool.execute(args)`: not a database
-NOT_A_DATABASE = re.compile(r"(?i)sandbox|action|plugin|handler|executor|runner|tool|kernel|interpreter|shell|command|workflow|pipeline")
+NOT_A_DATABASE = re.compile(r"(?i)sandbox|report|task|job|action|plugin|handler|executor|runner|tool|kernel|interpreter|shell|command|workflow|pipeline")
 # "https://host/..." or "{base}/...": the server is already decided
 URL_HOST_DONE = re.compile(r"^(?:\w+://[^/?#]+|(?!\w+:/)[^/?#]+)[/?#]")
 # is_safe_url(x), _validate_path(x), is_allowed(x): a check the project wrote for this purpose
@@ -94,9 +94,18 @@ LOCAL_SOURCE = re.compile(r"^(?:sys\.argv|sys\.stdin|input\(\)|raw_input\(\))")
 # Calls that end the request or the program by raising
 NEVER_RETURN = {"abort", "exit", "_exit", "quit", "fail", "throw"}
 NOT_AN_ENTRY = re.compile(r"^(?:tainted argument|_*[A-Z]\w*\.\w+)")  # says where data was kept, not where it came in
+# Belongs to somebody who can already run commands here, so reaching a shell gains them nothing
+OPERATOR_SOURCE = re.compile(r"^sys\.(?:argv|stdin)")
+# frappe.get_doc("Terms", name), repo.find_by_id(key): the argument picks a stored value, it is not the value
+LOOKUP = re.compile(r"^(?:get|find|fetch|lookup|retrieve|query|select)(?:_\w+)?$|^(?:first|one|scalar)(?:_\w+)?$")
+# ... but these return (a part of) the text they are given, or data from the other side
+NOT_A_LOOKUP = re.compile(r"^(?:re|regex|json|yaml|bs4|html|base64|codecs|string|textwrap|urllib|requests|httpx|aiohttp|urllib3)(?:\.|$)")
 LOCAL_IS_NORMAL = {"PathTraversal", "SSRF"}
 MAX_SOURCES = 8  # attacker entry points remembered per function parameter
 HOST = "\0host"  # env key suffix: taint of the host part of a URL variable
+# sa.select(users).where(...), users.insert().values(...): the library binds the values
+QUERY_BUILDERS = {"select", "insert", "update", "delete", "select_from", "where", "join", "outerjoin", "order_by", "group_by",
+                  "having", "returning", "filter_by", "on_conflict_do_update", "on_conflict_do_nothing"}
 SQL_METHODS = {"execute", "executemany", "executescript", "raw", "mogrify"}
 SQL_FUNCS = {"pd.read_sql", "pd.read_sql_query", "pandas.read_sql", "pandas.read_sql_query",
              "read_sql", "read_sql_query", "RawSQL", "django.db.models.expressions.RawSQL",
@@ -177,6 +186,10 @@ SECRET_VALUE_RES = [
 ]
 MONGO_URI_RE = re.compile(r"mongodb(\+srv)?://[^:/\s]+:[^@/\s]+@")
 LABEL_VALUE_RE = re.compile(r"[A-Z]+(?:[-_][A-Z0-9]+)*|[a-z]+(?:_[a-z]+)+")
+# AUTH_TYPE = "ldap", TOKEN_HEADER = "X-Auth-Token", password_sql = "PASSWORD(%(password)s)": about a secret
+ABOUT_A_SECRET = ("_FIELD", "_NAME", "_LABEL", "_PROMPT", "_URL", "_TYPE", "_SQL", "_HEADER", "_ALGORITHM", "_ENCODING", "_PLACEHOLDER", "_FROM")
+# "%(password)s", "<hidden>", "--------", "urn:ietf:...", "HS256"
+FILLED_IN_LATER = re.compile(r".*%\(\w+\)s.*|<[^<>]*>|[\W_]+|urn:.*|(?:HS|RS|ES|PS)\d{3}|(?i:true|false|bearer)")
 # Values that are clearly not secrets even when the name looks like one.
 NOT_SECRET_VALUES = {"", "password", "passwd", "secret", "token", "api_key", "apikey",
                      "changeme", "none", "null", "xxx", "***", "<password>", "your-password"}

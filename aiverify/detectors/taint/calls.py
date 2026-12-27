@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 
 from aiverify.detectors.taint.knowledge import (
-    CLEAN, HOST, HTTP_CLIENT_FUNCS, MAX_SOURCES, MUTATORS, SANITIZERS, TAINTED, UNKNOWN,
+    CLEAN, HOST, HTTP_CLIENT_FUNCS, LOOKUP, MAX_SOURCES, MUTATORS, NOT_A_LOOKUP, SANITIZERS, TAINTED, UNKNOWN,
 )
 from aiverify.detectors.taint.model import FunctionInfo
 from aiverify.detectors.taint.syntax import decorator_name, dotted, walk
@@ -85,6 +85,13 @@ class Calls:
             target = self._project_target(node)
             if target is not None:
                 return self._call_across(node, target, args, kwargs, env)
+
+        if receiver != TAINTED and LOOKUP.match(short) and not NOT_A_LOOKUP.match(name) and name not in HTTP_CLIENT_FUNCS \
+                and name.rpartition(".")[0] not in self._http_clients:
+            rest = args[1:] if short == "get" else []  # d.get(key, default)
+            keys = [a for a in [*args, *kwargs.values()] if a == TAINTED]
+            found = max([receiver, *rest, *([UNKNOWN] if keys else [*args, *kwargs.values()])] or [CLEAN])
+            return found
 
         # Unknown callee: result is as tainted as anything that went in.
         return max([receiver, *args, *kwargs.values()] or [CLEAN])

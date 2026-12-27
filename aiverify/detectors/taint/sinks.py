@@ -7,6 +7,7 @@ import re
 from typing import Optional
 
 from aiverify.detectors import library_rules
+from aiverify.detectors.taint.fetches import passed_on
 from aiverify.detectors.taint.knowledge import (
     CLEAN, CWE, DESERIALIZERS, DESERIALIZERS_IF, DESERIALIZERS_UNLESS, EXEC_FUNCS, HIDDEN_EVAL, HTTP_CLIENT_FUNCS,
     LAUNCHERS, NOT_A_DATABASE, OPTION_PROGRAMS, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS,
@@ -104,11 +105,13 @@ class Sinks:
                                         "unverified origin (argument/option injection)")
 
         elif isinstance(node.func, ast.Attribute) and short in SQL_METHODS and node.args \
+                and dotted(node.func.value) not in self._modules \
                 and not NOT_A_DATABASE.search((dotted(node.func.value) or "").split(".")[-1]):
             q = node.args[0]
             self._consume_sql(q)
-            if not isinstance(q, ast.Constant):
-                self._sink(node, first, "SQLInjection", "SQLInjectionRisk", f"SQL {short}()")
+            if not isinstance(q, ast.Constant) and not self._is_query_object(q):
+                self._sink(node, first, "SQLInjection", "SQLInjectionRisk", f"SQL {short}()",
+                           risk_severity="MEDIUM" if self._as_given(q) else "HIGH")
         elif (name in SQL_FUNCS or short in ("read_sql", "read_sql_query", "RawSQL")) \
                 and node.args and not isinstance(node.args[0], ast.Constant):
             self._consume_sql(node.args[0])
@@ -116,7 +119,8 @@ class Sinks:
 
         elif name in PATH_SINKS or (short in ("open", "send_file") and name.startswith(("io.", "codecs.", "flask."))):
             if node.args and not isinstance(node.args[0], ast.Constant):
-                self._sink(node, first, "PathTraversal", "PathTraversalRisk", f"{name}() path")
+                self._sink(node, first, "PathTraversal", "PathTraversalRisk", f"{name}() path",
+                           risk_severity="HIGH" if self._is_built(node.args[0]) else "MEDIUM")
         elif short in ("read_text", "read_bytes", "write_text", "write_bytes", "open") \
                 and isinstance(node.func, ast.Attribute):
             recv = self._eval(node.func.value, env)
@@ -141,6 +145,15 @@ class Sinks:
             if loader_name not in SAFE_YAML_LOADERS:
                 self._sink(node, first, "UnsafeDeserialization", "UnsafeDeserializationRisk",
                            "yaml.load() without SafeLoader")
+
+    def _as_given(self, node) -> bool:
+        """`def run(self, query): cursor.execute(query)`: whoever calls it writes the SQL."""
+        return bool(self._fn_stack and passed_on(self._fn_stack[-1].node, node))
+
+    def _is_built(self, node) -> bool:
+        """Is this path put together from parts here? `open(path)` alone says little."""
+        return isinstance(node, (ast.BinOp, ast.JoinedStr)) or bool(self._derivation(node)) \
+            or isinstance(node, ast.Name) and node.id in self._derived
 
     def _check_learned_sink(self, node, args, kwargs, env):
         qualified, rule = self._learned[id(node)]
