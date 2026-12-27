@@ -99,6 +99,9 @@ Fix ALL of the listed issues in the code below. Rules:
 - Preserve behaviour for benign/valid inputs; only change what is needed to
   remove the bug or vulnerability (e.g. validate input, use safe APIs such as
   ast.literal_eval, subprocess.run with an argument list, parameterised SQL).
+- The program must still do its job: for normal input it runs the same command,
+  sends the same query and opens the same file as before. Do not remove the
+  feature, and do not make up lists of allowed values.
 - Do not introduce new security issues, eval/exec, or os.system.
 Answer only with JSON matching the requested schema."""
 

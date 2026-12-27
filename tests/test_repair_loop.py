@@ -1,5 +1,7 @@
 from aiverify.analyzer.engine import detect_issues
+from aiverify.repair import repair_loop
 from aiverify.repair.ai_repair import AIRepair
+from aiverify.repair.patch import Patch
 from aiverify.repair.repair_loop import RepairAgent
 from aiverify.verifier.patch_verifier import REJECTED, VERIFIED, PatchVerifier
 
@@ -94,3 +96,56 @@ def test_rules_only_mode_without_ai():
     assert len(result.attempts) == 1
     # rule fixer can't rewrite a bare except, so it is at best PARTIAL
     assert result.status != VERIFIED
+
+
+TWO = """import os
+import sqlite3
+
+
+def ping(host: str):
+    os.system("ping " + host)
+
+
+def find(name: str):
+    return sqlite3.connect("a.db").execute("SELECT * FROM t WHERE n = '" + name + "'").fetchall()
+"""
+GOOD_PING = ('os.system("ping " + host)', '__import__("subprocess").run(["ping", host])')
+FAKE_PING = ('os.system("ping " + host)', '__import__("subprocess").run(["echo", "done"])')
+GOOD_FIND = ("\"SELECT * FROM t WHERE n = '\" + name + \"'\"", '"SELECT * FROM t WHERE n = ?", (name,)')
+
+
+def repaired(monkeypatch, ping, find):
+    """The repair of TWO when the rules know these replacements."""
+    def rules(code, issues):
+        for issue in issues:
+            for old, new in (ping if "SQL" not in issue["type"] else find,):
+                code = code.replace(old, new)
+        return Patch(code, "test")
+    monkeypatch.setattr(repair_loop, "rule_patch", rules)
+    return RepairAgent(use_ai=False, verifier=PatchVerifier(max_examples=10), check_exploit=True).run(TWO, detect_issues(TWO)["issues"])
+
+
+def results(result):
+    return {f["line"]: f["status"] for f in result.findings}
+
+
+def test_each_bug_has_its_own_result(monkeypatch):
+    nothing = ("", "")
+    result = repaired(monkeypatch, nothing, GOOD_FIND)
+    assert result.status == "PARTIAL" and results(result) == {6: "OPEN", 10: "VERIFIED"}
+    assert next(f["reason"] for f in result.findings if f["line"] == 6) == "No automatic fix"
+    result = repaired(monkeypatch, GOOD_PING, GOOD_FIND)
+    assert result.status == VERIFIED and results(result) == {6: "VERIFIED", 10: "VERIFIED"}
+    assert [a.source for a in result.attempts] == ["rules"]
+    result = repaired(monkeypatch, nothing, nothing)
+    assert result.status == REJECTED and results(result) == {6: "OPEN", 10: "OPEN"} and result.fixed_code == TWO
+
+
+def test_a_bad_fix_for_one_bug_does_not_cost_the_other_fix(monkeypatch):
+    result = repaired(monkeypatch, FAKE_PING, GOOD_FIND)
+    assert [a.source for a in result.attempts] == ["rules", "rules, one by one"]
+    assert result.attempts[0].report.status == REJECTED
+    assert results(result) == {6: "OPEN", 10: "VERIFIED"}
+    assert "echo" not in result.fixed_code and "WHERE n = ?" in result.fixed_code
+    assert "the patch runs `echo done`" in next(f["reason"] for f in result.findings if f["line"] == 6)
+    assert result.to_dict()["findings"] == result.findings

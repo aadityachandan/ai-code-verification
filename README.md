@@ -29,7 +29,7 @@ flowchart LR
   A[Python code] --> B[Find<br>follow attacker input to dangerous calls]
   B --> Z[Rule out<br>Z3 proves that a check holds] --> C[Prove<br>replay the attack in a sandbox]
   C --> D[Fix<br>rules, then optionally a language model]
-  D --> E{Parses? Clean scan?<br>Same behaviour? Attacks fail?}
+  D --> E{Parses? Clean scan?<br>Still does its job? Attacks fail?}
   E -->|yes| F[Verified fix]
   E -->|no| D
 ```

@@ -125,7 +125,7 @@ def suggest_fix(code: str) -> dict:
     out = {"status": result.status if run else _static_status(result.best and result.best.report),
            "fixed_code": result.fixed_code, "diff": result.diff,
            "checks": _checks(result.best.report) if result.best and result.best.report else []}
-    return out if run else {**out, "note": STATIC_NOTE}
+    return {**out, "findings": result.findings} if run else {**out, "note": STATIC_NOTE}
 
 
 def _static_status(report) -> str:
@@ -146,7 +146,7 @@ def verify_fix(original_code: str, fixed_code: str) -> dict:
                                     check_exploit=run)
     out = {"status": report.status if run else _static_status(report), "checks": _checks(report),
            "resolved": report.resolved, "remaining": report.remaining, "new": report.new_issues}
-    return out if run else {**out, "note": STATIC_NOTE}
+    return {**out, "findings": report.findings} if run else {**out, "note": STATIC_NOTE}
 
 
 def create_server():

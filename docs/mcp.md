@@ -18,8 +18,8 @@ Other clients (Cursor, VS Code, Claude Desktop) take the same command in their J
 |---|---|
 | `scan_code` | Finds vulnerabilities in a piece of code |
 | `scan_path` | Scans a file or folder of the workspace, including data flow between files |
-| `suggest_fix` | Applies the rule-based fixes and reports which checks the result passed |
-| `verify_fix` | Checks whether a proposed fix really removes the vulnerabilities |
+| `suggest_fix` | Applies the rule-based fixes and reports which checks the result passed, for every finding |
+| `verify_fix` | Checks whether a proposed fix really removes the vulnerabilities and, if it may run code, still does the job |
 
 ## What the server will not do
 

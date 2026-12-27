@@ -374,6 +374,21 @@ def fix_arguments(tree, line) -> bool:
     return False
 
 
+def _leave_out_empty(argv, call, par) -> None:
+    """In `"tar czf x.tgz " + target + " " + extra` the shell drops an empty `extra`; a list would pass "" on.
+    Only for parameters that are empty by default: def backup(target, extra="")"""
+    fn = par.get(call)
+    while fn is not None and not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        fn = par.get(fn)
+    if fn is None or not isinstance(argv, ast.List):
+        return
+    a = fn.args
+    given = list(zip((a.posonlyargs + a.args)[::-1], a.defaults[::-1])) + list(zip(a.kwonlyargs, a.kw_defaults))
+    optional = {p.arg for p, default in given if isinstance(default, ast.Constant) and default.value == ""}
+    argv.elts = [ast.Starred(ast.IfExp(e, ast.List([e], ast.Load()), ast.List([], ast.Load())), ast.Load())
+                 if isinstance(e, ast.Name) and e.id in optional else e for e in argv.elts]
+
+
 def fix_command(tree, line) -> bool:
     def is_cmd(c):
         name = resolve(tree, c.func)
@@ -402,10 +417,12 @@ def fix_command(tree, line) -> bool:
         if assigns:
             for a, value in zip(assigns, argvs):
                 add_separator(value)
+                _leave_out_empty(value, call, par)
                 a.value = value
             new_arg = arg
         else:
             add_separator(argv)
+            _leave_out_empty(argv, call, par)
             new_arg = argv
         if name == "os.system":
             # os.system returns the exit status; subprocess.call returns the return code

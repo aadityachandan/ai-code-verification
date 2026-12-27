@@ -20,6 +20,10 @@ DEFAULT_EXCLUDES = [".git", ".venv", "venv", "env", "__pycache__", "node_modules
                     "dist", ".tox", ".mypy_cache", ".pytest_cache", "site-packages"]
 
 
+ICONS = {"VERIFIED": "✅", "PARTIAL": "⚠️", "REJECTED": "❌", "OPEN": "❌"}
+RESULTS = {"VERIFIED": "fixed and verified", "PARTIAL": "changed, but not fully verified", "OPEN": "still there"}
+
+
 def _scored(issues, repair):
     out = []
     for issue in issues:
@@ -268,7 +272,14 @@ def print_report(path, data):
     if rep["ai_error"]:
         print(f"  AI: {rep['ai_error']}")
 
-    print(f"\n✅ Result: {rep['status']}")
+    print(f"\n{ICONS.get(rep['status'], '')} Result: {rep['status']}")
+    findings = rep["findings"]
+    if findings:
+        done = sum(f["status"] == "VERIFIED" for f in findings)
+        print(f"  {done} of {len(findings)} finding(s) fixed and verified")
+        for f in findings:
+            print(f"  {ICONS[f['status']]} {f['type']} (line {f['line']}): {RESULTS[f['status']]}"
+                  + (f". {f['reason']}" if f["reason"] else ""))
     if rep["diff"]:
         print("\n" + rep["diff"])
 
