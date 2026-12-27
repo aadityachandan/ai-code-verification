@@ -29,6 +29,8 @@ Statements are analysed in order; branches are analysed separately and joined.
 - **Verdicts at sinks:** TAINTED → confirmed finding (e.g. `CommandInjection`, CRITICAL);
   UNKNOWN → risk finding (e.g. `OSCommand`, HIGH); CLEAN → nothing, except inherently
   dangerous APIs.
+- **Fetched addresses:** when a function downloads whatever address its caller passes and nothing in the scanned code calls it, that is
+  a medium `SSRFRisk`. If the code does call it, those calls decide. Checking only that an address starts with `https://` does not count as a check.
 
 Classes: command and argument (option) injection, code, SQL and template injection, path traversal and tar-slip,
 deserialisation, SSRF, XSS, open redirect, XXE, hard-coded secrets, JWT without

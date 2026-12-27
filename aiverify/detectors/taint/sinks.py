@@ -20,15 +20,15 @@ class Sinks:
         first = args[0] if args else kwargs.get("args", kwargs.get("cmd", CLEAN))
         self._check_config_sinks(node, name, short)
 
-        if name in HTTP_CLIENT_FUNCS or (name.split(".")[0] in ("requests", "httpx", "session", "client")
-                                         and short in ("get", "post", "put", "patch", "delete",
-                                                       "head", "request", "stream")
-                                         and name.split(".")[0] in ("requests", "httpx")):
-            url_idx = 1 if short == "request" else 0
+        if name in HTTP_CLIENT_FUNCS or (name.split(".")[0] in ("requests", "httpx") or name.rpartition(".")[0] in self._http_clients) \
+                and short in ("get", "post", "put", "patch", "delete", "head", "request", "stream"):
+            url_idx = 1 if short in ("request", "stream") else 0
             url = args[url_idx] if len(args) > url_idx else kwargs.get("url", CLEAN)
             url_node = node.args[url_idx] if len(node.args) > url_idx else next(
                 (k.value for k in node.keywords if k.arg == "url"), None)
             url = self._url_host(url_node, env, url)
+            if url == UNKNOWN:
+                self._note_fetch(node, url_node, name)
             self._sink(node, url, "SSRF", "SSRF", f"{name}() URL", report_unknown=False)
             return
         if name in TEMPLATE_FUNCS or short == "from_string":

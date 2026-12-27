@@ -32,6 +32,7 @@ The engine is split by topic in `aiverify/detectors/taint/`:
     objects            attacker data stored in object attributes
     guards             conditions that validate a value
     sinks, sql_text    dangerous calls, and SQL built as text
+    fetches            requests to an address that the caller of a function chooses
     settings           unsafe options, no taint needed
     hardcoded_secrets  passwords and keys in the source
     reporting          findings, flow edges, where a value came from
@@ -52,6 +53,7 @@ from aiverify.detectors.ai_sources import TOOL_ARGUMENT, AISources
 from aiverify.detectors.proof import Prover
 from aiverify.detectors.taint.calls import Calls
 from aiverify.detectors.taint.expressions import Expressions
+from aiverify.detectors.taint.fetches import Fetches
 from aiverify.detectors.taint.guards import Guards
 from aiverify.detectors.taint.hardcoded_secrets import HardcodedSecrets
 from aiverify.detectors.taint.knowledge import MODELLED, TAINTED
@@ -64,7 +66,7 @@ from aiverify.detectors.taint.sql_text import SqlText
 from aiverify.detectors.taint.statements import Statements
 
 
-class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
+class SecurityDetector(Statements, Expressions, Calls, Objects, Guards, Fetches,
                        Sinks, SqlText, Settings, HardcodedSecrets, Reporting):
     """Analyses one file. Each base class holds one part of the engine (see the table above)."""
 
@@ -137,6 +139,7 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
                 a = fn.node.args
                 fn.is_tool = True
                 fn.model_params = {p.arg for p in a.posonlyargs + a.args if AISources.model_chooses(p)}
+        self._prepare_fetches(tree)
         self._prepass(tree)
         self._prepared = True
 
@@ -171,6 +174,7 @@ class SecurityDetector(Statements, Expressions, Calls, Objects, Guards,
 
     def finish(self):
         self._report_sql_builds()
+        self._report_fetches()
         self._drop_shadowed_risks()
         self._prover = Prover(self._tree)
         self._rule_out()

@@ -173,6 +173,8 @@ class RepairGenerator:
             fix = "Use json / yaml.safe_load instead of pickle-style deserializers"
         elif issue_type in ("PathTraversal", "PathTraversalRisk", "TarSlip"):
             fix = "Resolve the path and reject anything outside the base directory"
+        elif issue_type in ("SSRF", "SSRFRisk"):
+            fix = "Allow only known hosts, or refuse addresses that resolve to a private network"
         elif issue_type == "OpenRedirect":
             fix = "Only redirect to local paths"
         elif issue_type in ("TemplateInjection", "TemplateInjectionRisk"):

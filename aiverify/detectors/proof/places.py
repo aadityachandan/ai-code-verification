@@ -257,7 +257,7 @@ PLACES = {
     "CommandInjection": shell, "OSCommand": shell, "SQLInjection": sql, "SQLInjectionRisk": sql,
     "PathTraversal": path, "PathTraversalRisk": path, "EvalTainted": code, "EvalUsage": code, "ExecTainted": code,
     "ExecUsage": code, "XSS": markup, "XSSRisk": markup, "TemplateInjection": template,
-    "TemplateInjectionRisk": template, "OpenRedirect": redirect, "SSRF": server,
+    "TemplateInjectionRisk": template, "OpenRedirect": redirect, "SSRF": server, "SSRFRisk": server,
 }
 
 
@@ -281,7 +281,7 @@ def argument(node, kind: str, sink: str):
         runs_shell = isinstance(shell_on, ast.Constant) and shell_on.value is True or short in (
             "system", "popen", "getoutput", "getstatusoutput", "create_subprocess_shell", "exec_command")
         return first if runs_shell else None
-    if kind == "SSRF":
+    if kind in ("SSRF", "SSRFRisk"):
         at = 1 if short in ("request", "stream") else 0
         return node.args[at] if len(node.args) > at else keywords.get("url")
     if kind in ("PathTraversal", "PathTraversalRisk") and sink.startswith("Path."):

@@ -23,6 +23,7 @@ BASE_CONFIDENCE = {
 
     # 🌐 Web (Phase 6)
     "SSRF": 85,
+    "SSRFRisk": 50,
     "TemplateInjection": 88,
     "TemplateInjectionRisk": 60,
     "XSS": 85,
