@@ -85,3 +85,8 @@ pytest
 `aiverify/` is the scanner, verifier, repair and server. `web/` is the frontend, `benchmark/` the test sets and results.
 [`experiments/`](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/README.md) holds ideas that were built, measured and not good enough to ship, such as
 [a small model trained to write fixes](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/README.md).
+
+## License
+
+[MIT](https://github.com/aadityachandan/ai-code-verification/blob/main/LICENSE): use it, change it and share it, as long as the copyright notice stays with it.
+Parts from other projects are listed in the [third-party notices](https://github.com/aadityachandan/ai-code-verification/blob/main/THIRD_PARTY_NOTICES.md).

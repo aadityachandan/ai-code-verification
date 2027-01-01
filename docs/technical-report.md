@@ -25,13 +25,13 @@ reach this?* and *does the fix really remove the attack without changing behavio
 | Evaluation | aiverify | Bandit |
 |---|---|---|
 | **194 unseen CVEs**, localized, scored once (p = 0.15) | **40%** | 36% |
-| Held-out F1 (22 vulnerable / 12 safe) | **90.9%** | 79.1% |
-| Held-out false-positive rate | **16.7%** | 33.3% |
+| Held-out F1 (22 vulnerable / 12 safe) | **95.2%** | 79.1% |
+| Held-out false-positive rate | **0 of 12** | 4 of 12 |
 | Real vulnerable apps: found / false positives | **13/13 / 2** | 11/13 / 6 |
 | Findings confirmed by exploit replay | **69/72** | n/a |
 | Exploitability vs severity ranking, held-out ROC AUC (2 noise findings, so it says little) | 0.976 vs 0.976 | n/a |
 | Wrong fixes accepted after checking (35 held out) | **0** | 17 (re-scan only) |
-| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **35%** / **18%** | 40% / 26% / 11% |
+| 266 real CVEs: detected / localized / fix-sensitive | **46%** / **34%** / **18%** | 40% / 26% / 11% |
 
 ### CVEs never used in development
 
@@ -82,13 +82,13 @@ other modules), added sinks such as `asyncio.create_subprocess_shell`, `np.load(
 | Command injection | 6% | 14% | 17% | 18% | **24%** |
 
 The rules for unknown libraries, labelled by a language model (see [Unknown libraries](library-rules.md)), and the fixes below
-brought the total to 92 of 266 (35%).
+brought the total to 92 of 266 (35%). Version 0.9.0 localizes 91 (34%): one earlier match was the type of a token mistaken for a secret.
 
 These changes were guided by misses in this same CVE set, so the later columns are not
 results on unseen CVEs.
 
-The held-out false-positive rate (16.7%) and the false positives on the real vulnerable
-apps (2) did not change. Confirmed-taint findings stay rare on CVEs (5%) because only the
+These steps left the held-out false-positive rate (2 of 12 at that time) and the false positives on the real vulnerable
+apps (2) unchanged. Confirmed-taint findings stay rare on CVEs (5%) because only the
 files the fix changed are scanned and the input usually enters elsewhere.
 
 The three unconfirmed findings are deliberate: when a local command-line user supplies
@@ -215,6 +215,9 @@ same small programs, half of them meant to look right and fail. The prover was c
 Each fix was labelled by attacking it for real. The first labels were too kind: the checker refused five fixes that
 our attacks could not break, and a longer list of attacks showed that all five can be bypassed. Of the 48 fixes that Gemini called
 correct, 6 can be bypassed. The programs are small and the attacks are ours, so a label "works" means that no attack we know succeeds.
+
+The author's own 16 good held-out fixes are all accepted now, against 6 in the first run, and still none of the 35 bad ones. The checker was
+changed after those fixes were seen, so only the first run is a fair result.
 
 ### A model that looks for holes in the checker
 

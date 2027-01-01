@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,8 @@ version = "0.9.0"
 description = "Taint-analysis security scanner for Python with verified, AI-assisted repair"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 keywords = ["security", "static-analysis", "taint-analysis", "sast", "sarif", "llm"]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -37,6 +39,8 @@ aiverify-mcp = "aiverify.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/aadityachandan/ai-code-verification"
+"Live demo" = "https://aadityachandan.github.io/ai-code-verification/try/"
+Documentation = "https://aadityachandan.github.io/ai-code-verification/"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
