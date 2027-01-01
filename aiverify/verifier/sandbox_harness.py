@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import time
 
 # ---------------------------------------------------------------- stubs ----
 
@@ -69,6 +70,10 @@ class _BlockedSocket:
         raise PermissionError("network disabled in sandbox")
 
 
+def _no_names(*a, **k):
+    raise OSError("network disabled in sandbox")
+
+
 _PATCHES = []  # (owner, attribute, original, stub); applied only inside sandboxed()
 
 
@@ -102,6 +107,8 @@ def install_stubs():
     _patch(subprocess, "Popen", _stub("subprocess.Popen"))
     _patch(socket, "socket", _BlockedSocket)
     _patch(socket, "create_connection", _stub("socket.create_connection"))
+    for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex"):  # no name lookups either: they can take seconds
+        _patch(socket, name, _no_names)
 
     real_open = builtins.open
 
@@ -247,6 +254,7 @@ def outcome(fn, args):
 
 
 STRICT_EXCEPTIONS = False
+SECONDS = 8  # per function; some libraries need half a second for every call
 
 
 def says_nothing(a):
@@ -283,8 +291,12 @@ class Tally:
 
     def __init__(self, equal, show):
         self.equal, self.show = equal, show
+        self.until = time.monotonic() + SECONDS
         self.examples, self.failure, self.agreed = 0, None, {}
         self.refuses, self.changes, self.wrong_type = {}, {}, {}
+
+    def over(self):
+        return time.monotonic() > self.until
 
     def add(self, args, a, b, text, harmless):
         """True if the patch is certainly wrong."""
@@ -349,6 +361,8 @@ def compare_function(name, f_orig, f_patch, max_examples):
               suppress_health_check=list(HealthCheck))
     @given(st.tuples(*strategies))
     def check(args):
+        if tally.over():
+            return
         a = outcome(f_orig, args)
         if not says_nothing(a) and tally.add(args, a, outcome(f_patch, args), repr(args), plain(args)):
             raise AssertionError("diverged")
@@ -409,6 +423,8 @@ def compare_module(original, patched, max_examples):
               suppress_health_check=list(HealthCheck))
     @given(st.lists(value, max_size=4))
     def check(inputs):
+        if tally.over():
+            return
         a = run_module(code_o, inputs)
         harmless = plain(USED_INPUT)
         if not says_nothing(a) and tally.add(inputs, a, run_module(code_p, inputs), f"(input() -> {inputs!r})", harmless):

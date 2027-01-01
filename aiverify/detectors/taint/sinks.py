@@ -9,7 +9,7 @@ from typing import Optional
 from aiverify.detectors import library_rules
 from aiverify.detectors.taint.fetches import passed_on
 from aiverify.detectors.taint.knowledge import (
-    CLEAN, CWE, DESERIALIZERS, DESERIALIZERS_IF, DESERIALIZERS_UNLESS, EXEC_FUNCS, HIDDEN_EVAL, HTTP_CLIENT_FUNCS,
+    CLEAN, CWE, DESERIALIZERS, DESERIALIZERS_IF, DESERIALIZERS_UNLESS, EXEC_FUNCS, HIDDEN_EVAL, HOST, HTTP_CLIENT_FUNCS,
     LAUNCHERS, MARKUP, NOT_A_DATABASE, OPTION_PROGRAMS, PATH, PATH_SINKS, REDIRECT_FUNCS, SAFE_YAML_LOADERS, SHELL_FUNCS, SHELLS, SITE,
     SQL_FUNCS, SQL_METHODS, SUBPROCESS_FUNCS, TAINTED, TEMPLATE_FUNCS, UNKNOWN, UNSAFE_MARKUP, XML_PARSERS,
 )
@@ -28,6 +28,10 @@ class Sinks:
             url_node = node.args[url_idx] if len(node.args) > url_idx else next(
                 (k.value for k in node.keywords if k.arg == "url"), None)
             url = self._url_host(url_node, env, url)
+            if url != CLEAN and isinstance(url_node, ast.Call) and dotted(url_node.func) in self._address_checkers or \
+                    url == TAINTED and isinstance(url_node, ast.Name) and env.get(url_node.id + HOST) == CLEAN and self._address_checkers:
+                self._check_redirects(node, url_node, name)
+                url = CLEAN
             if url == UNKNOWN:
                 self._note_fetch(node, url_node, name)
             self._sink(node, url, "SSRF", "SSRF", f"{name}() URL", report_unknown=False)

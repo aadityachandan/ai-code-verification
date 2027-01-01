@@ -13,6 +13,7 @@ from aiverify.detectors.taint.knowledge import HTTP_CLIENTS
 from aiverify.detectors.taint.syntax import dotted
 
 IP_CHECKS = {"is_private", "is_global", "is_loopback", "is_link_local"}
+LOOKUPS = {"getaddrinfo", "gethostbyname", "gethostbyname_ex"}
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
@@ -47,6 +48,10 @@ class Fetches:
         self._fetches: dict[int, tuple] = {}  # id(call) -> (call, function, parameter, name of the call)
         self._callers: dict[str, list] = {}  # function name -> [(calling function or None, call)]
         self._checks_ip = any(isinstance(n, ast.Attribute) and n.attr in IP_CHECKS for n in ast.walk(tree))
+        # def public_url(url): looks the name up, raises for an internal address
+        self._address_checkers = {fn.name for fn in ast.walk(tree) if isinstance(fn, FUNCTIONS) and any(isinstance(n, ast.Raise) for n in _own(fn))
+                                  and {n.attr for n in _own(fn) if isinstance(n, ast.Attribute)} & IP_CHECKS
+                                  and {getattr(n, "attr", getattr(n, "id", "")) for n in _own(fn)} & LOOKUPS}
         for fn in [None, *(n for n in ast.walk(tree) if isinstance(n, FUNCTIONS))]:
             for n in _own(fn or tree):
                 if isinstance(n, ast.Call):
@@ -61,6 +66,18 @@ class Fetches:
                 made_by = dotted(value.func) if isinstance(value, ast.Call) else None
                 if made_by and target is not None and self._from_imports.get(made_by, made_by) in HTTP_CLIENTS:
                     self._http_clients.add(dotted(target))
+
+    def _check_redirects(self, node, url, name):
+        """The address was checked. But requests follows a redirect to any other one, unless each is checked too."""
+        given = {k.arg: k.value for k in node.keywords}
+        stop = given.get("allow_redirects")
+        off = isinstance(stop, ast.Constant) and not stop.value
+        if name.startswith("httpx."):
+            off = not getattr(given.get("follow_redirects"), "value", False)
+        if not off and "hooks" not in given and None not in given:
+            self._add_issue("SSRFRisk", node, f"{name}() follows redirects, and only the first address is checked: a public page can redirect to an "
+                            "internal server. Use allow_redirects=False or check every redirect", "MEDIUM",
+                            taint="unknown", sources=[], sink=f"{name}() URL (line {node.lineno})")
 
     def _note_fetch(self, node, url, name):
         fn = self._fn_stack[-1] if self._fn_stack else None

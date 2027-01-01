@@ -276,8 +276,8 @@ class PatchVerifier:
     # ------------------------------------------------------------ stage 6 --
     def check_exploit(self, original: str, patched: str, issues: list[dict]) -> StageResult:
         """Replay the exploits that work on the original against the patch."""
-        from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, attack, breakage,
-                                               confirm)
+        from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, _top_level_functions, attack,
+                                               breakage, confirm)
 
         targets = [i for i in issues if i.get("type") in CATEGORY]
         if not targets:
@@ -292,7 +292,7 @@ class PatchVerifier:
             if v.status == CONDITIONAL:
                 phases[CATEGORY[i["type"]]] = ("module", "handler", "call")
         for cat in sorted({CATEGORY[i["type"]] for i in targets}):
-            broken = breakage(patched, cat)
+            broken = breakage(patched, cat, functions=_top_level_functions(original))
             if broken and not breakage(original, cat):
                 return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
                                    f"input, so it could not be attacked ({broken})")
