@@ -39,7 +39,7 @@ The report has a result for every finding, so one bug without a fix does not hid
 ⚠️ Result: PARTIAL
   1 of 2 finding(s) fixed and verified
   ✅ SQLInjection (line 6): fixed and verified
-  ❌ SSRFRisk (line 9): still there. No automatic fix
+  ❌ CommandInjection (line 9): still there. No automatic fix
 ```
 
 ## Suppressing findings

@@ -54,3 +54,21 @@ jobs:
         with:
           name: fix-results
           path: fix-results/
+
+  blind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: New fixes by language models, against real tests and attacks (in containers)
+        run: |
+          python -m benchmark.blindfix.evaluate --round 1 --out blind-results --note "Not blind: the checker was changed after the first score of these fixes."
+          if [ -f benchmark/blindfix/fixes2.json ]; then python -m benchmark.blindfix.evaluate --round 2 --out blind-results; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blind-results
+          path: blind-results/

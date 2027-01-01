@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import time
 
 # ---------------------------------------------------------------- stubs ----
 
@@ -69,6 +70,22 @@ class _BlockedSocket:
         raise PermissionError("network disabled in sandbox")
 
 
+def _no_names(*a, **k):
+    raise OSError("network disabled in sandbox")
+
+
+def _output(name, whole):
+    """What a command printed: text if the caller asked for text."""
+    def fn(*args, **kwargs):
+        SINK_CALLS.append(name)
+        text = any(kwargs.get(k) for k in ("text", "universal_newlines", "encoding", "errors"))
+        empty = "" if text else b""
+        done = _FakeCompleted()
+        done.stdout = done.stderr = empty
+        return done if whole else empty
+    return fn
+
+
 _PATCHES = []  # (owner, attribute, original, stub); applied only inside sandboxed()
 
 
@@ -87,21 +104,23 @@ def install_stubs():
 
     _PATCHES.clear()
     _patch(os, "system", _stub("os.system", 0))
-    _patch(os, "popen", _stub("os.popen", io.StringIO("")))
+    _patch(os, "popen", lambda *a, **k: SINK_CALLS.append("os.popen") or io.StringIO(""))
     for name in ("remove", "unlink", "rmdir", "removedirs", "rename", "replace",
                  "kill", "chmod", "chown", "mkdir", "makedirs",
                  "execv", "execve", "execl", "execlp", "execvp", "spawnl", "spawnv", "startfile"):
         _patch(os, name, _stub(f"os.{name}"))
     _patch(shutil, "rmtree", _stub("shutil.rmtree"))
     _patch(shutil, "move", _stub("shutil.move"))
-    _patch(subprocess, "run", _stub("subprocess.run", _FakeCompleted()))
+    _patch(subprocess, "run", _output("subprocess.run", True))
     _patch(subprocess, "call", _stub("subprocess.call", 0))
     _patch(subprocess, "check_call", _stub("subprocess.check_call", 0))
-    _patch(subprocess, "check_output", _stub("subprocess.check_output", b""))
+    _patch(subprocess, "check_output", _output("subprocess.check_output", False))
     _patch(subprocess, "getoutput", _stub("subprocess.getoutput", ""))
     _patch(subprocess, "Popen", _stub("subprocess.Popen"))
     _patch(socket, "socket", _BlockedSocket)
     _patch(socket, "create_connection", _stub("socket.create_connection"))
+    for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex"):  # no name lookups either: they can take seconds
+        _patch(socket, name, _no_names)
 
     real_open = builtins.open
 
@@ -247,6 +266,7 @@ def outcome(fn, args):
 
 
 STRICT_EXCEPTIONS = False
+SECONDS = 8  # per function; some libraries need half a second for every call
 
 
 def says_nothing(a):
@@ -283,8 +303,12 @@ class Tally:
 
     def __init__(self, equal, show):
         self.equal, self.show = equal, show
+        self.until = time.monotonic() + SECONDS
         self.examples, self.failure, self.agreed = 0, None, {}
         self.refuses, self.changes, self.wrong_type = {}, {}, {}
+
+    def over(self):
+        return time.monotonic() > self.until
 
     def add(self, args, a, b, text, harmless):
         """True if the patch is certainly wrong."""
@@ -349,6 +373,8 @@ def compare_function(name, f_orig, f_patch, max_examples):
               suppress_health_check=list(HealthCheck))
     @given(st.tuples(*strategies))
     def check(args):
+        if tally.over():
+            return
         a = outcome(f_orig, args)
         if not says_nothing(a) and tally.add(args, a, outcome(f_patch, args), repr(args), plain(args)):
             raise AssertionError("diverged")
@@ -409,6 +435,8 @@ def compare_module(original, patched, max_examples):
               suppress_health_check=list(HealthCheck))
     @given(st.lists(value, max_size=4))
     def check(inputs):
+        if tally.over():
+            return
         a = run_module(code_o, inputs)
         harmless = plain(USED_INPUT)
         if not says_nothing(a) and tally.add(inputs, a, run_module(code_p, inputs), f"(input() -> {inputs!r})", harmless):

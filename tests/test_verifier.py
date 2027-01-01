@@ -118,7 +118,7 @@ def test_a_check_may_not_disappear():
 
 
 def test_refusing_input_is_only_fine_where_the_job_is_still_done():
-    refuses = "    if not host.isalnum():\n        raise ValueError(host)\n"
+    refuses = "    if not host.replace('.', '').isalnum():\n        raise ValueError(host)\n"
     patched = PING.replace("    return", refuses + "    return").replace("'ping ' + host, shell=True", "['ping', host]")
     r = V.verify(PING, patched, issues(PING))
     assert r.status == VERIFIED, r.feedback()

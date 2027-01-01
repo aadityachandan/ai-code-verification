@@ -13,6 +13,7 @@ only has to be *plausibly* right; a wrong rewrite is rejected, never shipped.
     template   interpolated template source -> template variables
     XSS        Markup/mark_safe -> escape(); values in returned HTML are escaped
     redirect   target replaced by a local-path-only check
+    SSRF       address (and with requests every redirect) checked to be on the public internet
     XXE        lxml parsing -> defusedxml
     secrets    literal -> os.environ.get(NAME, "")
 """
@@ -520,7 +521,12 @@ def fix_sql(tree, line) -> bool:
         short = c.func.attr if isinstance(c.func, ast.Attribute) else dotted(c.func).split(".")[-1]
         return short in SQL_SINKS and c.args
 
-    placeholder = "?" if imports_module(tree, "sqlite3") else "%s"
+    # def find(conn, name): conn.execute(...) without a cursor is how sqlite3 is used; psycopg2 and pymysql have no such method
+    others = ("psycopg2", "psycopg", "pymysql", "MySQLdb", "mysql", "django")
+    given = {a.arg for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for a in n.args.args}
+    direct = any(isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name) and c.func.value.id in given and "cur" not in c.func.value.id.lower()
+                 for c in calls_at(tree, line, lambda c: isinstance(c.func, ast.Attribute) and c.func.attr in ("execute", "executemany")))
+    placeholder = "?" if imports_module(tree, "sqlite3") or direct and not any(imports_module(tree, m) for m in others) else "%s"
     for call in calls_at(tree, line, is_sql):
         short = call.func.attr if isinstance(call.func, ast.Attribute) else dotted(call.func).split(".")[-1]
         q = call.args[0]
@@ -703,6 +709,61 @@ def fix_redirect(tree, line) -> bool:
     return False
 
 
+PUBLIC_URL = '''
+def _public_url(url):
+    """Refuse addresses inside the own network. (A name server that changes its answer right after this check can still get around it.)"""
+    parts = urllib.parse.urlsplit(str(url))
+    if parts.scheme not in ("http", "https") or not parts.hostname or "\\\\" in str(url):
+        raise ValueError("not a web address")
+    for info in socket.getaddrinfo(parts.hostname, parts.port or 443):
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not (getattr(ip, "ipv4_mapped", None) or ip).is_global:
+            raise ValueError("not a public address")
+    return url
+'''
+PUBLIC_REDIRECT = '''
+def _public_redirect(response, *args, **kwargs):
+    """requests calls this for every answer, before it follows a redirect."""
+    if response.is_redirect:
+        _public_url(urllib.parse.urljoin(response.url, response.headers["location"]))
+'''
+VERBS = ("get", "post", "put", "patch", "delete", "head", "options", "request")
+
+
+def fix_fetch(tree, line) -> bool:
+    for call in calls_at(tree, line, lambda c: isinstance(c.func, (ast.Attribute, ast.Name))):
+        name = resolve(tree, call.func)
+        owner, _, verb = name.rpartition(".")
+        made = [n.value for n in ast.walk(tree) if isinstance(n, ast.Assign) and any(dotted(t) == owner for t in n.targets)] \
+            + [i.context_expr for n in ast.walk(tree) if isinstance(n, ast.With) for i in n.items if i.optional_vars is not None and dotted(i.optional_vars) == owner]
+        library = owner if owner in ("requests", "httpx") else \
+            "requests" if made and all(isinstance(m, ast.Call) and resolve(tree, m.func) in ("requests.Session", "requests.session") for m in made) else ""
+        if verb not in VERBS or not library:
+            continue  # other clients follow redirects without a way to check them here
+        given = {k.arg for k in call.keywords}
+        if None in given or "hooks" in given or library == "httpx" and "follow_redirects" in given:
+            continue
+        at = 1 if verb == "request" else 0
+        by_name = next((k for k in call.keywords if k.arg == "url"), None)
+        if by_name is None and len(call.args) <= at:
+            continue
+
+        def checked(url):
+            return ast.Call(func=ast.Name("_public_url", ast.Load()), args=[url], keywords=[])
+        if by_name is not None:
+            by_name.value = checked(by_name.value)
+        else:
+            call.args[at] = checked(call.args[at])
+        if library == "requests":
+            call.keywords.append(ast.keyword("hooks", ast.Dict([ast.Constant("response")], [ast.Name("_public_redirect", ast.Load())])))
+            ensure_helper(tree, PUBLIC_REDIRECT)
+        ensure_helper(tree, PUBLIC_URL)
+        for module in ("urllib.parse", "socket", "ipaddress"):
+            ensure_import(tree, module)
+        return True
+    return False
+
+
 def fix_template(tree, line) -> bool:
     for call in calls_at(tree, line, lambda c: True):
         short = resolve(tree, call.func).split(".")[-1]
@@ -804,6 +865,7 @@ RULES = {
     "UnsafeDeserialization": fix_deserialization, "UnsafeDeserializationRisk": fix_deserialization,
     "PathTraversal": fix_path, "PathTraversalRisk": fix_path, "TarSlip": fix_path,
     "OpenRedirect": fix_redirect,
+    "SSRF": fix_fetch, "SSRFRisk": fix_fetch,
     "TemplateInjection": fix_template, "TemplateInjectionRisk": fix_template,
     "XSS": fix_xss, "XSSRisk": fix_xss,
     "XXE": fix_xxe, "XXERisk": fix_xxe,

@@ -25,7 +25,9 @@ def test_what_a_patch_may_not_do(patch, what):
 
 def test_the_verifier_rejects_a_fix_that_removes_the_page():
     issues = detect_issues(VIEW)["issues"]
-    good = "import ast\n" + VIEW.replace("eval(", "ast.literal_eval(")
+    good = ("import ast\nimport operator\n" + VIEW.replace("eval(", "calculate(") + "\n\nOPS = {ast.Add: operator.add, ast.Sub: operator.sub}\n\n\ndef calculate(text):\n"
+            "    def value(n):\n        if isinstance(n, ast.BinOp):\n            return OPS[type(n.op)](value(n.left), value(n.right))\n"
+            "        if isinstance(n, ast.Constant):\n            return n.value\n        raise ValueError(text)\n    return value(ast.parse(text, mode='eval').body)\n")
     verify = lambda patch: PatchVerifier().verify(VIEW, patch, issues, check_behaviour=False, check_exploit=True)  # noqa: E731
     assert verify(good).status == VERIFIED
     report = verify("import ast\n\n\ndef safe(text):\n    return ast.literal_eval(text)\n")

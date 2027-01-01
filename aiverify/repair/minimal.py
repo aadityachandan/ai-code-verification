@@ -81,7 +81,11 @@ class _Patch:
 
     def _render(self, statements, column: int) -> bytes:
         pad = b" " * column
-        text = "\n".join(ast.unparse(s) for s in statements).encode("utf-8")
+        text = ""
+        for n, s in enumerate(statements):
+            apart = n and not column and isinstance(s, (ast.FunctionDef, ast.ClassDef))  # two empty lines between functions
+            text += ("\n\n\n" if apart else "\n" if n else "") + ast.unparse(s)
+        text = text.encode("utf-8")
         return self.newline.join(pad + line if line else line for line in text.split(b"\n"))
 
     def _block(self, old: list, new: list):

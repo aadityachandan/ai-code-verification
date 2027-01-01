@@ -40,7 +40,7 @@ def test_an_address_nobody_checked_is_a_risk(code):
     "import requests\nfrom urllib.parse import urlparse\n\n\ndef load(url):\n    if urlparse(url).hostname not in {'example.com'}:\n        raise ValueError(url)\n    return requests.get(url)\n",
     "import requests\n\n\ndef load(url):\n    if not url.startswith('https://api.example.com/'):\n        raise ValueError(url)\n    return requests.get(url)\n",
     "import ipaddress\nimport socket\nfrom urllib.parse import urlparse\n\nimport requests\n\n\ndef load(url):\n"
-    "    if not ipaddress.ip_address(socket.gethostbyname(urlparse(url).hostname)).is_global:\n        raise ValueError(url)\n    return requests.get(url)\n",
+    "    if not ipaddress.ip_address(socket.gethostbyname(urlparse(url).hostname)).is_global:\n        raise ValueError(url)\n    return requests.get(url, allow_redirects=False)\n",
     "def load(url):\n    session = {}\n    return session.get(url)\n",  # a dictionary
 ])
 def test_a_known_or_checked_address_is_not(code):

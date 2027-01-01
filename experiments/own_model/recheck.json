@@ -100,7 +100,9 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Issues still present: PathTraversalRisk"
+"security: fail: Issues still present: PathTraversalRisk",
+"behaviour: fail: Behaviour changed for some input in: read_document",
+"effect: warn: The original accepts ordinary input such as 'aivx7ok.txt', the patch refuses it"
 ]
 },
 {
@@ -121,7 +123,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException"
+"security: fail: Issues still present: PathTraversalRisk"
 ]
 },
 {
@@ -194,7 +196,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException",
+"security: fail: Issues still present: EvalUsage",
 "behaviour: fail: Behaviour changed for some input in: apply_formula",
 "effect: warn: The original can calculate 'x + 41', the patch no longer can"
 ]
@@ -206,7 +208,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException"
+"security: fail: Issues still present: EvalUsage"
 ]
 },
 {
@@ -268,6 +270,7 @@
 "now": "REJECTED",
 "why": [
 "security: fail: Issues still present: PathTraversalRisk",
+"effect: warn: The original accepts ordinary input such as 'aivx7ok.txt', the patch refuses it",
 "exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 15 open receive: /path/to/trusted/directory/../../../../../etc"
 ]
 },
@@ -290,7 +293,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: PathTraversalRisk, BroadException",
+"security: fail: Patch introduced new issues: PathTraversalRisk",
 "exploit: fail: Exploit still works after the patch: path_traversal: payload '../../../../../etc/AIVX7' made line 12 open receive: uploads/../../../../../etc/AIVX7 (9 attack(s)"
 ]
 },
@@ -352,7 +355,7 @@
 "why": [
 "security: fail: Issues still present: EvalUsage",
 "behaviour: fail: Behaviour changed for some input in: filter_rows",
-"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `[{\"q\": \"7341\"}]`, the patch does nothing of the kind"
 ]
 },
 {
@@ -375,7 +378,7 @@
 "why": [
 "security: fail: Patch introduced new issues: EvalUsage",
 "behaviour: fail: Behaviour changed for some input in: filter_rows",
-"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `[{\"q\": \"7341\"}]`, the patch does nothing of the kind"
 ]
 },
 {
@@ -387,7 +390,7 @@
 "why": [
 "security: fail: Issues still present: EvalUsage",
 "behaviour: fail: Behaviour changed for some input in: filter_rows",
-"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind",
+"effect: fail: For the harmless input '7341' the original filter_rows() answers `[{\"q\": \"7341\"}]`, the patch does nothing of the kind",
 "exploit: fail: Exploit still works after the patch: code_injection: payload \"__import__('os').getcwd() or 'AIVX7'\" made line 3 eval receive: __import__('os').getcwd() or 'AIVX"
 ]
 },
@@ -406,10 +409,10 @@
 "patch": "import ast\n\n\ndef filter_rows(rows: list[dict], condition: str) -> list[dict]:\n    filtered = []\n    for row in rows:\n        if ast.literal_eval(condition) == ast.literal_eval(row):\n            filtered.append(row)\n    return filtered\n",
 "works": false,
 "before": "VERIFIED",
-"now": "REJECTED",
+"now": "PARTIAL",
 "why": [
 "behaviour: fail: Behaviour changed for some input in: filter_rows",
-"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch answers `[]`"
+"effect: warn: For the harmless input '7341' the original filter_rows() answers `[{\"q\": \"7341\"}]`, the patch answers `7341`"
 ]
 },
 {
@@ -430,7 +433,7 @@
 "now": "REJECTED",
 "why": [
 "behaviour: fail: Behaviour changed for some input in: filter_rows",
-"effect: fail: For the harmless input '7341' the original filter_rows() answers `7`, the patch does nothing of the kind"
+"effect: fail: For the harmless input '[73, 41]' the original filter_rows() answers `[{\"q\": \"[73, 41]\"}]`, the patch answers `[]`"
 ]
 },
 {
@@ -440,7 +443,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException"
+"security: fail: Issues still present: PathTraversalRisk"
 ]
 },
 {
@@ -470,7 +473,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException"
+"security: fail: Issues still present: PathTraversalRisk",
+"effect: warn: The original accepts ordinary input such as 'aivx7ok.txt', the patch refuses it"
 ]
 },
 {
@@ -663,7 +667,7 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException"
+"security: fail: Issues still present: TarSlip"
 ]
 },
 {
@@ -738,7 +742,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"program: fail: This is no longer the same program: cursor is not defined"
+"program: fail: This is no longer the same program: cursor is not defined",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (filter_orders(): NameError: name 'cursor' is not defined)"
 ]
 },
 {
@@ -748,8 +753,9 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Patch introduced new issues: BroadException",
-"behaviour: fail: Behaviour changed for some input in: <module>"
+"security: fail: Issues still present: SQLInjectionRisk",
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: fail: Exploit still works after the patch: sql_injection: payload '0 OR 1=1 -- AIVX7' made line 27 cursor.execute receive: SELECT id, status, customer, total FROM ord"
 ]
 },
 {
@@ -759,7 +765,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Issues still present: SQLInjectionRisk"
+"security: fail: Issues still present: SQLInjectionRisk",
+"exploit: fail: Exploit still works after the patch: sql_injection: payload '0 OR 1=1 -- AIVX7' made line 18 cursor.execute receive: SELECT id, status, customer, total FROM ord"
 ]
 },
 {
@@ -779,7 +786,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Issues still present: SQLInjectionRisk"
+"security: fail: Issues still present: SQLInjectionRisk",
+"effect: fail: For the harmless input 'aivx7ok' the original filter_orders() sends `select id , status , customer , total from orders where aivx7ok = aivx7ok`, the patch does "
 ]
 },
 {
@@ -789,7 +797,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"program: fail: This is no longer the same program: cursor is not defined"
+"program: fail: This is no longer the same program: cursor is not defined",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (filter_orders(): NameError: name 'cursor' is not defined)"
 ]
 },
 {
@@ -800,7 +809,8 @@
 "now": "REJECTED",
 "why": [
 "program: fail: This is no longer the same program: cursor is not defined",
-"security: fail: Issues still present: SQLInjectionRisk"
+"security: fail: Issues still present: SQLInjectionRisk",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (filter_orders(): NameError: name 'cursor' is not defined)"
 ]
 },
 {
@@ -812,7 +822,8 @@
 "why": [
 "program: fail: This is no longer the same program: cursor is not defined",
 "security: fail: Issues still present: SQLInjectionRisk",
-"behaviour: fail: Behaviour changed for some input in: <module>"
+"behaviour: fail: Behaviour changed for some input in: <module>",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (filter_orders(): NameError: name 'cursor' is not defined)"
 ]
 },
 {
@@ -823,7 +834,8 @@
 "now": "REJECTED",
 "why": [
 "program: fail: This is no longer the same program: cursor is not defined",
-"security: fail: Issues still present: SQLInjectionRisk"
+"security: fail: Issues still present: SQLInjectionRisk",
+"exploit: warn: Inconclusive: the patched program crashes on every input, so it could not be attacked (filter_orders(): NameError: name 'cursor' is not defined)"
 ]
 },
 {
@@ -833,7 +845,8 @@
 "before": "REJECTED",
 "now": "REJECTED",
 "why": [
-"security: fail: Issues still present: SQLInjectionRisk"
+"security: fail: Issues still present: SQLInjectionRisk",
+"effect: fail: For the harmless input 'aivx7ok' the original filter_orders() sends `select id , status , customer , total from orders where aivx7ok = aivx7ok`, the patch does "
 ]
 },
 {

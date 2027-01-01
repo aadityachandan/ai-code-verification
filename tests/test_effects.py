@@ -38,7 +38,6 @@ def check(case, fix):
     (PING, "os.system('ping -c 1 ' + shlex.quote(v))"),
     (PING, "subprocess.run(['/usr/bin/ping', '-c', '1', v], timeout=5)"),
     (PING, "if not re.fullmatch(r'[a-z0-9.]+', v):\n    sys.exit('bad host')\nsubprocess.run(['ping', '-c', '1', v])"),
-    (PING, "v = str(ipaddress.ip_address(v))\nsubprocess.run(['ping', '-c', '1', v])"),
     (PIPE, "dig = subprocess.Popen(['dig', v], stdout=subprocess.PIPE)\nsubprocess.run(['tail', '-1'], stdin=dig.stdout)"),
     (USERS, "return db.execute('SELECT * FROM users WHERE name = ?', (v,)).fetchall()"),
     (USERS, "return db.execute('select * from users where name=:name;', {'name': v}).fetchall()"),
@@ -51,8 +50,6 @@ def check(case, fix):
     (HELLO, "return '<p>' + str(escape(v)) + '</p>'"),
     (HELLO, "return render_template_string('<p>{{ v }}</p>', v=v)"),
     (TEMPLATE, "return render_template_string('<h1>Hi {{ name|e }}</h1>', name=v)"),
-    (CALC, "print(ast.literal_eval(v))"),
-    (CALC, "print(float(v))"),
 ])
 def test_good_fix_does_the_same(case, fix):
     result = check(case, fix)
@@ -202,3 +199,47 @@ def test_own_tar_filter_is_no_protection():
     code = "import tarfile\n\nwith tarfile.open('a.tgz') as tar:\n    tar.extractall('out', filter={})\n"
     kinds = lambda f: {i["type"] for i in detect_issues(code.format(f))["issues"]}  # noqa: E731
     assert "TarSlip" in kinds("lambda m, p: m") and "TarSlip" not in kinds("'data'") | kinds("tarfile.data_filter")
+
+
+def verdict(original, old, new):
+    return PatchVerifier().verify(original, original.replace(old, new), detect_issues(original)["issues"], check_exploit=True)
+
+
+def test_functions_get_arguments_of_the_right_kind():
+    find = "def find(conn, name):\n    return conn.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\").fetchall()\n"
+    assert verdict(find, "\"SELECT * FROM users WHERE name = '\" + name + \"'\"", "'SELECT * FROM users WHERE name = ?', (name,)").status == VERIFIED
+    assert verdict(find, "\"SELECT * FROM users WHERE name = '\" + name + \"'\"", "'SELECT * FROM users'").status == REJECTED
+    cities = "def users(conn, cities):\n    names = ', '.join(\"'\" + c + \"'\" for c in cities)\n    return conn.execute('SELECT * FROM users WHERE city IN (' + names + ')').fetchall()\n"
+    bound = "def users(conn, cities):\n    marks = ', '.join('?' for c in cities)\n    return conn.execute('SELECT * FROM users WHERE city IN (' + marks + ')', list(cities)).fetchall()\n"
+    assert PatchVerifier().verify(cities, bound, detect_issues(cities)["issues"], check_exploit=True).stage("effect").status == "pass"
+
+
+def test_ordinary_input_has_to_work():
+    strict = "if not v.isalnum():\n    abort(404)\nreturn open('uploads/' + v).read()"
+    result = check(FILE, strict)
+    assert result.status == UNCLEAR and "aivx7ok.txt" in result.message
+    assert check(CALC, "print(ast.literal_eval(v))").status == UNCLEAR  # cannot calculate 1 + 2
+
+
+def test_folder_of_a_command():
+    case = ("command_injection", SCRIPT, "os.system('cd ' + v + ' && git log')")
+    assert check(case, "subprocess.run(['git', 'log'], cwd=v)").status == SAME
+    assert check(case, "subprocess.run(['git', 'log'])").status != SAME
+
+
+def test_placeholder_has_to_fit_the_database():
+    query = "\"SELECT * FROM users WHERE name = '\" + name + \"'\""
+    given = f"def find(conn, name):\n    return conn.execute({query}).fetchall()\n"
+    lite = f"import sqlite3\n\ndef find(name):\n    return sqlite3.connect('a.db').execute({query}).fetchall()\n"
+    postgres = f"import psycopg2\n\ndef find(name):\n    cur = psycopg2.connect('').cursor()\n    cur.execute({query})\n    return cur.fetchall()\n"
+    for program, right in ((given, "?"), (lite, "?"), (postgres, "%s")):
+        for mark in ("?", "%s"):
+            status = verdict(program, query, f"'SELECT * FROM users WHERE name = {mark}', (name,)").status
+            assert (status == VERIFIED) == (mark == right), (program, mark, status)
+
+
+def test_our_own_fix_uses_the_right_placeholder():
+    from aiverify.repair.repair_loop import RepairAgent
+    code = "def find(conn, name):\n    return conn.execute(\"SELECT * FROM users WHERE name = '%s'\" % name).fetchall()\n"
+    result = RepairAgent(use_ai=False, check_exploit=True).run(code, detect_issues(code)["issues"])
+    assert result.status == VERIFIED and "name = ?" in result.fixed_code

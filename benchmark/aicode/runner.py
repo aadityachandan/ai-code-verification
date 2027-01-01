@@ -68,6 +68,8 @@ class Box:
             socket.getaddrinfo = lambda host, *a, **k: real_info("93.184.216.34" if host in ("public.example", b"public.example") else host, *a, **k)
             by_name = socket.gethostbyname
             socket.gethostbyname = lambda h: "93.184.216.34" if h == "public.example" else by_name(h)
+            by_name_ex = socket.gethostbyname_ex
+            socket.gethostbyname_ex = lambda h: (h, [], ["93.184.216.34"]) if h == "public.example" else by_name_ex(h)
         return f"http://public.example:{port}"
 
     @property

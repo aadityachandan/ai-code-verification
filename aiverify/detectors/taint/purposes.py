@@ -28,6 +28,8 @@ class Purposes:
             short = (node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", ""))
             if SAFE_FOR[purpose].match(short) or purpose == PATH and dotted(node.func) in SAFE_PATH_METHODS:
                 return True
+            if purpose == HOST and dotted(node.func) in self._address_checkers:
+                return True
             if id(node) in self._call_safe:
                 return purpose in self._call_safe[id(node)]
         if self._eval(node, env) != TAINTED:

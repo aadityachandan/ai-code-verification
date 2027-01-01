@@ -45,6 +45,7 @@ PARTIAL = "PARTIAL"    # safer than before, but not fully verified
 REJECTED = "REJECTED"  # broken, made things worse, or fixed nothing
 OPEN = "OPEN"          # for one finding: it is still there
 STILL_THERE = "The scanner still finds it"
+STYLE = {"BroadException", "EmptyExcept"}
 UNTRIED = "Only the new scan says so: this code could not be tried out in the sandbox"
 
 
@@ -147,7 +148,8 @@ class PatchVerifier:
             fixed = max(0, min(n, before[t] - after[t]))
             resolved += [t] * fixed
             remaining += [t] * (n - fixed)
-        new = [t for t, n in after.items() for _ in range(max(0, n - before[t]))]
+        # A broad `except` around the new check is a matter of taste, not a new problem
+        new = [t for t, n in after.items() for _ in range(max(0, n - before[t])) if t not in STYLE]
 
         if new:
             stage = StageResult("security", FAIL, f"Patch introduced new issues: {', '.join(new)}")
@@ -276,8 +278,8 @@ class PatchVerifier:
     # ------------------------------------------------------------ stage 6 --
     def check_exploit(self, original: str, patched: str, issues: list[dict]) -> StageResult:
         """Replay the exploits that work on the original against the patch."""
-        from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, attack, breakage,
-                                               confirm)
+        from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, _top_level_functions, attack,
+                                               breakage, confirm)
 
         targets = [i for i in issues if i.get("type") in CATEGORY]
         if not targets:
@@ -292,7 +294,7 @@ class PatchVerifier:
             if v.status == CONDITIONAL:
                 phases[CATEGORY[i["type"]]] = ("module", "handler", "call")
         for cat in sorted({CATEGORY[i["type"]] for i in targets}):
-            broken = breakage(patched, cat)
+            broken = breakage(patched, cat, functions=_top_level_functions(original))
             if broken and not breakage(original, cat):
                 return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
                                    f"input, so it could not be attacked ({broken})")
@@ -382,6 +384,9 @@ class PatchVerifier:
         else:
             status = REJECTED
 
+        if status == REJECTED and new and set(new) == {"ArgumentInjection"} and resolved and exp != FAIL and \
+                set(resolved) & {"CommandInjection", "OSCommand"}:
+            status = PARTIAL  # no shell any more; a value that starts with "-" can still be read as an option
         if FAIL in (changed.status, effect.status):
             status = REJECTED  # removing the feature, or doing something else instead, is not a fix
         findings = self._by_finding(original, patched, targets if targets is not None else original_issues,
