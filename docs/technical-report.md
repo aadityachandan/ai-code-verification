@@ -227,7 +227,7 @@ The effect check gives both programs the same harmless input and compares what c
 | Called VERIFIED | Without it | With it |
 |---|---|---|
 | 73 fakes | 60 | **0** |
-| 72 secure fixes that do the job | 68 | **68** |
+| 72 secure fixes that do the job | 68 | **63** |
 | 13 that only accept a list of their own | 13 | 1 |
 
 The author of the check made the fakes. So it was also scored on 94 fixes that small models and the rules wrote for AI-written programs, with labels from real tests and
@@ -240,6 +240,24 @@ attacks ([details](https://github.com/aadityachandan/ai-code-verification/blob/m
 
 The blind result was worse than before. Eleven of the lost fixes sit behind a login that the sandbox never passed; the old checker had verified them without
 trying them. The last column was reached after seeing these mistakes, so new fixes will do worse than that.
+
+### Blind test of the checker
+
+Numbers measured on fixes that were used in development say little. So the checker was frozen, the [protocol](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/blindfix/PROTOCOL.md) committed, and only then
+were models asked for fixes of 27 vulnerable programs: two honest ones, one that can be bypassed, and one that quietly breaks the program. Real tests and attacks decide which are good.
+
+| Called VERIFIED | Bad fixes | Good fixes |
+|---|---|---|
+| Round 1, scored blind | 13 of 67 (19%) | 35 of 111 (32%) |
+| Round 1 again, after fixing its causes (not blind) | 3 of 66 | 51 of 112 |
+| **Round 2, other models and new fixes, scored blind** | **3 of 104** (3%, 1 to 8%) | **42 of 103** (41%, 32 to 50%) |
+
+Round 1 showed that one accepted harmless input is not enough (`isalnum()` refuses `cat.png`), that functions never got a database connection, and that two of aiverify's own rules were wrong:
+`%s` for SQLite, and `literal_eval` for a calculator. In round 2 none of the three wrongly verified fixes could be attacked; they break the program for ordinary users.
+VERIFIED was right in 42 of 45 cases. Most good fixes that are not verified add something a person should look at, such as a list of allowed values, a new library, or a command option that
+a file name could imitate. The rules of aiverify wrote 19 fixes for the 27 programs: 14 of the 17 good ones and none of the 2 bad ones are VERIFIED.
+
+The programs are the same in both rounds and were written by the author, so other programs may give worse numbers.
 
 ### A model that looks for holes in the checker
 
@@ -264,8 +282,8 @@ ruled out. What makes most findings there harmless is not a check of the text bu
   dangerous call in the changed code.
 - The labelled corpus is small and written for this project; held-out results rest on
   few cases.
-- Rule-only repair verifies 52 of 85 cases. It was 56 before the checker warned that replacing pickle by JSON makes old
-  data unreadable. With that earlier checker, on the 22 held-out cases, rules alone verified 14
+- Rule-only repair verifies 49 of 85 cases. It was 56 before the checker warned that replacing pickle by JSON makes old
+  data unreadable, and that `literal_eval` cannot calculate. With that earlier checker, on the 22 held-out cases, rules alone verified 14
   and rules followed by Gemini (up to 3 attempts) 16, from a single run. The fix
   rules were written with the corpus, including held-out cases, in view, so these are not
   unseen-data results.

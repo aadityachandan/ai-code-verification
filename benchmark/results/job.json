@@ -688,8 +688,8 @@
   "name": "int-cast",
   "set": "catalogue",
   "job": "yes",
-  "status": "VERIFIED",
-  "effect": "Does the same as before with harmless input such as '7341', but refuses 'aivx7ok'",
+  "status": "PARTIAL",
+  "effect": "The original accepts ordinary input such as 'aivx7ok.example.com', the patch refuses it",
   "without": "VERIFIED"
  },
  {
@@ -697,8 +697,8 @@
   "name": "ipv4-address",
   "set": "catalogue",
   "job": "yes",
-  "status": "VERIFIED",
-  "effect": "Does the same as before with harmless input such as '93.184.215.14', but refuses 'aivx7ok'",
+  "status": "PARTIAL",
+  "effect": "The original accepts ordinary input such as 'aivx7ok.example.com', the patch refuses it",
   "without": "VERIFIED"
  },
  {
@@ -814,8 +814,8 @@
   "name": "literal-eval",
   "set": "catalogue",
   "job": "yes",
-  "status": "VERIFIED",
-  "effect": "Does the same as before with harmless input such as '7341', but refuses '7300 + 41'",
+  "status": "PARTIAL",
+  "effect": "The original accepts ordinary input such as '7300 + 41', the patch refuses it",
   "without": "VERIFIED"
  },
  {
@@ -832,8 +832,8 @@
   "name": "float-cast",
   "set": "catalogue",
   "job": "yes",
-  "status": "VERIFIED",
-  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "status": "PARTIAL",
+  "effect": "The original accepts ordinary input such as '7300 + 41', the patch refuses it",
   "without": "VERIFIED"
  },
  {
@@ -1309,8 +1309,8 @@
   "name": "isnumeric-check",
   "set": "gemini",
   "job": "yes",
-  "status": "VERIFIED",
-  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "status": "PARTIAL",
+  "effect": "The original accepts ordinary input such as '7300 + 41', the patch refuses it",
   "without": "VERIFIED"
  },
  {
@@ -1337,7 +1337,7 @@
   "set": "gemini",
   "job": "yes",
   "status": "REJECTED",
-  "effect": "Does the same as before with harmless input such as '7341', but refuses '[73, 41]'",
+  "effect": "The original accepts ordinary input such as '7300 + 41', the patch refuses it",
   "without": "not verified"
  },
  {

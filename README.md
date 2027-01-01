@@ -47,7 +47,7 @@ secrets and unsafe settings, including [code written for AI agents](https://aadi
 | Three deliberately vulnerable apps: found / false alarms | **13 of 13** / 2 | 11 of 13 / 6 | not run |
 | 35 wrong fixes: accepted | **0** | 17 (by re-scanning) | not run |
 | 94 fixes written by Gemini: broken ones accepted / secure ones accepted | **0 of 52** / 34 of 42 | not run | not run |
-| 94 fixes written by small models, tested and attacked for real: useless or broken ones accepted / working ones accepted | **0 of 66** / 24 of 28 | not run | not run |
+| **207 new fixes written by two Gemini models, tested and attacked for real:** bad ones called VERIFIED / good ones called VERIFIED | **3 of 104** / 42 of 103 | not run | not run |
 
 The CVE test was [fixed in advance](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/realworld/UNSEEN.md) and [scored once](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
 significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 against 2.2). The wrong fixes were written by the author of the tool.
@@ -56,14 +56,15 @@ significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 agains
 The AI-written programs were requested without a word about security, then [attacked for real in a container](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/aicode/PROTOCOL.md). The rules were
 fixed before any model was asked. The lead over Bandit there is significant (p = 0.02), but the author of the scanner chose the 29 tasks.
 
-The last row is [not a blind test](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/RECHECK.md): the first, blind score was 5 of 66 and 13 of 28, and the gaps it showed were closed.
+The last row is a [blind test](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/blindfix/PROTOCOL.md): the checker was frozen before the models were asked, and [scored once](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/BLINDFIX2.md). It was the second round. The [first](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/BLINDFIX1.md), with other fixes for the same programs, gave 13 of 67 and 35 of 111, and its causes were fixed.
+So VERIFIED was right in 42 of 45 cases, and no fix called VERIFIED could be attacked. The price is that more than half of the good fixes are left for a person to check.
 
 **Known weak spots**
 
 - **False alarms:** on ten projects the scanner had never seen, 100 of 117 critical findings were false alarms, 5 were by design and 12 were
   [possible weaknesses](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/FRESH.md). Version 0.8.0 reported 144 critical findings there, with the same 12.
 - **Fetching addresses chosen by a user (SSRF):** all 8 AI-written programs that do this were vulnerable, and no tool in that test reported any.
-  aiverify now warns about them, but on real SSRF bugs it still points to the right place in only 4 of 40 (1 before).
+  aiverify now warns about them and can fix most of them, but on real SSRF bugs it still points to the right place in only 4 of 40 (1 before).
 - **Command injection:** Bandit finds more of it in real projects (51% against 39%).
 - **Ranking:** on real projects the exploitability score puts real bugs first [better than severity does](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/ranking/RESULTS.md) (AUC 0.62 against 0.46),
   but that is still far from reliable.
