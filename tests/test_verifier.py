@@ -79,19 +79,60 @@ def test_infinite_loop_times_out_gracefully():
 
 
 def test_script_level_code_is_behaviour_tested():
-    original = "x = int(input())\ny = 10 / 0\n"
-    patched = "x = int(input())\ny = 10 / 1\n"
-    r = V.verify(original, patched, issues(original))
+    original = "x = int(input())\ny = 10 * x\n"
+    r = V.verify(original, original.replace("10", "11"), [])
     beh = r.stage("behaviour")
     assert beh.status == "fail"
     assert beh.details["diverged"][0]["function"] == "<module>"
 
 
 def test_script_level_equivalent_patch_passes():
-    original = "import os\ncmd = input()\nos.system(cmd)\nn = len(cmd)\n"
+    original = "import os\ncmd = input()\nos.system('echo ' + cmd)\nn = len(cmd)\n"
     patched = "import subprocess\ncmd = input()\nsubprocess.run([\"echo\", cmd])\nn = len(cmd)\n"
     r = V.verify(original, patched, issues(original))
     assert r.status == VERIFIED, r.feedback()
+
+
+PING = "import subprocess\n\n\ndef ping(host):\n    return subprocess.run('ping ' + host, shell=True, capture_output=True).stdout\n"
+
+
+def test_input_that_the_original_never_accepted_does_not_count():
+    # 'ping ' + 5 raises TypeError, ["ping", 5] does not: no reason to doubt the patch
+    patched = PING.replace("'ping ' + host, shell=True", "['ping', host]")
+    r = V.verify(PING, patched, issues(PING))
+    assert r.status == VERIFIED, r.feedback()
+
+
+def test_a_function_that_works_on_text_need_not_accept_numbers():
+    original = PING.replace("'ping ' + host", "f'ping {host}'")
+    patched = original.replace("import subprocess", "import shlex\nimport subprocess").replace("{host}", "{shlex.quote(host)}")
+    beh = V.check_behaviour(original, patched)  # shlex.quote(5) fails
+    assert beh.status == "pass", beh.message
+    numbers = "def double(n):\n    return n * 2 / 1\n"
+    assert V.check_behaviour(numbers, numbers.replace("n * 2", "len(n) * 2")).status == "fail"
+
+
+def test_a_check_may_not_disappear():
+    original = "def age(text: str):\n    if not text.isdigit():\n        raise ValueError(text)\n    return text\n"
+    assert V.check_behaviour(original, "def age(text: str):\n    return text\n").status == "fail"
+
+
+def test_refusing_input_is_only_fine_where_the_job_is_still_done():
+    refuses = "    if not host.isalnum():\n        raise ValueError(host)\n"
+    patched = PING.replace("    return", refuses + "    return").replace("'ping ' + host, shell=True", "['ping', host]")
+    r = V.verify(PING, patched, issues(PING))
+    assert r.status == VERIFIED, r.feedback()
+    assert "refuses some input" in r.stage("behaviour").message
+    # the same check in a function that has nothing to do with the finding is a change
+    other = "\n\ndef greet(host: str):\n    return 'Hello ' + host\n"
+    r = V.verify(PING + other, patched + other.replace("    return", refuses + "    return"), issues(PING))
+    assert r.status == PARTIAL and "greet" in r.stage("behaviour").message
+
+
+def test_exit_ends_the_program():
+    original = "import sys\nname = input()\nif not name.isalnum():\n    sys.exit('bad name')\nsize = len(name)\n"
+    assert V.check_behaviour(original, original.replace("sys.exit('bad name')", "raise SystemExit(2)")).status == "pass"
+    assert V.check_behaviour(original, original.replace("len(name)", "0")).status == "fail"
 
 
 def test_harness_error_is_reported_not_skipped(monkeypatch):

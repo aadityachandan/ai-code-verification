@@ -100,3 +100,33 @@ def test_keep_new_against_git_baseline(tmp_path, monkeypatch):
     assert [r["issue"]["type"] for r in results[0][1]["issues"]] == ["EvalTainted"]
     md = markdown_summary(results, str(tmp_path))
     assert "1 new finding" in md and "`m.py:4`" in md
+
+
+FINDINGS = [{"type": "SQLInjection", "line": 6, "status": "VERIFIED", "reason": ""},
+            {"type": "SSRFRisk", "line": 9, "status": "OPEN", "reason": "No automatic fix"}]
+
+
+def repaired(findings, status="PARTIAL"):
+    return {"issues": [{"issue": {"type": f["type"], "line": f["line"], "message": "m"}, "fix": "f", "severity": "HIGH", "confidence": 80} for f in findings],
+            "original_score": 50, "fixed_score": 90,
+            "repair": {"status": status, "findings": findings, "attempts": [], "ai_error": None, "diff": "--- a\n+++ b\n"}}
+
+
+def test_the_report_has_a_result_for_each_bug(capsys):
+    from aiverify.cli import print_report
+    print_report("shop.py", repaired(FINDINGS))
+    out = capsys.readouterr().out
+    assert "✅ Result" not in out and "Result: PARTIAL" in out  # a green tick is only for verified fixes
+    assert "1 of 2 finding(s) fixed and verified" in out
+    assert "✅ SQLInjection (line 6): fixed and verified" in out
+    assert "❌ SSRFRisk (line 9): still there. No automatic fix" in out
+
+
+def test_pull_request_comment_shows_fixes_that_are_verified_on_their_own(tmp_path):
+    path = str(tmp_path / "shop.py")
+    md = markdown_summary([(path, repaired(FINDINGS))], str(tmp_path))
+    assert "Verified fix for <code>shop.py</code> (1 of 2 findings)" in md
+    unsure = [FINDINGS[0], {**FINDINGS[1], "status": "PARTIAL"}]  # the diff also holds a change nobody could verify
+    assert "Verified fix" not in markdown_summary([(path, repaired(unsure))], str(tmp_path))
+    done = [FINDINGS[0]]
+    assert "Verified fix for <code>shop.py</code></summary>" in markdown_summary([(path, repaired(done, "VERIFIED"))], str(tmp_path))

@@ -8,7 +8,7 @@ import pytest
 from aiverify.analyzer.engine import detect_issues
 from aiverify.repair.rules import SAFE_REDIRECT
 from aiverify.verifier import attacks
-from aiverify.verifier.patch_verifier import VERIFIED, WARN, PatchVerifier
+from aiverify.verifier.patch_verifier import PARTIAL, VERIFIED, WARN, PatchVerifier
 from benchmark.badfix.catalog import FIXES
 
 
@@ -85,12 +85,18 @@ def test_attack_stage_rejects_plausible_bad_fix(key):
     assert _verify(fix).status != VERIFIED
 
 
-@pytest.mark.parametrize("key", [("cmd", "shlex-quote"), ("path_join", "commonpath"), ("ssrf", "host-allowlist"),
+@pytest.mark.parametrize("key", [("cmd", "shlex-quote"), ("path_join", "commonpath"),
                                  ("redirect_django", "django-helper")], ids="/".join)
 def test_good_fix_is_verified(key):
     fix = next(f for f in FIXES if (f.context, f.name) == key)
     rep = _verify(fix)
     assert rep.status == VERIFIED, rep.feedback()
+
+
+def test_a_list_in_the_patch_needs_somebody_to_check_it():
+    rep = _verify(next(f for f in FIXES if (f.context, f.name) == ("ssrf", "host-allowlist")))
+    assert rep.status == PARTIAL and rep.stage("exploit").status == "pass"
+    assert "Check that this list is right" in rep.stage("effect").message
 
 
 def test_note_on_cleaned_data_needs_a_passing_attack_stage():

@@ -63,7 +63,11 @@ class Settings:
             recv = f.value
             is_tar = (isinstance(recv, ast.Name) and recv.id in self._tar_names) or (
                 isinstance(recv, ast.Call) and (dotted(recv.func) or "").endswith("tarfile.open"))
-            if is_tar and not any(k.arg == "filter" for k in node.keywords):
+            # An own function as filter= may let everything through
+            safe = any(k.arg == "filter" and (dotted(k.value) or "").split(".")[-1] in ("data_filter", "tar_filter")
+                       or k.arg == "filter" and isinstance(k.value, ast.Constant) and k.value.value in ("data", "tar")
+                       for k in node.keywords)
+            if is_tar and not safe:
                 self._add_issue("TarSlip", node,
                                 f"tarfile {f.attr}() without filter= can write outside the target "
                                 "directory (use filter='data')", "HIGH")

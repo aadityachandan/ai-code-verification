@@ -25,10 +25,32 @@ jobs:
         run: python -m benchmark.realworld.evaluate --out eval-results
       - name: Deliberately vulnerable apps (static scan only)
         run: python -m benchmark.realapps.evaluate --out eval-results
-      - name: Verified repair (rules)
-        run: python -m benchmark.repair_eval --mode rules --out eval-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: eval-results
           path: eval-results/
+
+  fixes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" flask django jinja2 pyyaml
+      - name: Verified repair (rules)
+        run: python -m benchmark.repair_eval --mode rules --out fix-results
+      - name: Exploit replay
+        run: python -m benchmark.exploit_eval --out fix-results
+      - name: Does the checker notice fixes that can be bypassed?
+        run: python -m benchmark.badfix_eval --out fix-results
+      - name: Does it notice fixes that no longer do the job?
+        run: python -m benchmark.job_eval --out fix-results
+      - name: Fixes written by models, against real tests and attacks (in a container)
+        run: python experiments/own_model/recheck.py --out fix-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fix-results
+          path: fix-results/

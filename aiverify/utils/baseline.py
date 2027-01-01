@@ -80,8 +80,11 @@ def markdown_summary(results, root: str, title="aiverify security scan") -> str:
             rows.append(f"| {row.get('severity', i.get('severity'))} | `{rel}:{i.get('line')}` | "
                         f"{i['type']} ({i.get('cwe') or ''}) | {score} | {exploit} | {msg} |")
         rep = data.get("repair") or {}
-        if rep.get("status") == "VERIFIED" and rep.get("diff"):
-            patches.append(f"<details><summary>Verified fix for <code>{rel}</code></summary>\n\n"
+        results = [f["status"] for f in rep.get("findings") or []]
+        # Also when some findings have no fix: then the patch holds only fixes that passed every check.
+        if rep.get("diff") and (rep.get("status") == "VERIFIED" or "VERIFIED" in results and "PARTIAL" not in results):
+            some = f" ({results.count('VERIFIED')} of {len(results)} findings)" if "OPEN" in results else ""
+            patches.append(f"<details><summary>Verified fix for <code>{rel}</code>{some}</summary>\n\n"
                            f"```diff\n{rep['diff']}\n```\n</details>")
     if not rows:
         return f"### {title}\n\nNo new findings. ✅\n"

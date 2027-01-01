@@ -10,11 +10,16 @@ A candidate patch is only trusted if it passes these independent checks:
                  secrets, the value must also be gone from the patched source.
 4. Behaviour   - differential property-based testing (Hypothesis) in a
                  sandboxed subprocess: every top-level function must return the
-                 same value / raise the same exception type as the original on
-                 generated inputs. Environment variables that replace a secret
-                 are set to the old value for the comparison.
-5. Exploit     - the attack that works on the original, plus bypass variations and
+                 same value as the original on generated inputs. Environment variables
+                 that replace a secret are set to the old value for the comparison.
+5. Effect      - on harmless input the patch must still do the job: run the same command,
+                 send the same query, open the same file... (effects.py). A fix that does
+                 may refuse or clean special input without failing the behaviour check.
+6. Exploit     - the attack that works on the original, plus bypass variations and
                  payloads built from the patch's own checks, must all fail (attacks.py).
+
+The report holds a status for the whole patch and one for every finding: when a file has two
+bugs and only one could be fixed, that one is still VERIFIED.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 from aiverify.analyzer.engine import detect_issues
+from aiverify.repair.minimal import follow_line
 from aiverify.verifier.sandbox import run_harness
 from aiverify.verifier.structure import differences
 from aiverify.verifier.secret_check import (SECRET_TYPES, find_secrets, leaked_secrets,
@@ -37,6 +43,9 @@ PASS, FAIL, SKIP, WARN = "pass", "fail", "skipped", "warn"
 VERIFIED = "VERIFIED"  # all stages pass
 PARTIAL = "PARTIAL"    # safer than before, but not fully verified
 REJECTED = "REJECTED"  # broken, made things worse, or fixed nothing
+OPEN = "OPEN"          # for one finding: it is still there
+STILL_THERE = "The scanner still finds it"
+UNTRIED = "Only the new scan says so: this code could not be tried out in the sandbox"
 
 
 @dataclass
@@ -55,6 +64,7 @@ class VerificationReport:
     remaining: list[str] = field(default_factory=list)
     new_issues: list[str] = field(default_factory=list)
     patched_issues: list[dict] = field(default_factory=list)
+    findings: list[dict] = field(default_factory=list)  # {"type", "line", "status", "reason"} for each target
 
     @property
     def verified(self) -> bool:
@@ -69,8 +79,8 @@ class VerificationReport:
         for s in self.stages:
             if s.status in (FAIL, WARN):
                 lines.append(f"- {s.name.upper()} check {s.status}: {s.message}")
-                for f in s.details.get("diverged", []):
-                    cx = f.get("counterexample")
+                for f in s.details.get("diverged", []) + s.details.get("stricter", []):
+                    cx = f.get("counterexample") or f.get("refuses") or f.get("changes")
                     if cx:
                         lines.append(
                             f"    {f['function']}{cx['args']}: original {cx['original']}, "
@@ -188,7 +198,8 @@ class PatchVerifier:
         funcs = report["functions"]
         diverged = [f for f in funcs if f["status"] == "diverged"]
         equivalent = [f for f in funcs if f["status"] == "equivalent"]
-        details = {"functions": funcs, "diverged": diverged,
+        stricter = [f for f in equivalent if f.get("refuses") or f.get("changes")]
+        details = {"functions": funcs, "diverged": diverged, "stricter": stricter,
                    "load_errors": report.get("load_errors"),
                    "sink_calls": report.get("sink_calls", []),
                    "secret_env": sorted(secret_env)}
@@ -200,6 +211,9 @@ class PatchVerifier:
         if diverged:
             names = ", ".join(f["function"] for f in diverged)
             return StageResult("behaviour", FAIL, f"Behaviour changed in: {names}", details)
+        if stricter:  # verify() accepts this when the patch still does its job on harmless input
+            names = ", ".join(f["function"] for f in stricter)
+            return StageResult("behaviour", FAIL, f"Behaviour changed for some input in: {names}", details)
         errors = [f for f in funcs if f["status"] == "error"]
         if errors:
             first = errors[0]
@@ -217,7 +231,49 @@ class PatchVerifier:
                               if secret_env else ""),
                            details)
 
+    @staticmethod
+    def _excuse(behaviour: StageResult, effect: StageResult) -> None:
+        """Refusing or cleaning special input is what a fix is for, if it still does its job on harmless input."""
+        stricter = behaviour.details.get("stricter")
+        if behaviour.status != FAIL or not stricter or behaviour.details["diverged"] or behaviour.details.get("secret_leaked"):
+            return
+        works = effect.details.get("working", [])
+        if all(("" if f["function"] == "<module>" else f["function"]) in works for f in stricter):
+            refused = next((f["refuses"]["args"] for f in stricter if f.get("refuses")), None)
+            behaviour.status = PASS
+            behaviour.message = "Same results on plain input" + (
+                f"; it refuses some input that the original accepted, such as {refused}" if refused
+                else "; special characters are treated differently")
+
     # ------------------------------------------------------------ stage 5 --
+    def check_effect(self, original: str, patched: str, issues: list[dict]) -> StageResult:
+        """Does the patch still do on harmless input what the original did with it?"""
+        from aiverify.verifier import effects
+        from aiverify.verifier.exploit import CATEGORY, _top_level_functions
+
+        categories = sorted({CATEGORY[i["type"]] for i in issues if i.get("type") in CATEGORY})
+        if not categories:
+            return StageResult("effect", SKIP, "No injection-class findings to compare")
+        functions = _top_level_functions(original)
+        found = {c: effects.compare(original, patched, c, functions) for c in categories}
+        verdict = {effects.GONE: FAIL, effects.DIFFERENT: FAIL, effects.UNCLEAR: WARN, effects.LISTED: WARN,
+                   effects.SAME: PASS, effects.UNSEEN: SKIP}
+        by_category = {c: (verdict[r.status], r.message) for c, r in found.items()}
+        fine, units = (effects.SAME, effects.LISTED), set().union(*(r.units for r in found.values()))
+        details = {"by_category": by_category, "refused": sorted({v for r in found.values() for v in r.refused}),
+                   "working": sorted(u for u in units if any(r.units.get(u) in fine for r in found.values())
+                                     and all(r.units.get(u, effects.UNSEEN) in (*fine, effects.UNSEEN) for r in found.values()))}
+        for status in (FAIL, WARN):
+            messages = [m for s, m in by_category.values() if s == status]
+            if messages:
+                return StageResult("effect", status, "; ".join(messages), details)
+        same = next((r for r in found.values() if r.status == effects.SAME), None)
+        if same is None:
+            return StageResult("effect", SKIP, "The effect of harmless input could not be observed", details)
+        refused = f", but refuses {same.refused[0]!r}" if same.refused else ""
+        return StageResult("effect", PASS, f"Does the same as before with harmless input such as {same.accepted[0]!r}{refused}", details)
+
+    # ------------------------------------------------------------ stage 6 --
     def check_exploit(self, original: str, patched: str, issues: list[dict]) -> StageResult:
         """Replay the exploits that work on the original against the patch."""
         from aiverify.verifier.exploit import (CATEGORY, CONDITIONAL, CONFIRMED, attack, breakage,
@@ -241,7 +297,7 @@ class PatchVerifier:
                 return StageResult("exploit", WARN, "Inconclusive: the patched program crashes on every "
                                    f"input, so it could not be attacked ({broken})")
         if not phases:
-            return StageResult("exploit", SKIP, "No exploit reproduced on the original code")
+            return StageResult("exploit", SKIP, "No exploit reproduced on the original code", {"tried": []})
         surviving, tried = {}, 0
         for cat in sorted(phases):
             hits, n = attack(patched, cat, full=self.adversarial, phases=phases[cat])
@@ -252,15 +308,15 @@ class PatchVerifier:
             def show(cat, hits):
                 h = hits[0]
                 return (f"{cat}: payload {h['payload']!r} made line {h['line']} {h['sink']} "
-                        f"receive: {h['value']} ({len(hits)} attack(s) succeed)")
+                        f"receive: {h['value']} ({len({x['payload'] for x in hits})} attack(s) succeed)")
             return StageResult("exploit", FAIL,
                                "Exploit still works after the patch: " +
                                "; ".join(show(c, h) for c, h in surviving.items()),
-                               {"surviving": surviving, "attacks": tried})
+                               {"surviving": surviving, "tried": sorted(phases), "attacks": tried})
         return StageResult("exploit", PASS,
                            f"Exploit replayed on original ({', '.join(sorted(phases))}) no longer "
                            f"works on the patch; {tried} attack variations tried",
-                           {"eliminated": sorted(phases), "attacks": tried})
+                           {"eliminated": sorted(phases), "tried": sorted(phases), "attacks": tried})
 
     # ----------------------------------------------------------- pipeline --
     def verify(self, original: str, patched: str, original_issues: list[dict],
@@ -269,8 +325,9 @@ class PatchVerifier:
         ok, msg = self.verify_syntax(patched)
         stages = [StageResult("syntax", PASS if ok else FAIL, msg)]
         if not ok:
-            return VerificationReport(REJECTED, stages,
-                                      remaining=[i["type"] for i in (targets or original_issues)])
+            wanted = targets if targets is not None else original_issues
+            return VerificationReport(REJECTED, stages, remaining=[i["type"] for i in wanted], findings=[
+                {"type": i["type"], "line": i.get("line"), "status": OPEN, "reason": msg} for i in wanted])
 
         changed = self.check_program(original, patched)
         stages.append(changed)
@@ -298,9 +355,15 @@ class PatchVerifier:
         else:
             stages.append(StageResult("behaviour", SKIP, "Behaviour check disabled"))
 
-        beh = stages[-1].status
         if checks_secret and stages[-1].details.get("secret_leaked"):
             resolved, remaining = self._unresolve_secrets(sec, resolved, remaining)
+        if (check_behaviour or check_exploit) and changed.status != FAIL:
+            effect = self.check_effect(original, patched, targets or original_issues)
+        else:
+            effect = StageResult("effect", SKIP, "Not compared")
+        self._excuse(stages[-1], effect)
+        beh = stages[-1].status
+        stages.append(effect)
         exp = SKIP
         if check_exploit:
             stages.append(self.check_exploit(original, patched, targets or original_issues))
@@ -312,16 +375,63 @@ class PatchVerifier:
                            "remains as a note on cleaned data, which the attack stage could not break")
         if exp == FAIL:
             status = PARTIAL if (not new and resolved) else REJECTED
-        elif sec.status == PASS and beh in (PASS, SKIP) and exp != WARN:
+        elif sec.status == PASS and beh in (PASS, SKIP) and effect.status in (PASS, SKIP) and exp != WARN:
             status = VERIFIED
         elif not new and resolved:
             status = PARTIAL
         else:
             status = REJECTED
 
-        if changed.status == FAIL:
-            status = REJECTED  # removing the feature is not a fix
-        return VerificationReport(status, stages, resolved, remaining, new, patched_issues)
+        if FAIL in (changed.status, effect.status):
+            status = REJECTED  # removing the feature, or doing something else instead, is not a fix
+        findings = self._by_finding(original, patched, targets if targets is not None else original_issues,
+                                    Counter(remaining), patched_issues, stages)
+        if status == VERIFIED and any(f["status"] != VERIFIED for f in findings):
+            status = PARTIAL  # nothing was seen to go wrong, but for one of them nothing was seen at all
+        return VerificationReport(status, stages, resolved, remaining, new, patched_issues, findings)
+
+    @staticmethod
+    def _by_finding(original, patched, targets, remaining: Counter, patched_issues, stages) -> list[dict]:
+        """The result for each finding on its own."""
+        from aiverify.verifier.exploit import CATEGORY
+
+        stage = {s.name: s for s in stages}
+        left = set()  # which findings are still there: of each type the ones nearest to what the re-scan reports
+        for kind, count in remaining.items():
+            of_kind = [n for n, i in enumerate(targets) if i["type"] == kind]
+            now = {n: follow_line(original, patched, targets[n].get("line") or 0) for n in of_kind}
+            for line in [i.get("line") or 0 for i in patched_issues if i["type"] == kind] + [0] * count:
+                open_ones = [n for n in of_kind if n not in left]
+                if open_ones and len(of_kind) - len(open_ones) < count:
+                    left.add(min(open_ones, key=lambda n: abs(now[n] - line)))
+        surviving = stage["exploit"].details.get("surviving", {}) if "exploit" in stage else {}
+        reported = {(CATEGORY.get(i["type"]), i.get("line")) for i in patched_issues}
+        out = []
+        for n, issue in enumerate(targets):
+            category = CATEGORY.get(issue["type"])
+            effect, why = stage["effect"].details.get("by_category", {}).get(category, (SKIP, ""))
+            attacks = [h for h in surviving.get(category, []) if (category, h["line"]) not in reported]
+            problems = [stage[s].message for s in ("syntax", "program") if stage[s].status == FAIL]
+            if n in left:
+                secret = issue["type"] in SECRET_TYPES
+                problems.append(stage["security"].message if secret else STILL_THERE)
+            status = OPEN if problems else VERIFIED
+            if not problems:
+                if stage["security"].details.get("new") and stage["security"].status == FAIL:
+                    problems.append(stage["security"].message)
+                if stage["behaviour"].status in (FAIL, WARN):
+                    problems.append(stage["behaviour"].message)
+                if effect in (FAIL, WARN):
+                    problems.append(why)
+                if attacks:
+                    problems.append(f"An attack still works: {attacks[0]['sink']} received {attacks[0]['value']}")
+                elif "exploit" in stage and stage["exploit"].status == WARN:
+                    problems.append(stage["exploit"].message)
+                elif category and "exploit" in stage and effect == SKIP and category not in stage["exploit"].details.get("tried", ()):
+                    problems.append(UNTRIED)
+                status = PARTIAL if problems else VERIFIED
+            out.append({"type": issue["type"], "line": issue.get("line"), "status": status, "reason": problems[0] if problems else ""})
+        return out
 
     @staticmethod
     def _unresolve_secrets(stage: StageResult, resolved: list[str], remaining: list[str]):

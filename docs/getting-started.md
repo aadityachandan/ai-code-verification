@@ -30,8 +30,17 @@ aiverify app.py --no-ai --attempts 1
 ```
 
 A patch is only accepted when it parses, the re-scan shows the targeted findings gone
-with nothing new, differential testing finds no behaviour change, and the exploit that
+with nothing new, it still does the same as before with ordinary input, and the exploit that
 worked on the original no longer works.
+
+The report has a result for every finding, so one bug without a fix does not hide the others:
+
+```text
+⚠️ Result: PARTIAL
+  1 of 2 finding(s) fixed and verified
+  ✅ SQLInjection (line 6): fixed and verified
+  ❌ SSRFRisk (line 9): still there. No automatic fix
+```
 
 ## Suppressing findings
 

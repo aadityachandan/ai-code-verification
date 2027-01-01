@@ -121,9 +121,10 @@ def _run_processes(harness, requests, timeout, flags, env, jobs) -> list[dict]:
 def _run_in_page(harness, requests) -> list[dict]:
     """The harness in this interpreter. It replaces functions such as open() and os.system(), so
     afterwards every module gets its old contents back."""
+    import pathlib
     with open(os.path.join(HERE, harness), encoding="utf-8") as f:
         program = compile(f.read(), harness, "exec")
-    results = []
+    results, methods = [], dict(vars(pathlib.Path))
     for request in requests:
         modules = dict(sys.modules)
         contents = {n: dict(vars(m)) for n, m in modules.items() if isinstance(m, types.ModuleType)}
@@ -141,6 +142,11 @@ def _run_in_page(harness, requests) -> list[dict]:
                 for key in [k for k in now if k not in before]:
                     del now[key]
                 now.update(before)
+            for name, value in list(vars(pathlib.Path).items()):
+                if name not in methods:
+                    delattr(pathlib.Path, name)  # inherited before
+                elif methods[name] is not value:
+                    setattr(pathlib.Path, name, methods[name])
             for name in [n for n in sys.modules if n not in modules]:
                 del sys.modules[name]
             sys.modules.update(modules)

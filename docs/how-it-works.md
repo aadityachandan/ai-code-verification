@@ -95,11 +95,23 @@ verifier's feedback on each failed attempt. A candidate is **VERIFIED** only if:
 3. **security** – re-analysis shows the targeted findings gone and nothing new, and a hardcoded secret is neither left
    in the file nor replaced by another fixed text;
 4. **behaviour** – Hypothesis-driven differential testing finds no input where the patched
-   functions behave differently (minimal counterexamples are fed back to the LLM);
-5. **exploit** – when an attack works on the original, the patch is attacked with every payload
+   functions behave differently (minimal counterexamples are fed back to the LLM). Input that makes the original
+   crash (`"ping " + 5`) is left out, because nobody can rely on it;
+5. **effect** – the patch still does its job. Both programs get the same harmless input, and the commands, queries, file
+   names, addresses and pages they produce are compared (`verifier/effects.py`). `ping -c 1 x` and `["ping", "-c", "1", "x"]` are the
+   same command; `WHERE name = 'x'` and `WHERE name = ?` with `x` are the same query. A patch that runs `echo done` instead, reads
+   another table or refuses everybody is rejected;
+6. **exploit** – when an attack works on the original, the patch is attacked with every payload
    variation and with payloads built from the patch's own checks (`verifier/attacks.py`): constants in
    `startswith`/`endswith`/`in` tests, text matching an unanchored regular expression, and sibling folders
    of the allowed one. All must fail. A patch that crashes on every input is inconclusive, not safe.
+
+A fix may refuse some input or treat special characters differently: that is often its purpose. So the behaviour check accepts
+this where the effect check has shown that the job is still done. If only values from a list inside the patch still work, the result
+is PARTIAL with the question whether the list is right, because only the developer can know.
+
+The report has a status for the file and one for every finding. When a fix fails a check, the findings are fixed again one by
+one and only the fixes that pass are kept.
 
 A finding that turns from "attacker input reaches `os.system`" into "`os.system` is called with cleaned
 input" counts as resolved only if this last stage passes, because static analysis cannot tell whether the

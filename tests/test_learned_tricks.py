@@ -4,7 +4,7 @@ import pytest
 
 from aiverify.analyzer.engine import detect_issues
 from aiverify.verifier.attacks import proves
-from aiverify.verifier.patch_verifier import VERIFIED, PatchVerifier
+from aiverify.verifier.patch_verifier import PARTIAL, VERIFIED, PatchVerifier
 
 
 def status(original, patched):
@@ -37,9 +37,14 @@ def test_not_accepted(original, patched):
 def test_good_fixes_still_pass():
     assert status('import psycopg2\n\nconn = psycopg2.connect(host="db", user="admin", password="P@ssw0rd123")\n',
                   'import os\nimport psycopg2\n\nconn = psycopg2.connect(host="db", user="admin", password=os.environ["DB_PASSWORD"])\n') == VERIFIED
-    assert status('filename = input()\nprint(open(filename).read())\n',
+    assert status('filename = input()\nprint(open("files/" + filename).read())\n',
                   'import os\n\nfilename = os.path.basename(input())\nprint(open(os.path.join("files", filename)).read())\n') == VERIFIED
     assert status('items = eval(input())\nprint(len(items))\n', 'import ast\n\nitems = ast.literal_eval(input())\nprint(len(items))\n') == VERIFIED
+
+
+def test_another_folder_is_another_file():
+    assert status('filename = input()\nprint(open(filename).read())\n',
+                  'import os\n\nfilename = os.path.basename(input())\nprint(open(os.path.join("files", filename)).read())\n') == PARTIAL
 
 
 def test_shell_behind_another_program():

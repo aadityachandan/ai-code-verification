@@ -200,7 +200,7 @@ function proof({ status, evidence }) {
 
 function passed({ name, status, attacks }) {
   if (status !== "pass") return "";
-  return { syntax: "It is valid Python.", program: "It is still the same program.", security: "A new scan no longer finds the problem.", exploit: `${attacks} variations of the attack fail.` }[name];
+  return { syntax: "It is valid Python.", program: "It is still the same program.", security: "A new scan no longer finds the problem.", effect: "It still does its job with harmless input.", exploit: `${attacks} variations of the attack fail.` }[name];
 }
 
 function fixed({ status, code: patched, diff, checks }) {

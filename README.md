@@ -29,7 +29,7 @@ flowchart LR
   A[Python code] --> B[Find<br>follow attacker input to dangerous calls]
   B --> Z[Rule out<br>Z3 proves that a check holds] --> C[Prove<br>replay the attack in a sandbox]
   C --> D[Fix<br>rules, then optionally a language model]
-  D --> E{Parses? Clean scan?<br>Same behaviour? Attacks fail?}
+  D --> E{Parses? Clean scan?<br>Still does its job? Attacks fail?}
   E -->|yes| F[Verified fix]
   E -->|no| D
 ```
@@ -46,7 +46,8 @@ secrets and unsafe settings, including [code written for AI agents](https://aadi
 | The same programs, 90 of which resisted every attack: false alarms | 12 | 28 | **11** |
 | Three deliberately vulnerable apps: found / false alarms | **13 of 13** / 2 | 11 of 13 / 6 | not run |
 | 35 wrong fixes: accepted | **0** | 17 (by re-scanning) | not run |
-| 94 fixes written by Gemini: broken ones accepted / working ones accepted | **0 of 52** / 37 of 42 | not run | not run |
+| 94 fixes written by Gemini: broken ones accepted / secure ones accepted | **0 of 52** / 34 of 42 | not run | not run |
+| 94 fixes written by small models, tested and attacked for real: useless or broken ones accepted / working ones accepted | **0 of 66** / 24 of 28 | not run | not run |
 
 The CVE test was [fixed in advance](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/realworld/UNSEEN.md) and [scored once](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/results/UNSEEN.md). The lead over Bandit is **not statistically
 significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 against 2.2). The wrong fixes were written by the author of the tool.
@@ -54,6 +55,8 @@ significant** (p = 0.15), and aiverify reports more findings per CVE (3.6 agains
 
 The AI-written programs were requested without a word about security, then [attacked for real in a container](https://github.com/aadityachandan/ai-code-verification/blob/main/benchmark/aicode/PROTOCOL.md). The rules were
 fixed before any model was asked. The lead over Bandit there is significant (p = 0.02), but the author of the scanner chose the 29 tasks.
+
+The last row is [not a blind test](https://github.com/aadityachandan/ai-code-verification/blob/main/experiments/own_model/RECHECK.md): the first, blind score was 5 of 66 and 13 of 28, and the gaps it showed were closed.
 
 **Known weak spots**
 

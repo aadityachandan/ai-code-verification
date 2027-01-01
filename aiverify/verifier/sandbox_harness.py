@@ -4,7 +4,13 @@ Reads JSON {"original": str, "patched": str, "max_examples": int} on stdin,
 loads both programs into isolated namespaces with dangerous side effects
 stubbed out, then uses Hypothesis to generate inputs for every top-level
 function that exists in both versions with the same signature and checks
-that both versions return the same value (or raise the same exception type).
+that both versions return the same value, or both refuse the input.
+
+Input on which the original crashes by itself ('ping ' + 5) says nothing about the
+patch and is left out. Input that it refuses with a `raise` has to be refused still.
+
+A fix may well refuse some input ("refuses") or treat special characters differently
+("changes"). Whether that is fine depends on the finding, so it is only reported here.
 
 Writes a JSON report to stdout. Best-effort isolation only: the parent also
 runs this with a timeout, a temp working dir and a stripped environment.
@@ -19,12 +25,15 @@ import inspect
 import io
 import json
 import os
+import re
 import sys
 
 # ---------------------------------------------------------------- stubs ----
 
 SINK_CALLS = []
+RAISES = {}  # file name -> lines that belong to a raise or assert statement
 INPUT_QUEUE = []  # values the stubbed input() returns, in order ("" when empty)
+USED_INPUT = []   # what it has returned
 
 
 def _stub(name, result=None):
@@ -33,6 +42,20 @@ def _stub(name, result=None):
         return result
 
     return fn
+
+
+class _Finished(SystemExit):
+    """sys.exit(0): the program is done, nothing was refused."""
+
+
+def _input(*_, **__):
+    USED_INPUT.append(INPUT_QUEUE.pop(0) if INPUT_QUEUE else "")
+    return USED_INPUT[-1]
+
+
+def _leave(code=None):
+    SINK_CALLS.append("sys.exit")
+    raise (SystemExit if code else _Finished)(code)
 
 
 class _FakeCompleted:
@@ -99,10 +122,9 @@ def install_stubs():
         return real_os_open(path, flags, *args, **kwargs)
 
     _patch(os, "open", safe_os_open)
-    _patch(builtins, "input", lambda *a, **k: INPUT_QUEUE.pop(0) if INPUT_QUEUE else "")
-    _patch(builtins, "exit", _stub("exit"))
-    _patch(builtins, "quit", _stub("exit"))
-    _patch(sys, "exit", _stub("sys.exit"))
+    _patch(builtins, "input", _input)
+    for owner, name in ((builtins, "exit"), (builtins, "quit"), (sys, "exit")):
+        _patch(owner, name, _leave)
 
 
 @contextlib.contextmanager
@@ -126,6 +148,9 @@ def load(source, label):
     """Exec a module in a fresh namespace. Top-level errors are recorded, not fatal."""
     ns = {"__name__": f"sandbox_{label}", "__builtins__": builtins}
     error = None
+    with contextlib.suppress(SyntaxError):
+        RAISES[f"<{label}>"] = {line for n in ast.walk(ast.parse(source)) if isinstance(n, (ast.Raise, ast.Assert))
+                                for line in range(n.lineno, (n.end_lineno or n.lineno) + 1)}
     try:
         with sandboxed():
             exec(compile(source, f"<{label}>", "exec"), ns)  # aiverify: ignore[ExecTainted, ExecUsage] - running untrusted code in the sandbox is this file's purpose
@@ -164,8 +189,9 @@ def top_level_functions(source):
 def strategy_for(annotation, st):
     import typing
 
+    text = st.one_of(st.text(max_size=12), st.from_regex(r"-?[0-9]{1,4}", fullmatch=True))
     if annotation is inspect.Parameter.empty:
-        return st.one_of(st.integers(-1000, 1000), st.text(max_size=12))
+        return st.one_of(text, st.integers(-1000, 1000))
     if isinstance(annotation, str):
         annotation = {"int": int, "float": float, "str": str, "bool": bool,
                       "list": list, "dict": dict}.get(annotation, inspect.Parameter.empty)
@@ -180,7 +206,7 @@ def strategy_for(annotation, st):
     if annotation is float:
         return st.floats(-1e6, 1e6, allow_nan=False, allow_infinity=False)
     if annotation is str:
-        return st.text(max_size=20)
+        return st.one_of(st.text(max_size=20), text)
     if annotation is bytes:
         return st.binary(max_size=20)
     if annotation is list or origin is list:
@@ -192,10 +218,21 @@ def strategy_for(annotation, st):
         return st.one_of(*[strategy_for(a, st) for a in args])
     if annotation is type(None):
         return st.none()
-    return st.one_of(st.integers(-1000, 1000), st.text(max_size=12))
+    return st.one_of(text, st.integers(-1000, 1000))
 
 
 # ---------------------------------------------------------- comparison ----
+
+
+def failure(e):
+    """("raise", type) if the program refuses the input, ("crash", type) if it just cannot handle it."""
+    if isinstance(e, (SystemExit, KeyboardInterrupt)) or hasattr(e, "get_response"):  # exit(), abort()
+        return ("raise", type(e).__name__)
+    at = e.__traceback__
+    while at is not None and at.tb_next is not None:
+        at = at.tb_next
+    own = at is not None and at.tb_lineno in RAISES.get(at.tb_frame.f_code.co_filename, ())
+    return ("raise" if own else "crash", type(e).__name__)
 
 
 def outcome(fn, args):
@@ -206,17 +243,24 @@ def outcome(fn, args):
             value = fn(*args)
         return ("ok", value)
     except BaseException as e:  # noqa: BLE001
-        return ("raise", type(e).__name__)
+        return failure(e)
 
 
 STRICT_EXCEPTIONS = False
 
 
+def says_nothing(a):
+    """The original crashed on this input, so nobody can rely on what it does with it."""
+    return a[0] == "crash" and not STRICT_EXCEPTIONS
+
+
 def same(a, b):
+    if STRICT_EXCEPTIONS and "ok" not in (a[0], b[0]):
+        return a[1] == b[1]
+    if a[0] != "ok" and b[0] != "ok":
+        return True  # both reject the input; exception type may legitimately change
     if a[0] != b[0]:
         return False
-    if a[0] == "raise" and not STRICT_EXCEPTIONS:
-        return True  # both reject the input; exception type may legitimately change
     try:
         return bool(a[1] == b[1])
     except Exception:
@@ -225,6 +269,56 @@ def same(a, b):
 
 def describe(o):
     return f"returned {o[1]!r}"[:200] if o[0] == "ok" else f"raised {o[1]}"
+
+
+def plain(value):
+    """Nothing in it that a shell, a database or a browser would treat specially."""
+    if isinstance(value, str):
+        return bool(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@:+-]*", value))
+    return all(map(plain, value)) if isinstance(value, (list, tuple)) else True
+
+
+class Tally:
+    """Compares the two versions on one input after the other."""
+
+    def __init__(self, equal, show):
+        self.equal, self.show = equal, show
+        self.examples, self.failure, self.agreed = 0, None, {}
+        self.refuses, self.changes, self.wrong_type = {}, {}, {}
+
+    def add(self, args, a, b, text, harmless):
+        """True if the patch is certainly wrong."""
+        self.examples += 1
+        kinds = tuple(type(x).__name__ for x in args)
+        if self.equal(a, b):
+            self.agreed[kinds] = self.agreed.get(kinds, 0) + 1
+            return False
+        # Hypothesis replays the shrunk example last, so the failure ends minimal.
+        example = {"args": text[:300], "original": self.show(a), "patched": self.show(b)}
+        if a[0] == "ok" and b[0] == "crash" and b[1] in ("TypeError", "AttributeError") and "int" in kinds:
+            self.wrong_type.setdefault(kinds, example)
+        elif a[0] == "ok" and b[0] != "ok":
+            self.refuses.setdefault(harmless, example)
+        elif a[0] == b[0] == "ok" and not harmless:
+            self.changes.setdefault(True, example)
+        else:
+            self.failure = example
+            return True
+        return False
+
+    def result(self, name, error=None):
+        if error is not None:
+            return {"function": name, "status": "error", "reason": error}
+        for kinds, example in self.wrong_type.items():
+            # shlex.quote(5) fails, but nobody passes a number where the same function works on text
+            if not any(n > 2 and all(x == y or (x, y) == ("str", "int") for x, y in zip(k, kinds)) for k, n in self.agreed.items()):
+                self.failure = self.failure or example
+        if self.failure:
+            return {"function": name, "status": "diverged", "counterexample": self.failure, "examples": self.examples}
+        if not self.examples:
+            return {"function": name, "status": "skipped", "reason": "the original fails on every generated input"}
+        return {"function": name, "status": "equivalent", "examples": self.examples,
+                "refuses": self.refuses.get(True) or self.refuses.get(False), "changes": self.changes.get(True)}
 
 
 def compare_function(name, f_orig, f_patch, max_examples):
@@ -249,19 +343,14 @@ def compare_function(name, f_orig, f_patch, max_examples):
                 "reason": "signature changed", "counterexample": None}
 
     strategies = [strategy_for(p.annotation, st) for p in required]
-    state = {"examples": 0, "failure": None}
+    tally, error = Tally(same, describe), None
 
     @settings(max_examples=max_examples, deadline=None, derandomize=True, database=None,
               suppress_health_check=list(HealthCheck))
     @given(st.tuples(*strategies))
     def check(args):
-        state["examples"] += 1
         a = outcome(f_orig, args)
-        b = outcome(f_patch, args)
-        if not same(a, b):
-            # Hypothesis replays the shrunk example last, so this ends minimal.
-            state["failure"] = {"args": repr(args)[:300], "original": describe(a),
-                                "patched": describe(b)}
+        if not says_nothing(a) and tally.add(args, a, outcome(f_patch, args), repr(args), plain(args)):
             raise AssertionError("diverged")
 
     try:
@@ -269,12 +358,8 @@ def compare_function(name, f_orig, f_patch, max_examples):
     except AssertionError:
         pass
     except Exception as e:  # noqa: BLE001
-        return {"function": name, "status": "error", "reason": f"{type(e).__name__}: {e}"}
-
-    if state["failure"]:
-        return {"function": name, "status": "diverged", "counterexample": state["failure"],
-                "examples": state["examples"]}
-    return {"function": name, "status": "equivalent", "examples": state["examples"]}
+        error = f"{type(e).__name__}: {e}"
+    return tally.result(name, error)
 
 
 _PRIMITIVES = (int, float, complex, str, bytes, bool, type(None), list, tuple, dict, set)
@@ -283,30 +368,29 @@ _PRIMITIVES = (int, float, complex, str, bytes, bool, type(None), list, tuple, d
 def run_module(code_obj, inputs):
     """Execute a whole script with scripted input() values; snapshot simple globals."""
     INPUT_QUEUE[:] = list(inputs)
+    USED_INPUT.clear()
     ns = {"__name__": "__main__", "__builtins__": builtins}
     try:
-        with sandboxed():
+        with sandboxed(), contextlib.suppress(_Finished):
             exec(code_obj, ns)  # aiverify: ignore[ExecTainted, ExecUsage] - running untrusted code in the sandbox is this file's purpose
         snap = {k: v for k, v in ns.items()
                 if not k.startswith("_") and isinstance(v, _PRIMITIVES)}
         return ("ok", snap)
     except BaseException as e:  # noqa: BLE001
-        return ("raise", type(e).__name__)
+        return failure(e)
     finally:
         INPUT_QUEUE.clear()
 
 
 def same_module(a, b):
-    if a[0] != b[0]:
-        return False
-    if a[0] == "raise":
-        return STRICT_EXCEPTIONS is False or a[1] == b[1]
+    if "ok" not in (a[0], b[0]) or a[0] != b[0]:
+        return same(a, b)
     common = a[1].keys() & b[1].keys()
     return all(same(("ok", a[1][k]), ("ok", b[1][k])) for k in common)
 
 
 def describe_module(o):
-    if o[0] == "raise":
+    if o[0] != "ok":
         return f"raised {o[1]}"
     return ("completed with " + ", ".join(f"{k}={v!r}" for k, v in list(o[1].items())[:5]))[:200]
 
@@ -319,18 +403,15 @@ def compare_module(original, patched, max_examples):
     code_o = compile(original, "<original>", "exec")
     code_p = compile(patched, "<patched>", "exec")
     value = st.one_of(st.text(max_size=12), st.from_regex(r"-?[0-9]{1,4}", fullmatch=True))
-    state = {"examples": 0, "failure": None}
+    tally, error = Tally(same_module, describe_module), None
 
     @settings(max_examples=max_examples, deadline=None, derandomize=True, database=None,
               suppress_health_check=list(HealthCheck))
     @given(st.lists(value, max_size=4))
     def check(inputs):
-        state["examples"] += 1
         a = run_module(code_o, inputs)
-        b = run_module(code_p, inputs)
-        if not same_module(a, b):
-            state["failure"] = {"args": f"(input() -> {inputs!r})"[:300],
-                                "original": describe_module(a), "patched": describe_module(b)}
+        harmless = plain(USED_INPUT)
+        if not says_nothing(a) and tally.add(inputs, a, run_module(code_p, inputs), f"(input() -> {inputs!r})", harmless):
             raise AssertionError("diverged")
 
     try:
@@ -338,11 +419,8 @@ def compare_module(original, patched, max_examples):
     except AssertionError:
         pass
     except Exception as e:  # noqa: BLE001
-        return {"function": "<module>", "status": "error", "reason": f"{type(e).__name__}: {e}"}
-    if state["failure"]:
-        return {"function": "<module>", "status": "diverged", "counterexample": state["failure"],
-                "examples": state["examples"]}
-    return {"function": "<module>", "status": "equivalent", "examples": state["examples"]}
+        error = f"{type(e).__name__}: {e}"
+    return tally.result("<module>", error)
 
 
 def secret_in(value, secrets):
