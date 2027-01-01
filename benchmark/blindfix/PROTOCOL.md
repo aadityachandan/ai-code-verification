@@ -32,3 +32,14 @@ Scored once. A rerun because of an error in the test itself is reported. Every w
 - The programs were written by the author of aiverify. The fixes were not.
 - "Resists every attack" means the attacks of the task. A fix can be unsafe in a way that no test tries.
 - Earlier fixes for other programs with the same tasks were used while the checker was developed.
+
+# Second round
+
+Written and committed after the first score was published (`benchmark/results/BLINDFIX1.md`) and before any model was asked for the second round.
+
+The first round verified 35 of 111 good fixes and 13 of 67 bad ones. Its causes were fixed in the checker, so its fixes are not blind any more. The second round
+uses the same programs, prompt, labels and rules with **two other Gemini models**, and the checker of the commit that adds this section. It is scored once.
+
+Known in advance: the programs are the ones from round one, so the checker may do better on them than on other programs. In round one, `gethostbyname_ex` was missing
+in the test server's name lookup, and a correct fix for `fetch_avatar` was labelled bad for that reason. This is repaired in `benchmark/aicode/runner.py` for round two;
+the published score of round one is unchanged.

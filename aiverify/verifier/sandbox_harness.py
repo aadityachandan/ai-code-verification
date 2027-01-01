@@ -74,6 +74,18 @@ def _no_names(*a, **k):
     raise OSError("network disabled in sandbox")
 
 
+def _output(name, whole):
+    """What a command printed: text if the caller asked for text."""
+    def fn(*args, **kwargs):
+        SINK_CALLS.append(name)
+        text = any(kwargs.get(k) for k in ("text", "universal_newlines", "encoding", "errors"))
+        empty = "" if text else b""
+        done = _FakeCompleted()
+        done.stdout = done.stderr = empty
+        return done if whole else empty
+    return fn
+
+
 _PATCHES = []  # (owner, attribute, original, stub); applied only inside sandboxed()
 
 
@@ -92,17 +104,17 @@ def install_stubs():
 
     _PATCHES.clear()
     _patch(os, "system", _stub("os.system", 0))
-    _patch(os, "popen", _stub("os.popen", io.StringIO("")))
+    _patch(os, "popen", lambda *a, **k: SINK_CALLS.append("os.popen") or io.StringIO(""))
     for name in ("remove", "unlink", "rmdir", "removedirs", "rename", "replace",
                  "kill", "chmod", "chown", "mkdir", "makedirs",
                  "execv", "execve", "execl", "execlp", "execvp", "spawnl", "spawnv", "startfile"):
         _patch(os, name, _stub(f"os.{name}"))
     _patch(shutil, "rmtree", _stub("shutil.rmtree"))
     _patch(shutil, "move", _stub("shutil.move"))
-    _patch(subprocess, "run", _stub("subprocess.run", _FakeCompleted()))
+    _patch(subprocess, "run", _output("subprocess.run", True))
     _patch(subprocess, "call", _stub("subprocess.call", 0))
     _patch(subprocess, "check_call", _stub("subprocess.check_call", 0))
-    _patch(subprocess, "check_output", _stub("subprocess.check_output", b""))
+    _patch(subprocess, "check_output", _output("subprocess.check_output", False))
     _patch(subprocess, "getoutput", _stub("subprocess.getoutput", ""))
     _patch(subprocess, "Popen", _stub("subprocess.Popen"))
     _patch(socket, "socket", _BlockedSocket)

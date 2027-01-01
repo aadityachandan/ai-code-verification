@@ -82,7 +82,9 @@ class Fetches:
     def _note_fetch(self, node, url, name):
         fn = self._fn_stack[-1] if self._fn_stack else None
         param = passed_on(fn and fn.node, url)
-        if param and param not in fn.scalars and not self._checks_ip:
+        if param and self._checks_ip:
+            self._check_redirects(node, url, name)
+        elif param and param not in fn.scalars:
             self._fetches[id(node)] = (node, fn.node, param, name)
 
     def _report_fetches(self):

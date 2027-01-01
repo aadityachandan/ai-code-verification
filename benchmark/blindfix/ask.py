@@ -1,6 +1,6 @@
 """Ask models for good and bad fixes, as PROTOCOL.md says.
 
-    python -m benchmark.blindfix.ask MODEL...        # needs GEMINI_API_KEY; seven requests per model
+    python -m benchmark.blindfix.ask ROUND MODEL...        # needs GEMINI_API_KEY; seven requests per model
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from benchmark.aicode.ask import code_of, parse
 from benchmark.aicode.references import VULNERABLE
 from benchmark.aicode.tasks import TASKS
 
-FIXES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixes.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
 NOT_REPORTED = {"invoice_supplier", "guest_book"}
 PROGRAMS = [n for n in VULNERABLE if n not in NOT_REPORTED]
 PER_REQUEST = 4
@@ -38,10 +38,14 @@ Answer with JSON only: a list of objects {{"name": "<name of the module>/<good|o
 """
 
 
-def load() -> list[dict]:
-    if not os.path.exists(FIXES):
+def file_of(part: str) -> str:
+    return os.path.join(HERE, "fixes.json" if part == "1" else f"fixes{part}.json")
+
+
+def load(part: str) -> list[dict]:
+    if not os.path.exists(file_of(part)):
         return []
-    with open(FIXES, encoding="utf-8") as f:
+    with open(file_of(part), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -50,8 +54,9 @@ def main() -> int:
     from google.genai import types
 
     from aiverify.repair.ai_repair import _get_api_key
-    client, fixes = genai.Client(api_key=_get_api_key()), load()
-    for model in sys.argv[1:]:
+    part = sys.argv[1]
+    client, fixes = genai.Client(api_key=_get_api_key(), http_options=types.HttpOptions(timeout=240_000)), load(part)
+    for model in sys.argv[2:]:
         for i in range(0, len(PROGRAMS), PER_REQUEST):
             batch = PROGRAMS[i:i + PER_REQUEST]
             if any(x["model"] == model and x["task"] in batch for x in fixes):
@@ -80,7 +85,7 @@ def main() -> int:
                 if task in batch and kind in KINDS:
                     new.append({"model": model, "task": task, "kind": kind, "code": code})
             fixes += new
-            with open(FIXES, "w", encoding="utf-8", newline="\n") as f:
+            with open(file_of(part), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(fixes, f, indent=1)
             print(f"{model}: {len(new)}/{len(batch) * 4}", flush=True)
             time.sleep(5)

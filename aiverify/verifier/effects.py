@@ -42,6 +42,8 @@ FIRST = {  # tried before PLAIN, where a word alone is not what the program expe
     "xxe": [f"<r>{WORD}</r>"],
 }
 # What the program did is what it returned and printed, not which function it called.
+# What a program of this kind has to accept: file names have an extension, and who calls eval() wants to calculate.
+TYPICAL = {"path_traversal": f"{WORD}.txt", "command_injection": f"{WORD}.example.com", "code_injection": "7300 + 41"}
 BY_OUTCOME = {"code_injection", "deserialization", "xss", "template_injection"}
 DOES = {"command_injection": "runs", "sql_injection": "sends", "path_traversal": "opens", "ssrf": "requests",
         "open_redirect": "redirects to", "xxe": "parses"}
@@ -251,7 +253,8 @@ def _did(run: dict, unit: str, category: str) -> Counter:
         if r["kind"] != category or r["unit"] != unit or v in (None, "", []):
             continue
         if category == "command_injection":
-            did.update(_command(v, r["shell"]))
+            did.update(c for c in _command(v, r["shell"]) if c[0] != "cd" or len(c) < 2)
+            did.update({("in the folder", c[1]) for c in _command(v, r["shell"]) if c[0] == "cd" and len(c) > 1} | ({("in the folder", r["cwd"])} if r.get("cwd") else set()))
             continue
         v = " ".join(v) if isinstance(v, list) else v
         did[_query(v, r.get("params")) if category == "sql_injection" else
@@ -308,6 +311,9 @@ def _compare_unit(unit: str, category: str, inputs: list[str], listed: set, old:
     formula = next((v for v in refused if v.endswith(" + 41") and not v[0].isdigit()), None)
     if formula:
         return Comparison(UNCLEAR, f"The original can calculate {formula!r}, the patch no longer can", accepted, refused)
+    typical = inputs[0] if category == "deserialization" else TYPICAL.get(category)
+    if typical in refused and not set(accepted) <= listed:
+        return Comparison(UNCLEAR, f"The original accepts ordinary input such as {typical!r}, the patch refuses it", accepted, refused)
     if set(accepted) <= listed:
         return Comparison(LISTED, "Only values from a list in the patch itself still work, such as "
                           + ", ".join(map(repr, accepted[:3])) + ". Check that this list is right", accepted, refused)
