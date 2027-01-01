@@ -225,3 +225,21 @@ def test_folder_of_a_command():
     case = ("command_injection", SCRIPT, "os.system('cd ' + v + ' && git log')")
     assert check(case, "subprocess.run(['git', 'log'], cwd=v)").status == SAME
     assert check(case, "subprocess.run(['git', 'log'])").status != SAME
+
+
+def test_placeholder_has_to_fit_the_database():
+    query = "\"SELECT * FROM users WHERE name = '\" + name + \"'\""
+    given = f"def find(conn, name):\n    return conn.execute({query}).fetchall()\n"
+    lite = f"import sqlite3\n\ndef find(name):\n    return sqlite3.connect('a.db').execute({query}).fetchall()\n"
+    postgres = f"import psycopg2\n\ndef find(name):\n    cur = psycopg2.connect('').cursor()\n    cur.execute({query})\n    return cur.fetchall()\n"
+    for program, right in ((given, "?"), (lite, "?"), (postgres, "%s")):
+        for mark in ("?", "%s"):
+            status = verdict(program, query, f"'SELECT * FROM users WHERE name = {mark}', (name,)").status
+            assert (status == VERIFIED) == (mark == right), (program, mark, status)
+
+
+def test_our_own_fix_uses_the_right_placeholder():
+    from aiverify.repair.repair_loop import RepairAgent
+    code = "def find(conn, name):\n    return conn.execute(\"SELECT * FROM users WHERE name = '%s'\" % name).fetchall()\n"
+    result = RepairAgent(use_ai=False, check_exploit=True).run(code, detect_issues(code)["issues"])
+    assert result.status == VERIFIED and "name = ?" in result.fixed_code

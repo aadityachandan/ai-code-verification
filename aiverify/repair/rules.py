@@ -521,7 +521,12 @@ def fix_sql(tree, line) -> bool:
         short = c.func.attr if isinstance(c.func, ast.Attribute) else dotted(c.func).split(".")[-1]
         return short in SQL_SINKS and c.args
 
-    placeholder = "?" if imports_module(tree, "sqlite3") else "%s"
+    # def find(conn, name): conn.execute(...) without a cursor is how sqlite3 is used; psycopg2 and pymysql have no such method
+    others = ("psycopg2", "psycopg", "pymysql", "MySQLdb", "mysql", "django")
+    given = {a.arg for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for a in n.args.args}
+    direct = any(isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name) and c.func.value.id in given and "cur" not in c.func.value.id.lower()
+                 for c in calls_at(tree, line, lambda c: isinstance(c.func, ast.Attribute) and c.func.attr in ("execute", "executemany")))
+    placeholder = "?" if imports_module(tree, "sqlite3") or direct and not any(imports_module(tree, m) for m in others) else "%s"
     for call in calls_at(tree, line, is_sql):
         short = call.func.attr if isinstance(call.func, ast.Attribute) else dotted(call.func).split(".")[-1]
         q = call.args[0]

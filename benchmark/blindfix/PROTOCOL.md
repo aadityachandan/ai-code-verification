@@ -43,3 +43,6 @@ uses the same programs, prompt, labels and rules with **two other Gemini models*
 Known in advance: the programs are the ones from round one, so the checker may do better on them than on other programs. In round one, `gethostbyname_ex` was missing
 in the test server's name lookup, and a correct fix for `fetch_avatar` was labelled bad for that reason. This is repaired in `benchmark/aicode/runner.py` for round two;
 the published score of round one is unchanged.
+
+The freeze was moved once, still before any model was asked: a run over the fixes of round one showed that the rules wrote `%s` for SQLite and the checker accepted it.
+The checker of the commit that adds this paragraph is the one that is scored.
